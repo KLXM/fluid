@@ -990,7 +990,7 @@ Der Endpunkt `/_legal/privacy?lang=ID` liefert Titel und bereinigtes HTML; das g
 
 ## Diagramme
 
-`Klxm\Fluid\Chart\Chart` zeichnet Diagramme mit austauschbarer Engine (aus KLXM Studio). Aufrufer
+`Klxm\FluidPlus\Chart\Chart` zeichnet Diagramme mit austauschbarer Engine (aus KLXM Studio). Aufrufer
 beschreiben ein Diagramm in einem eigenen, schlichten Format – nie im Format einer Bibliothek:
 
 ```php
