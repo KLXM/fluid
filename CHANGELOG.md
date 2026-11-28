@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.34 – 2026-11-28
+
+- **Standard-Kit ist NativeCSS** (`Kit::DEFAULT = 'native'`): vorausgewählt und Ersatz für ein unbekanntes Kit.
+- **Vererbung nur ausdrücklich:** Ein Kit erbt nur, wenn es `#[AsFluidKit(parent: …)]` nennt – sinnvoll innerhalb desselben CSS-Baukastens (ein NativeCSS-Kit auf NativeCSS). Ein Kit anderer Art (z. B. Tailwind) steht für sich. **Bricht:** Eigene Kits ohne `parent` erbten bisher vom Kit „fluid“ – jetzt `parent: 'native'` angeben.
+- `#[AsFluidKit(base: true)]`: Basis-Kits erscheinen nicht in der Kit-Auswahl (außer eine Website nutzt sie).
+- Favicon als Einstellung der Website; Design-Datei wird immer geschrieben (die Grund-CSS eines Kits trägt andere Standardwerte als sein Design).
+- Schriften Lato, IBM Plex Mono und Inter selbst gehostet.
+
 ## 1.0.0-beta.33 – 2026-11-28
 
 - **Blog → News in fluid_plus:** Der Blog ist aus dem Kern entfernt (`src/Blog`, Feld `Blog`, Felder in den Seiteneinstellungen). fluid_plus 1.0.0-beta.7 bringt ihn als **News** mit Meta-Feldern des Cores zurück und übernimmt die vorhandenen Daten. **Bricht:** `Klxm\Fluid\Blog\*` und `Klxm\Fluid\Field\Blog` gibt es nicht mehr; fluid_plus < beta.7 ist ausgeschlossen.

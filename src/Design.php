@@ -231,11 +231,8 @@ final class Design
     /** Public CSS file of the values → URL (null = kit defaults, no file needed) */
     public function fileUrl(bool $force = false): ?string
     {
-        // The defaults of the kit fluid are already in its base CSS; derived kits have their own and always need the file.
-        // $force: output anyway – e.g. for the dark values with data-theme="dark" (appearance button for visitors)
-        if (!$force && Kit::DEFAULT === $this->kit->key() && $this->values() == $this->defaults()) {
-            return null;
-        }
+        // Always a file: the base CSS of a kit carries other defaults than its design (NativeCSS: token bridge) –
+        // $force stays for callers that want to be sure (dark values with data-theme="dark")
         $css = $this->css();
         $name = 'design-' . $this->kit->key() . '-' . substr(sha1($css), 0, 10) . '.css';
         $file = Path::assets('fluid-design/' . $name);

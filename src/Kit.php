@@ -40,7 +40,8 @@ use function str_contains;
 abstract class Kit
 {
     /** The base kit all others inherit from */
-    public const string DEFAULT = 'fluid';
+    /** Standard kit: preselected and fallback for an unknown kit („NativeCSS“ of fluid_plus) – not an implicit parent */
+    public const string DEFAULT = 'native';
 
     /** @var array<class-string<self>, self> */
     private static array $instances = [];
@@ -166,13 +167,17 @@ abstract class Kit
         return (bool) ($this->attribute()?->base ?? false);
     }
 
-    /** Parent kit (default `fluid`, if installed); the kit `fluid` itself and the kit-less operation have none */
+    /**
+     * Parent kit – only if the kit names one (#[AsFluidKit(parent: …)]). Inheriting makes sense within the same CSS
+     * framework only (a NativeCSS kit on NativeCSS); a kit of another kind (e.g. Tailwind) stands on its own.
+     */
     public function parent(): ?self
     {
-        if (self::DEFAULT === $this->key() || BareKit::KEY === $this->key()) {
+        $key = $this->attribute()?->parent;
+        if (null === $key || '' === $key || BareKit::KEY === $this->key()) {
             return null;
         }
-        $parent = self::get($this->attribute()->parent ?? self::DEFAULT);
+        $parent = self::get($key);
         if (null === $parent || BareKit::KEY === $parent->key()) {
             return null;
         }
@@ -248,7 +253,7 @@ abstract class Kit
      * @param array<string, mixed> $own
      * @return array<string, mixed>
      */
-    private static function merge(array $parent, array $own): array
+    public static function merge(array $parent, array $own): array
     {
         $out = array_replace($parent, $own);
         foreach (['backgrounds', 'assets'] as $key) {

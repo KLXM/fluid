@@ -29,7 +29,7 @@ namespace Project\Block;
 
 use Klxm\Fluid\Field\AsFluidBlock;
 use Klxm\Fluid\Field\Link;
-use Klxm\FluidPlus\Kit\Fluid\FluidBlock;
+use Klxm\FluidPlus\Kit\Native\FluidBlock;
 use Redaxo\Core\Content\AsModule;
 use Redaxo\Core\Form\Field\{Text, Textarea};
 
