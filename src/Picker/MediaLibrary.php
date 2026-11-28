@@ -2,7 +2,7 @@
 
 namespace Klxm\Fluid\Picker;
 
-use Klxm\ImageEditor\ImageEditor;
+use Klxm\Fluid\Extension\Dialogs;
 use Redaxo\Core\MediaManager\MediaManager;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\MediaPool\MediaCategory;
@@ -79,12 +79,10 @@ final class MediaLibrary
         return self::item(MediaHandler::add(['file' => $file, 'category_id' => $category ?: null, 'title' => $title], types: $types));
     }
 
-    /** Preview image; with the addon image_editor the edited version */
+    /** Preview image – as it appears on the website if a dialog offers that (e.g. image editor: edited version) */
     public static function thumb(string $file): string
     {
-        return class_exists(ImageEditor::class)
-            ? ImageEditor::url($file, 320)
-            : MediaManager::getUrl('rex_media_small', $file);
+        return Dialogs::thumb($file, 320) ?? MediaManager::getUrl('rex_media_small', $file);
     }
 
     /** @return array<string, mixed> */

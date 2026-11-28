@@ -47,7 +47,7 @@ Stand 28.11.2026 · Entscheidungen getroffen, Phase 0 beginnt
 | **routes** | allgemein | wie heute; bringt seine Anbindung an fluid selbst mit (SEO-Panel, Domainwechsel, SSO) |
 | **image_editor**, **video_editor** | allgemein | wie heute; werden auf die Erweiterungs-API umgestellt |
 | **klxm_meta** | allgemein | wie heute (Alternativtexte, „dekorativ“); bekommt später weitere Meta-Funktionen. Name bleibt, weil das Paket schon auf Packagist ist |
-| **consent_kit** | allgemein | später; übernimmt Rechtstexte (`src/Legal`) und die YouTube-/Vimeo-Lightbox (`VideoLinks`). Bis dahin bleiben beide in fluid |
+| **consent_kit** | allgemein | später; übernimmt die YouTube-/Vimeo-Lightbox (`VideoLinks`) und nutzt `Legal::url()` von fluid für die Links zum Datenschutz |
 
 **Kein fluid_extras für den Anfang:**
 - Der Blog kommt mit dem Kit.
@@ -167,7 +167,16 @@ bringt die Inhalte von fluid.klxm.de selbst mit.
   gewählt werden, kommen auf eine Safelist, die das Kit aus seinen Varianten und Tokens erzeugt (Konsole, etwa
   `fluid:kit:safelist`).
 - Design-Optionen des Editors werden auf Klassen abgebildet, nicht nur auf CSS-Variablen.
-- Gebaut wird im Kit-Paket (npm). Auf dem Server liegt nur das fertige CSS.
+- Gebaut wird im Kit-Paket wie bei Tailwind üblich, mit **Vite** und `@tailwindcss/vite` (Tailwind 4). Vite baut
+  auch das JavaScript des Kits. `npm run dev` arbeitet mit Hot Reload gegen die lokale Instanz, `npm run build`
+  schreibt nach `assets/dist`. Die fertigen Dateien liegen im Release, auf dem Server läuft kein npm.
+- Die Safelist kommt als `@source inline(…)` aus `fluid:kit:safelist` (Tailwind 4), dazu `@source` auf die Ansichten
+  des Kits und die Varianten in `kit.php`.
+- **Abgewandelte Kits für Tailwind-Nutzer, so einfach wie möglich:** `fluid:kit:create meinkit --from=tailwind` legt
+  im Projekt ein erbendes Kit an, mit `package.json`, `vite.config.js` und einer CSS-Datei. Die importiert das CSS
+  des Eltern-Kits und ändert nur Tokens (`@theme { --color-primary: … }`), Schriften oder einzelne Klassen. Eigene
+  Ansichten überschreiben einzelne Elemente, alle anderen kommen vom Eltern-Kit. `@source` erfasst automatisch die
+  Ansichten beider Kits und die Safelist. Dann reichen `npm install` und `npm run build`.
 
 **Vorlage für neue Kits:** `fluid:kit:create` legt ein Kit-Paket mit `composer.json` an, nicht nur ein Kit im
 Projekt.
@@ -280,7 +289,8 @@ größte Schritt, und der yrewrite-Teil darin wartet auf PR #640.
 | `kits/native` | ✓ | → fluid_kit_nativecss |
 | Demo-Inhalte, `DemoCommand --set=redaxo6` | ✓ | → fluid_demo |
 | `src/Mcp` | ✓ | Werkzeuge bleiben, Server fällt in Phase 6 weg |
-| `src/Legal`, `VideoLinks` | ✓ | bleiben, bis consent_kit kommt |
+| `src/Legal` (270 Zeilen: Seiten für Impressum, Datenschutz und Barrierefreiheit je Sprache, Datenschutz als Dialog) | ✓ | **bleibt in fluid**; der Endpunkt `/_legal/*` wird eine API-Funktion des Cores |
+| `VideoLinks` | ✓ | bleibt, bis consent_kit kommt |
 | Willkommen, Tour, Selbsttest | ✓ | ✓ |
 
 ## Risiken

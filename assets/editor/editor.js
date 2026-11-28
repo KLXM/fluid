@@ -2373,20 +2373,16 @@
 
   // ------------------------------------------------------------------ Edit images (Addon image_editor, optional)
 
+  // Buttons at the image: „nur hier“ (fluid, ImagePlace) and the actions of dialogs for images (#[AsFluidDialog],
+  // e.g. image_editor). Dialogs run via window.fluid.runDialog (form.js) – inside this shadow layer.
+  const imageDialogs = (cfg.dialogs || []).filter((d) => d.targets.includes('image'));
   const ieBtn = h(`<div class="iebtn" hidden>
       <button type="button" data-ie="place" title="${et('ie_place_hint')}">◧ ${et('ie_place')}</button>
-      <button type="button" data-ie="edit" title="${et('ie_edit_hint')}">✎ ${et('edit')}</button>
-      <button type="button" data-ie="adjust" title="${et('ie_adjust_hint')}">◐ ${et('ie_adjust')}</button>
-      <button type="button" data-ie="crop" title="${et('ie_crop_hint')}">⬚ ${et('ip_crop')}</button>
+      ${imageDialogs.flatMap((d) => d.config.actions.map((a) => `<button type="button" data-ie="dialog" data-dialog="${esc(d.key)}" data-action="${esc(a.key)}"${a.needs ? ` data-needs="${esc(a.needs)}"` : ''} title="${esc(a.hint || a.label)}">${a.symbol ? esc(a.symbol) + ' ' : ''}${esc(a.label)}</button>`)).join('')}
     </div>`);
   root.append(ieBtn);
   let ieImg = null;
-  // Script loader in form.js: CSS and dialog belong in this layer
-  document.addEventListener('blocks:image-editor', (e) => {
-    e.preventDefault();
-    root.append(h(`<link rel="stylesheet" href="${esc(unamp(e.detail.css))}">`));
-    window.ImageEditor.setLayer(layer);
-  });
+  (window.fluid ||= {}).layer = { root: layer, addStyle: (url) => root.append(h(`<link rel="stylesheet" href="${esc(url)}">`)) };
   // Image under the pointer – even if a layer lies above it (whole card as link with ::after, gradient, caption);
   // then mouseover never hits the <img> (like KLXM Studio _media.js imgAt)
   const IMG = 'img[data-ie-file], img[data-img-path]';
@@ -2399,13 +2395,11 @@
   function showIe(img) {
     if (!img || img === ieImg) return;
     ieImg = img;
-    // Medium (image_editor) and „nur hier“ (field path, not for locked blocks)
-    const media = !!(cfg.imageEditor && img.dataset.ieFile);
+    // Medium (dialogs for images) and „nur hier“ (field path, not for locked blocks)
+    const media = imageDialogs.length > 0 && !!img.dataset.ieFile;
     const here = !!img.dataset.imgPath && !img.closest('[data-block]')?.dataset.readonly;
     ieBtn.querySelector('[data-ie="place"]').hidden = !here;
-    ieBtn.querySelector('[data-ie="edit"]').hidden = !media;
-    ieBtn.querySelector('[data-ie="adjust"]').hidden = !media;
-    ieBtn.querySelector('[data-ie="crop"]').hidden = !media || !img.dataset.ieRatio;
+    ieBtn.querySelectorAll('[data-ie="dialog"]').forEach((b) => { b.hidden = !media || (b.dataset.needs === 'ratio' && !img.dataset.ieRatio); });
     ieBtn.hidden = !media && !here;
     if (ieBtn.hidden) return;
     const r = img.getBoundingClientRect();
@@ -2421,7 +2415,8 @@
   }
   window.addEventListener('scroll', () => { ieBtn.hidden = true; ieImg = null; }, { passive: true });
   ieBtn.addEventListener('click', async (e) => {
-    const which = e.target.closest('[data-ie]')?.dataset.ie;
+    const btn = e.target.closest('[data-ie]');
+    const which = btn?.dataset.ie;
     const img = ieImg;
     const sec = img?.closest('[data-block]');
     if (!which || !img || !sec) return;
@@ -2432,11 +2427,9 @@
       return;
     }
     try {
-      const IE = await window.BlocksPick.imageEditor(cfg.imageEditor);
-      const opts = { file: img.dataset.ieFile, api: cfg.imageEditor.api };
-      const item = which === 'adjust' ? await IE.adjust(opts)
-        : which === 'crop' ? await IE.crop({ ...opts, ratio: img.dataset.ieRatio })
-        : await IE.open({ ...opts, tool: 'crop' });
+      const dialog = imageDialogs.find((d) => d.key === btn.dataset.dialog);
+      if (!dialog) return;
+      const item = await window.fluid.runDialog(dialog, btn.dataset.action, { file: img.dataset.ieFile, ratio: img.dataset.ieRatio || '', element: img });
       if (!item) return;
       const res = await api('render', { slice: sec.dataset.block });
       apply(res, sec);

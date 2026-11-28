@@ -27,7 +27,7 @@ So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne da
 |---|---|---|
 | `#[AsFluidBlock(requires: [...])]` | Element (gibt es, `requires` neu) | wie heute |
 | `#[AsFluidKit]` | Kit (gibt es) | wie heute |
-| `#[AsFluidDialog]` | Dialog an Bild, Video, Medium, Text, Element oder Seite | `config()` |
+| `#[AsFluidDialog]` (**umgesetzt**) | Dialog an Bild, Video oder Datei | `config()`, optional `thumb()` |
 | `#[AsFluidPanel]` (optional, an einem Meta-Schema) | Bereich in den Seiteneinstellungen | Meta-Schema des Cores, optional `notes()` |
 | `#[AsFluidSettings]` | Reiter in den Website-Einstellungen | Klasse mit Feld-Attributen des Cores, `storage()` |
 | `#[AsFluidAction]` | Eintrag in Toolbar oder Menü ⋯ | `available()`, optional `url()` |
@@ -37,52 +37,51 @@ So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne da
 
 ## Dialoge
 
-Beispiel image_editor, in dessen eigenem Code:
+**Umgesetzt seit fluid 1.0.0-beta.23.** Beispiel image_editor (`src/FluidDialog.php`, `assets/fluid-dialog.js`):
 
 ```php
 namespace Klxm\ImageEditor;
 
-use Klxm\Fluid\Extension\AsFluidDialog;   // nur das Attribut – ohne fluid nie geladen
-use Redaxo\Core\Security\User;
-use Redaxo\Core\Translation\Translatable;
+use Klxm\Fluid\Extension\AsFluidDialog;   // nur das Attribut – ohne fluid nie gelesen, kein Guard nötig
 
-#[AsFluidDialog(
-    key: 'image_editor',
-    label: new Translatable('image_editor_edit'),
-    target: 'image',                       // image | video | media | text | block | page
-    icon: 'crop',
-    script: 'image-editor.js',             // in den Assets des AddOns, wird erst beim ersten Öffnen geladen
-    style: 'image-editor.css',             // kommt in den Shadow DOM des Editors
-    entry: 'ImageEditor.open',             // Funktion, die das Skript bereitstellt (oder registerDialog, s. u.)
-    permission: 'image_editor[]',
-)]
+#[AsFluidDialog('image_editor', targets: ['image'])]   // image | video | file, optional permission: 'addon[]'
 final class FluidDialog
 {
-    /** Daten für das Skript, etwa die API-Adresse; null heißt: für diesen Benutzer nicht anbieten */
+    /** null = für diesen Benutzer nicht anbieten; sonst script, actions und alles, was das Skript braucht */
     public static function config(User $user): ?array
     {
-        return ImageEditorAddon::config();
+        return ImageEditorAddon::config() + [
+            'script' => …/fluid-dialog.js,
+            'actions' => [
+                ['key' => 'edit', 'label' => …, 'hint' => …, 'icon' => 'fa-solid fa-crop-simple', 'symbol' => '✎'],
+                ['key' => 'crop', 'label' => …, 'needs' => 'ratio'],   // nur für Bilder mit festem Format
+            ],
+        ];
     }
+
+    /** optional: Vorschau so, wie die Datei auf der Website erscheint */
+    public static function thumb(string $file, int $width): ?string { … }
 }
 ```
 
-fluid zeigt den Dialog überall, wo ein Bild bearbeitet wird: im Medienfeld, im Picker und direkt am Bild auf der
-Seite. Beim Öffnen ruft fluid `entry` mit einem Kontext auf:
-
 ```js
-// Kontext, den fluid übergibt
-{ file: 'bild.jpg', element: <img>, config: { …aus config() }, layer: shadowRoot, t: (key) => '…', signal: AbortSignal }
-// Rückgabe (Promise): null = abgebrochen, sonst ein Objekt; fluid lädt dann Vorschau oder Element neu
+// assets/fluid-dialog.js – lädt den eigentlichen Editor erst beim ersten Öffnen
+window.fluid.registerDialog('image_editor', {
+  async run(action, ctx) {   // ctx: {file, ratio, element, config, layer, addStyle(url)}
+    …
+    return item;             // null = nichts geändert; sonst lädt fluid Vorschau oder Element neu (item.thumb)
+  },
+});
 ```
 
-Ein Skript, das nur für fluid gebaut ist, meldet sich stattdessen selbst an:
+fluid zeigt die Aktionen an zwei Stellen:
+- **Medienfelder** (Seitenleiste auf der Website, Formulare im Backend): Knöpfe neben „Wählen“, im Backend als Icon
+  mit den Klassen des Cores. Aktionen mit `needs` gibt es hier nicht.
+- **Am Bild auf der Seite:** Knöpfe beim Darüberfahren, zusammen mit „Hier anpassen“ von fluid.
 
-```js
-window.fluid.registerDialog('video_editor', async (ctx) => { … return { changed: true }; });
-```
-
-Damit fällt weg, was heute fest verdrahtet ist: `imageEditor` in `Toolbar.php` und `Form/Picker.php`,
-`BlocksPick.imageEditor()` in `form.js` und der Knopf „Video bearbeiten“.
+Im Editor auf der Website laufen Dialoge in dessen Shadow DOM (`ctx.layer`, `ctx.addStyle`). Im Backend kommen sie
+ins Dokument. Gäste der Demo bekommen keine Dialoge. Die Statusseite listet alle Dialoge und Verstöße gegen den
+Vertrag.
 
 ## Panels und Einstellungen
 
@@ -219,10 +218,10 @@ erhalten und werden mit ihrem `detail` dokumentiert. Neue Events heißen immer `
 
 ## Umsetzung in Phase 1
 
-1. Attribute und Einlesen in `src/Extension/`, Statusseite, Selbsttest.
-2. `window.fluid` in `editor.js`, die bisherigen Events bleiben erhalten.
-3. image_editor und video_editor umstellen; die festen Verweise in `Toolbar.php`, `Form/Picker.php`,
-   `Picker/MediaLibrary.php`, `form.js` und `editor.js` fallen weg.
+1. ✓ `#[AsFluidDialog]` und `Dialogs` in `src/Extension/`, Statusseite, Tests (beta.23).
+2. ✓ `window.fluid` mit `registerDialog`/`runDialog`/`layer` in `form.js` (Website und Backend), Editor nutzt es.
+3. ✓ image_editor und video_editor umgestellt; die festen Verweise in `Toolbar.php`, `Form/Picker.php`,
+   `Picker/MediaLibrary.php`, `form.js` und `editor.js` sind weg.
 4. `#[AsFluidApi]` auf Basis von `#[AsApiFunction]` (eine API-Funktion von fluid verteilt auf Methoden), als Muster
    für die Aktionen aus `Api.php`.
 5. Meta-Schemas für Artikel in den Seiteneinstellungen auf der Website anzeigen (Panels).

@@ -98,30 +98,39 @@
     return kind === 'media' ? { value: item.value, name: item.label } : { value: 'redaxo://' + item.value, name: item.label };
   }
 
-  // ------------------------------------------------------------------ image editor (addon image_editor, optional)
-  // Load the script only when needed. The editor on the website puts dialog and CSS into its shadow DOM
-  // (event „blocks:image-editor“); without a receiver (backend) the CSS goes into the document.
-  let ieLoading = null;
-  async function imageEditor(cfg) {
-    if (!window.ImageEditor) {
-      ieLoading ||= new Promise((resolve, reject) => {
+  // ------------------------------------------------------------------ dialogs of other addons (#[AsFluidDialog])
+  // window.fluid is shared with the website editor (editor.js adds more). An addon's adapter script registers its
+  // dialog with fluid.registerDialog(key, {run(action, ctx)}); it is loaded on the first use. fluid.layer (set by the
+  // website editor): shadow root and stylesheet target – without it (backend) dialogs and CSS go into the document.
+  const fluidNs = (window.fluid ||= {});
+  fluidNs.dialogs ||= {};
+  fluidNs.registerDialog ||= (key, def) => { fluidNs.dialogs[key] = def; };
+  const dialogScripts = {};
+  const unamp = (u) => String(u).replace(/&amp;/g, '&');
+  fluidNs.runDialog ||= async (dialog, action, ctx = {}) => {
+    if (!fluidNs.dialogs[dialog.key]) {
+      dialogScripts[dialog.key] ||= new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = String(cfg.js).replace(/&amp;/g, '&');
+        s.src = unamp(dialog.config.script);
         s.onload = resolve;
-        s.onerror = () => reject(new Error('Bildeditor konnte nicht geladen werden.'));
+        s.onerror = () => reject(new Error(`Dialog ${dialog.key} could not be loaded.`));
         document.head.append(s);
       });
-      await ieLoading;
-      const ev = new CustomEvent('blocks:image-editor', { detail: cfg, cancelable: true });
-      if (document.dispatchEvent(ev)) {
-        const l = document.createElement('link');
-        l.rel = 'stylesheet';
-        l.href = String(cfg.css).replace(/&amp;/g, '&');
-        document.head.append(l);
-      }
+      await dialogScripts[dialog.key];
     }
-    return window.ImageEditor;
-  }
+    const def = fluidNs.dialogs[dialog.key];
+    if (!def?.run) throw new Error(`Dialog ${dialog.key} is not registered.`);
+    const styles = new Set();
+    const layer = fluidNs.layer || null;
+    const addStyle = (url) => {
+      url = unamp(url);
+      if (styles.has(url)) return;
+      styles.add(url);
+      if (layer?.addStyle) layer.addStyle(url);
+      else if (!document.querySelector(`link[href="${CSS.escape(url)}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: url }));
+    };
+    return def.run(action, { ...ctx, config: dialog.config, layer: layer?.root || null, addStyle });
+  };
 
   function initPickers(scope, changed) {
     scope.querySelectorAll('[data-blocks-pick]').forEach((box) => {
@@ -133,8 +142,10 @@
       // edit/adjust/remove only with a selected file
       // hidden for the website; in the backend .rex-button sets display, there the core helper class hides it
       const isVideo = () => /\.(mp4|m4v|mov|webm|mkv|ogv|avi)$/i.test(input.value);
-      const tools = () => box.querySelectorAll('[data-blocks-pick-edit],[data-blocks-pick-adjust],[data-blocks-pick-clear],[data-blocks-pick-video]').forEach((b) => {
-        const off = !input.value || (b.hasAttribute('data-blocks-pick-video') && !isVideo());
+      const isImage = () => /\.(jpe?g|png|gif|webp|avif|svg)$/i.test(input.value);
+      const tools = () => box.querySelectorAll('[data-fluid-dialog],[data-blocks-pick-clear]').forEach((b) => {
+        const target = b.dataset.fluidTarget;
+        const off = !input.value || (target === 'video' && !isVideo()) || (target === 'image' && !isImage());
         b.hidden = off;
         b.classList.toggle('rex-u-hidden', off);
       });
@@ -162,20 +173,16 @@
         if (res) set(res.value, res.name);
       });
       box.querySelector('[data-blocks-pick-clear]')?.addEventListener('click', () => set(''));
-      // AddOn video_editor: open the video in the media pool (new tab, the input here is kept)
-      box.querySelector('[data-blocks-pick-video]')?.addEventListener('click', () => {
-        if (!isVideo() || !box.dataset.veEdit) return;
-        window.open(box.dataset.veEdit.replace(/&amp;/g, '&').replace('__FILE__', encodeURIComponent(input.value)), '_blank', 'noopener');
-      });
-      box.querySelectorAll('[data-blocks-pick-edit],[data-blocks-pick-adjust]').forEach((btn) => btn.addEventListener('click', async () => {
-        if (!input.value) return;
+      // dialogs of other addons (image editor, video editor …): result → refresh the preview, mark as changed
+      const dialogs = box.dataset.dialogs ? JSON.parse(box.dataset.dialogs) : [];
+      box.querySelectorAll('[data-fluid-dialog]').forEach((btn) => btn.addEventListener('click', async () => {
+        const dialog = dialogs.find((d) => d.key === btn.dataset.fluidDialog);
+        if (!input.value || !dialog) return;
         try {
-          const IE = await imageEditor({ api: box.dataset.ieApi, js: box.dataset.ieJs, css: box.dataset.ieCss });
-          const opts = { file: input.value, api: box.dataset.ieApi };
-          const item = btn.hasAttribute('data-blocks-pick-adjust') ? await IE.adjust(opts) : await IE.open({ ...opts, tool: 'crop' });
-          if (item && thumb) {
+          const item = await fluidNs.runDialog(dialog, btn.dataset.fluidAction, { file: input.value, element: input });
+          if (item?.thumb && thumb) {
             thumb.hidden = false;
-            thumb.innerHTML = `<img src="${item.thumb.replace(/&amp;/g, '&')}" alt="">`;
+            thumb.innerHTML = `<img src="${unamp(item.thumb)}" alt="">`;
           }
           if (item) { input.dispatchEvent(new Event('change', { bubbles: true })); changed(); }
         } catch (err) {
@@ -719,7 +726,7 @@
   }
 
   window.BlocksForm = { init };
-  window.BlocksPick = { pick, imageEditor };
+  window.BlocksPick = { pick };
 
   // Backend: the core reports newly inserted markup (overlays, repeaters …) with „rex:ready“ on the new element
   document.addEventListener('rex:ready', (e) => init(e.target instanceof Element ? e.target : document));

@@ -2,9 +2,9 @@
 
 namespace Klxm\Fluid;
 
+use Klxm\Fluid\Extension\Dialogs;
 use Klxm\Fluid\Media\ImageEffect;
 use Klxm\Fluid\Media\ImageFit;
-use Klxm\ImageEditor\ImageEditorAddon;
 use Klxm\Routes\Router;
 use Klxm\Routes\Sites;
 use Klxm\Routes\Sso;
@@ -142,8 +142,8 @@ final class Toolbar
             'inbox' => !$guest && [] !== Data\Inbox::tables($user) ? ['new' => Data\Inbox::countNew($user)] : null,
             // Quick glossary (menu ⋯ → Glossar, Alt+G): only with permission on the glossary's data source
             'glossary' => $guest ? null : Glossary\Glossary::toolbar($user),
-            // Addon image_editor (optional): edit images on the website
-            'imageEditor' => !$guest && class_exists(ImageEditorAddon::class) ? ImageEditorAddon::config() : null,
+            // Dialogs of other addons at images, videos and files (#[AsFluidDialog], e.g. image_editor, video_editor)
+            'dialogs' => $guest ? [] : Dialogs::forUser($user),
             // Image in this place (effect, display, crop): select with labels from lang/
             'imagePlace' => [
                 'effects' => array_map(static fn (ImageEffect $e) => [$e->value, $e->label()], ImageEffect::cases()),

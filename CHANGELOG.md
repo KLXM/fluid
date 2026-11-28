@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.23 – 2026-11-28
+
+- **Erweiterungs-API, erster Teil: Dialoge** (`#[AsFluidDialog]`, `Klxm\Fluid\Extension\Dialogs`, `window.fluid.registerDialog()`). Andere AddOns hängen Dialoge an Bilder, Videos und Dateien, ohne dass fluid sie kennt. image_editor und video_editor nutzen das (ab image_editor 1.0.0-beta.2, video_editor 1.0.0-beta.3); die festen Verweise auf beide in Toolbar, Medienfeld, Bildauswahl und Editor sind entfallen. Doku: `docs/erweiterungs-api.md`.
+- Statusseite: eine Zeile „Dialoge anderer AddOns“ statt je einer für Bild- und Video-Editor.
+- PHPUnit für fluid (`phpunit.dist.xml`, `tests/`): Selbsttests, alle Elemente mit Standardwerten, Regeln für Speicherformat, Sperre und Versionen, Dialoge.
+- Behoben: Das Element „Layout“ brach ab, wenn es ohne Slice ausgegeben wurde.
+- Plan für den Umbau auf den Kern: `docs/umbau.md`.
+
 ## 1.0.0-beta.22 – 2026-11-28
 
 - **Videos über das AddOn video_editor (optional, wie image_editor):** fluid bringt kein eigenes ffmpeg und keine eigene

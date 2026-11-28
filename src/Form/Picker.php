@@ -2,9 +2,9 @@
 
 namespace Klxm\Fluid\Form;
 
-use Klxm\ImageEditor\ImageEditor;
-use Klxm\ImageEditor\ImageEditorAddon;
-use Klxm\VideoEditor\VideoEditor;
+use Klxm\Fluid\Editing;
+use Klxm\Fluid\Extension\Dialogs;
+use Redaxo\Core\Core;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\Language\Language;
@@ -36,18 +36,15 @@ final class Picker
         $preview = MediaManager::getUrl('rex_media_small', '__FILE__');
         $media = '' !== $value ? Media::get($value) : null;
         $thumb = $media && in_array(strtolower($media->getExtension()), self::IMAGE_TYPES, true) ? '<img src="' . escape(self::thumb($media->fileName)) . '" alt="">' : '';
-        // addon image_editor: „Bearbeiten“ opens the image editor (crop, rotate …) – API in the respective area
-        $ie = $images && class_exists(ImageEditorAddon::class) ? ImageEditorAddon::config() : null;
-        // addon video_editor: „Video bearbeiten“ opens the video in the media pool (optimize, poster …) – only with permission
-        $ve = !$images && (null === $types || [] !== array_intersect($types, self::VIDEO_TYPES)) && class_exists(VideoEditor::class)
-            ? VideoEditor::editUrlTemplate() : null;
+        // Dialogs of other addons (#[AsFluidDialog]): image editor for image fields, video editor for fields that take videos
+        $target = $images ? 'image' : (null === $types || [] !== array_intersect($types, self::VIDEO_TYPES) ? 'video' : null);
+        $dialogs = null !== $target ? Dialogs::forUser(Core::isBackend() ? Core::getUser() : Editing::user(), $target) : [];
 
         return '<div class="blocks-pick blocks-pick--media" data-blocks-pick="media" data-types="' . escape(implode(',', $types ?? [])) . '" data-preview="' . escape($preview) . '"'
-            . ($ie ? ' data-ie-api="' . escape($ie['api']) . '" data-ie-js="' . escape($ie['js']) . '" data-ie-css="' . escape($ie['css']) . '"' : '')
-            . ($ve ? ' data-ve-edit="' . escape($ve) . '"' : '') . '>'
+            . ([] !== $dialogs ? ' data-dialogs="' . escape((string) json_encode($dialogs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . '"' : '') . '>'
             . '<div class="blocks-pick__row">'
             . '<span class="blocks-pick__thumb" data-blocks-pick-thumb' . ('' === $thumb ? ' hidden' : '') . '>' . $thumb . '</span>'
-            . self::group($backend, '<input class="rex-input" type="text" id="' . escape($id) . '" name="' . escape($name) . '" value="' . escape($value) . '" placeholder="' . I18n::msg('fluid_picker_media_placeholder') . '">', I18n::rawMsg('fluid_picker_media_title'), 'rex-icon-open-mediapool', I18n::rawMsg('fluid_picker_media_btn'), null !== $ie, null !== $ve)
+            . self::group($backend, '<input class="rex-input" type="text" id="' . escape($id) . '" name="' . escape($name) . '" value="' . escape($value) . '" placeholder="' . I18n::msg('fluid_picker_media_placeholder') . '">', I18n::rawMsg('fluid_picker_media_title'), 'rex-icon-open-mediapool', I18n::rawMsg('fluid_picker_media_btn'), $dialogs)
             . '</div></div>';
     }
 
@@ -64,35 +61,44 @@ final class Picker
             . '</div>';
     }
 
-    /** Preview image (with addon image_editor the edited version) */
+    /** Preview image – as it appears on the website if a dialog offers that (e.g. image editor: edited version) */
     public static function thumb(string $file): string
     {
-        return class_exists(ImageEditor::class)
-            ? ImageEditor::url($file, 320)
-            : MediaManager::getUrl('rex_media_small', $file);
+        return Dialogs::thumb($file, 320) ?? MediaManager::getUrl('rex_media_small', $file);
     }
 
-    /** Input field with buttons – in the backend with the classes of the core widgets (rex-input-group), plain on the website */
-    private static function group(bool $backend, string $input, string $title, string $icon, string $label, bool $edit = false, bool $video = false): string
+    /**
+     * Input field with buttons – in the backend with the classes of the core widgets (rex-input-group), plain on the
+     * website. Actions of dialogs (data-fluid-dialog/-action) come after „choose“; form.js runs them.
+     *
+     * @param list<array{key: string, targets: list<string>, config: array<string, mixed>}> $dialogs
+     */
+    private static function group(bool $backend, string $input, string $title, string $icon, string $label, array $dialogs = []): string
     {
+        $actions = [];
+        foreach ($dialogs as $d) {
+            foreach ($d['config']['actions'] as $a) {
+                if (null === ($a['needs'] ?? null)) {   // fields have no fixed format – actions that need one stay on the page
+                    $actions[] = ['dialog' => $d['key'], 'target' => $d['targets'][0] ?? '', 'key' => (string) $a['key'], 'label' => (string) $a['label'],
+                        'hint' => (string) ($a['hint'] ?? $a['label']), 'icon' => (string) ($a['icon'] ?? 'fa-solid fa-pen')];
+                }
+            }
+        }
+        $attr = static fn (array $a): string => 'data-fluid-dialog="' . escape($a['dialog']) . '" data-fluid-action="' . escape($a['key']) . '" data-fluid-target="' . escape($a['target']) . '"';
         if ($backend) {
             $btn = static fn (string $attr, string $title, string $icon): string => '<button type="button" class="rex-button" data-variant="field" ' . $attr
                 . ' title="' . escape($title) . '" aria-label="' . escape($title) . '"><i class="rex-icon ' . $icon . '" aria-hidden="true"></i></button>';
 
             return '<div class="blocks-pick__field"><div class="rex-input-group">' . $input . '<span class="rex-input-group-actions">'
                 . $btn('data-blocks-pick-open', $title, $icon)
-                . ($edit ? $btn('data-blocks-pick-edit', I18n::rawMsg('fluid_picker_edit_title'), 'fa-solid fa-crop-simple')
-                    . $btn('data-blocks-pick-adjust', I18n::rawMsg('fluid_picker_adjust_title'), 'fa-solid fa-sliders') : '')
-                . ($video ? $btn('data-blocks-pick-video', I18n::rawMsg('fluid_picker_video_title'), 'fa-solid fa-film') : '')
+                . implode('', array_map(static fn (array $a) => $btn($attr($a), $a['hint'], $a['icon']), $actions))
                 . $btn('data-blocks-pick-clear', I18n::rawMsg('fluid_form_remove'), 'rex-icon-delete-media')
                 . '</span></div></div>';
         }
 
         return $input . '<span class="blocks-pick__btns">'
             . '<button type="button" class="blocks-btn" data-blocks-pick-open title="' . escape($title) . '">' . escape($label) . '</button>'
-            . ($edit ? '<button type="button" class="blocks-btn" data-blocks-pick-edit title="' . I18n::msg('fluid_picker_edit_title') . '">' . I18n::msg('fluid_picker_edit') . '</button>'
-                . '<button type="button" class="blocks-btn" data-blocks-pick-adjust title="' . I18n::msg('fluid_picker_adjust_title') . '">' . I18n::msg('fluid_picker_adjust') . '</button>' : '')
-            . ($video ? '<button type="button" class="blocks-btn" data-blocks-pick-video title="' . I18n::msg('fluid_picker_video_title') . '">' . I18n::msg('fluid_picker_video') . '</button>' : '')
+            . implode('', array_map(static fn (array $a) => '<button type="button" class="blocks-btn" ' . $attr($a) . ' title="' . escape($a['hint']) . '">' . escape($a['label']) . '</button>', $actions))
             . '<button type="button" class="blocks-btn" data-blocks-pick-clear title="' . I18n::msg('fluid_form_remove') . '" aria-label="' . I18n::msg('fluid_form_remove') . '">✕</button>'
             . '</span>';
     }
