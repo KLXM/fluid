@@ -43,7 +43,7 @@ Stand 28.11.2026 · Umbau läuft (Phase 0 fertig, Phase 1 begonnen). Zielbild se
 | **fluid_demo** | nur mit fluid | Gastzugang plus die Demo-Inhalte von fluid.klxm.de |
 | **routes** | allgemein | Rewriter, Websites, SEO, GEO, unabhängig von fluid |
 | **tiptap** | allgemein | Text-Editor |
-| **image_editor**, **video_editor** | allgemein | Dialoge für fluid über `#[AsFluidDialog]` (umgesetzt) |
+| **image_editor**, **video_editor** | allgemein | bleiben autark und kennen fluid nicht; ihre Dialoge (`#[AsFluidDialog]`) zieht fluid_plus in Phase 2 zu sich |
 | **vector_maps** | allgemein | REDAXO-6-Fassung von FriendsOfREDAXO/vector_maps, neues Paket bei KLXM, mit Theme-Editor; nimmt `src/Maps` aus fluid auf |
 | **navigation_array**, **klxm_meta** | allgemein | wie heute |
 | **consent_kit** | allgemein | später; übernimmt die YouTube-/Vimeo-Lightbox (`VideoLinks`) |
@@ -61,6 +61,11 @@ Kit-Pakete und das Metapaket. Alles davon steckt jetzt in fluid_plus.
 Das Installationsskript fragt „Kern oder alles?“.
 
 ## Grundregel für die Anbindung
+
+**fluid_plus bedient sich der anderen AddOns, nicht umgekehrt** (Entscheidung 28.11.). Allgemeine AddOns bleiben
+autark und enthalten keinen Code für fluid. Die Anbindung an routes, YForm, vector_maps, image_editor und video_editor
+steckt in fluid_plus. Wer nur fluid nimmt, bekommt keine Anbindung an andere AddOns. Die Erweiterungs-API von fluid
+bleibt trotzdem offen für AddOns von Dritten.
 
 Die ClassDiscovery des Cores lädt jede Klasse eines AddOns (`class_exists` mit Autoload, `src/ClassDiscovery.php`).
 Erweitert eine Klasse eine fluid-Klasse und fluid fehlt, bricht die ganze Discovery ab. Dafür gibt es schon ein
