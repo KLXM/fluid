@@ -294,3 +294,24 @@ fluid_plus). Bis auf den Wechsel zu NativeCSS muss die Demo danach aussehen wie 
 
 Pakete, die schon auf Packagist stehen, werden nicht umbenannt: fluid, fluid_demo, routes, tiptap, image_editor,
 video_editor, navigation_array, meta_extras. Neue Namen gelten nur für neue Pakete.
+
+## Idee: normale Module auf der Seite bearbeiten
+
+Stand 28.11., geprüft, noch nicht gebaut. Gehört in fluid, denn es ist Bearbeiten.
+
+Module in REDAXO 6 sind Klassen: Ihre Felder sind Eigenschaften mit Feld-Attributen, `output()` liest sie
+(`Redaxo\Core\Content\Module`). Damit lassen sich **ganz normale Module ohne Anpassung** auf der Seite bearbeiten:
+
+1. **Im Bearbeiten-Modus** gibt fluid ein Modul ein zweites Mal aus. Jede nicht leere Eigenschaft mit `Text` oder
+   `Textarea` bekommt dabei unsichtbare Marken aus dem Unicode-Bereich für private Nutzung, also Marke + Feldname +
+   Wert + Endmarke. `escape()` lässt diese Zeichen in Ruhe.
+2. **Danach** werden Marken innerhalb von Tags (Attribute wie `alt` oder `href`) entfernt, ohne sie bearbeitbar zu
+   machen. Marken im Text werden zu `<span data-fluid-inline="feld">…</span>`. Abgeschnittene oder umgebaute Werte
+   (etwa durch `substr`) fallen weg, und das Feld bleibt im Formular der Seitenleiste.
+3. **Speichern** geht über das vorhandene `module_save` (`ModuleForm::save`) mit dem geänderten Feld.
+
+Grenzen:
+- Nur freie Texte. Auswahl, Zahlen und Medien bleiben in der Seitenleiste, denn Module vergleichen solche Werte.
+- Leere Felder werden nicht markiert, damit sich die Ausgabe nicht ändert.
+- Rich Text erst in einem zweiten Schritt (tiptap am Element).
+- Für Besucher ändert sich nichts. Die zweite Ausgabe gibt es nur im Bearbeiten-Modus.
