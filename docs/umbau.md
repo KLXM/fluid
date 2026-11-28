@@ -45,6 +45,7 @@ Stand 28.11.2026 · Umbau läuft (Phase 0 fertig, Phase 1 begonnen). Zielbild se
 | **routes** | allgemein | Rewriter, Websites, SEO, GEO, unabhängig von fluid |
 | **tiptap** | allgemein | Text-Editor |
 | **image_editor**, **video_editor** | allgemein | bleiben autark und kennen fluid nicht; ihre Dialoge (`#[AsFluidDialog]`) zieht fluid_plus in Phase 2 zu sich |
+| **glossary** | allgemein | Glossar mit Markierung im Text, Detailseiten, schema.org; aus `src/Glossary` |
 | **vector_maps** | allgemein | REDAXO-6-Fassung von FriendsOfREDAXO/vector_maps, neues Paket bei KLXM, mit Theme-Editor; nimmt `src/Maps` aus fluid auf |
 | **navigation_array**, **meta_extras** | allgemein | wie heute |
 | **consent_kit** | allgemein | später; übernimmt die YouTube-/Vimeo-Lightbox (`VideoLinks`) |
@@ -273,7 +274,7 @@ fluid_plus). Bis auf den Wechsel zu NativeCSS muss die Demo danach aussehen wie 
 | `kits/fluid`, `kits/native` | fluid_plus (Kit „fluid“ geht in NativeCSS auf) |
 | `src/Blog` | fluid_plus (zum Kit) |
 | `src/Data`, `src/Form/Stored`, `src/Mail`, YForm-Felder | fluid_plus |
-| `src/Glossary` | **fluid** (nützt allen, Entscheidung 28.11.) |
+| `src/Glossary` | **eigenes AddOn `glossary`** (nützt allen, auch ohne fluid; Entscheidung 28.11.); Anbindung an den Editor in fluid_plus |
 | `src/Search`, `src/Hotspots.php` | fluid_plus |
 | `src/Chart` | fluid_plus ✓ (beta.27) |
 | `src/Seo`, `SiteAdmin`, Domainwechsel, SSO | fluid_plus (Anbindung an routes) |
