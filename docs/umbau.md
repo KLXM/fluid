@@ -40,6 +40,7 @@ Stand 28.11.2026 · Umbau läuft (Phase 0 fertig, Phase 1 begonnen). Zielbild se
 |---|---|---|
 | **fluid** | Kern | Editor, Toolbar, Seitenleiste, Picker, Live, Anwesenheit, Sperre, Versionen, Rechte, Seitenbaum, Seiteneinstellungen (Meta-Schemas des Cores), Elemente-System (FluidBlock, Felder, Layout), Kit-System, RichText über tiptap, Rechtstexte, Erweiterungs-API. Ohne Kit nutzbar: Man bearbeitet die normalen Module und Templates des Projekts. Kein Rewriter, keine Abhängigkeit von routes oder YForm |
 | **fluid_plus** | Erweiterung | alles Weitere für die heutige Funktionalität: **Kits** (NativeCSS als Standard, später Tailwind mit Vite), Blog, Funktionen auf Basis von YForm (Formulare in Schritten, Listen und Detailseiten, Postfach, Datensätze auf der Website, Feld „Fluid-Blöcke“), Suche mit Loupe, Glossar, Diagramme (ECharts), interaktive Bilder (Hotspots), Anbindung an routes (Websites und Domains, Domainwechsel, Anmeldung über alle Domains, SEO-Hinweise), MCP-Werkzeuge. Verlangt fluid, routes, tiptap, navigation_array, meta_extras |
+| **Minimal-Kit und kleine Demo in fluid** | Kern, optional | Ein Minimal-Kit mit wenigen Elementen (Text, Bild, Text mit Bild, Überschrift) und einem schlichten Template. Dazu eine kleine Demo (`fluid:demo`) mit ein paar Menüpunkten, die Funktion und Einstellungen erklärt und zum direkten Bearbeiten einlädt. Hat nichts mit den Inhalten von fluid.klxm.de zu tun |
 | **fluid_demo** | nur mit fluid | Gastzugang plus die Demo-Inhalte von fluid.klxm.de |
 | **routes** | allgemein | Rewriter, Websites, SEO, GEO, unabhängig von fluid |
 | **tiptap** | allgemein | Text-Editor |
@@ -255,6 +256,7 @@ fluid_plus). Bis auf den Wechsel zu NativeCSS muss die Demo danach aussehen wie 
 | **0 Grundlagen** | PHPUnit, Tests für die Kernpfade, Entwurf der Erweiterungs-API | ✓ beta.23 |
 | **1 Erweiterungs-API** | Dialoge ✓ (beta.23), Editor-API über `AsApiFunction` mit `#[AsFluidApi]` ✓ (beta.24); dazu Panels als Meta-Schemas, Einstellungen als Klassen, Aktionen, Provider, schlankes Backend | läuft |
 | **2 fluid_plus anlegen** | neues Paket `klxm/fluid_plus`; Kits (Kit „fluid“ geht in NativeCSS auf), Blog, YForm-Funktionen, Suche, Glossar, Diagramme, Hotspots, Anbindung an routes (`SiteAdmin`, `src/Seo`), MCP-Werkzeuge ziehen um und docken über die Erweiterungs-API an; fluid.klxm.de auf NativeCSS | offen |
+| **2b Minimal-Kit und kleine Demo** | Minimal-Kit und kleine Demo in fluid (siehe Pakete); `fluid:demo` ohne fluid_plus nutzt sie | offen |
 | **3 fluid ohne routes** | übrige Endpunkte (Live, Anwesenheit, Rechtstexte) auf `AsApiFunction`, Adressen nur über den Core, Provider für Websites und Domains; `require klxm/routes` und `conflict yrewrite` raus aus fluid; Test mit yrewrite | offen |
 | **4 vector_maps** | REDAXO-6-Fassung, nimmt `src/Maps` auf | offen |
 | **5 MCP** | nach dem Token-PR an yakamara/api: Werkzeuge als `#[McpTool]` in fluid_plus, eigener Server fällt weg | wartet auf Yakamara |

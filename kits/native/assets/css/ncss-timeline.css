@@ -1,2 +1,0 @@
-/* NativeCSS components/timeline.css – only on pages that need it (kit.php → assets). Layers as in NativeCSS's ncss.css. */
-@import url("../ncss/components/timeline.css") layer(components);

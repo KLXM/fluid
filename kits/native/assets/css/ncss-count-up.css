@@ -1,2 +1,0 @@
-/* NativeCSS components/count-up.css – only on pages that need it (kit.php → assets). Layer as in NativeCSS's ncss.css. */
-@import url("../ncss/components/count-up.css") layer(components);

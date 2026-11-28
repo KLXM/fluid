@@ -1,2 +1,0 @@
-/* NativeCSS components/leaders.css – only on pages that need it (kit.php → assets). Layer as in ncss.css of NativeCSS. */
-@import url("../ncss/components/leaders.css") layer(components);

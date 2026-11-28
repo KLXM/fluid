@@ -32,6 +32,10 @@ Für Videos gibt es [video_editor](https://github.com/KLXM/video_editor): Web-Fa
 
 ---
 
+
+> **Seit 1.0.0-beta.26:** fluid ist der Kern. Die Kits „fluid“ und „NativeCSS“ mit allen Elementen liegen in
+> [fluid_plus](https://github.com/KLXM/fluid_plus) (Namensraum `Klxm\FluidPlus\Kit\…`). Ohne fluid_plus bearbeitet
+> fluid die Module und Templates des Projekts.
 ## Inhalt
 
 1. [Was fluid kann](#was-fluid-kann)
@@ -259,7 +263,9 @@ direkt von GitHub:
 
 ```bash
 composer config repositories.yform '{"type": "vcs", "url": "https://github.com/yakamara/yform", "no-api": true}'
-composer require yakamara/yform:6.x-dev@dev klxm/fluid:^1.0@beta
+composer require yakamara/yform:6.x-dev@dev klxm/fluid_plus:^1.0@beta   # alles: fluid, Kits, routes …
+# oder nur der Kern (Bearbeiten auf der Website, eigene Module und Templates):
+# composer require klxm/fluid:^1.0@beta
 
 php bin/console migrate
 ```
@@ -512,7 +518,7 @@ MIT – siehe [LICENSE](LICENSE).
 - Konzept und Teile des Codes aus [KLXM Studio](https://github.com/KLXM-Opensource/studio) (MIT)
 - [REDAXO](https://redaxo.org) und [YForm](https://github.com/yakamara/yform) von Yakamara und der REDAXO-Community
 - Symbole: [Phosphor Icons](https://phosphoricons.com) (MIT) · Schriften: SIL Open Font License (Lizenzen in `assets/fonts/`)
-- Demo-Medien: Kurzfilm, Untertitel, Kapitel und Musik (`ncss-*` in `kits/fluid/demo/media/`) aus der Demo von
+- Demo-Medien: Kurzfilm, Untertitel, Kapitel und Musik (`ncss-*` in `kits/fluid/demo/media/` in fluid_plus) aus der Demo von
   [NativeCSS](https://github.com/skerbis/nativecss) – für NativeCSS erzeugt (gerenderte Szenen, synthetisierte Musik,
   eigene Untertitel), MIT, © Thomas Skerbis / KLXM Crossmedia; Herkunft in `demo/assets/media/README.md` von NativeCSS; Foto Wohnzimmer: Curtis Adams,
   [Pexels](https://www.pexels.com/photo/empty-living-room-6835103/) (Pexels-Lizenz), „Vorher“ für die Demo flau bearbeitet

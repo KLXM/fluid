@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.26 – 2026-11-28
+
+- **Bruch: Die Kits ziehen nach [fluid_plus](https://github.com/KLXM/fluid_plus).** Kit „fluid“ und „NativeCSS“ mit allen Elementen, Ansichten, Template, Design, Assets und Demo-Inhalten, dazu der Selbsttest der Elemente und `fluid:kit:ncss-update`. Neue Namensräume `Klxm\FluidPlus\Kit\Fluid` und `Klxm\FluidPlus\Kit\Native`. Für die heutige Funktionalität `klxm/fluid_plus` installieren.
+- **fluid ohne Kit:** Ohne Kits bearbeitet fluid die Module und Templates des Projekts (`BareKit`). Ein Eltern-Kit gilt nur noch, wenn es installiert ist. Der Seitenkopf mit den Besucher-Einstellungen von NativeCSS gehört jetzt zum Kit „fluid“.
+- Selbsttests anderer AddOns per `#[AsFluidSelfTest]`.
+
 ## 1.0.0-beta.25 – 2026-11-28
 
 - Verlangt `klxm/meta_extras` (bisher `klxm/klxm_meta`, umbenannt; Alternativtexte unverändert).

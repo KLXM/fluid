@@ -5,7 +5,7 @@ namespace Project\Block;
 use Klxm\Fluid\Field\AsFluidBlock;
 use Klxm\Fluid\Field\Link;
 use Klxm\Fluid\InlineStyle;
-use Klxm\Fluid\Kit\Fluid\FluidBlock;
+use Klxm\FluidPlus\Kit\Fluid\FluidBlock;
 use Override;
 use Redaxo\Core\Content\AsModule;
 use Redaxo\Core\Form\Field\Text;

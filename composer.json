@@ -55,9 +55,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Klxm\\Fluid\\": "src/",
-            "Klxm\\Fluid\\Kit\\Fluid\\": "kits/fluid/src/",
-            "Klxm\\Fluid\\Kit\\Native\\": "kits/native/src/"
+            "Klxm\\Fluid\\": "src/"
         }
     },
     "extra": {

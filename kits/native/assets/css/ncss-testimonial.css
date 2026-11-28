@@ -1,2 +1,0 @@
-/* NativeCSS components/testimonial.css – only on pages that need it (kit.php → assets). Layer as in NativeCSS's ncss.css. */
-@import url("../ncss/components/testimonial.css") layer(components);

@@ -29,7 +29,7 @@ namespace Project\Block;
 
 use Klxm\Fluid\Field\AsFluidBlock;
 use Klxm\Fluid\Field\Link;
-use Klxm\Fluid\Kit\Fluid\FluidBlock;
+use Klxm\FluidPlus\Kit\Fluid\FluidBlock;
 use Redaxo\Core\Content\AsModule;
 use Redaxo\Core\Form\Field\{Text, Textarea};
 
@@ -240,8 +240,8 @@ Legt `src/Kit/Nature/` im Projekt an:
 Jede Datei im Kit-Ordner ersetzt die gleichnamige des Eltern-Kits, alles andere gilt von dort:
 
 - `views/{typ}.php` – Ausgabe eines Blocktyps (`$b` = Block, `$d` = Daten, wie beim eigenen Block); die Felder stehen
-  in den Blockklassen (`kits/fluid/src/Module/`)
-- `template.view.php` – Seitenrahmen (Kopf, Menü, Fuß); Vorlage ist `kits/fluid/src/FluidTemplate.view.php`
+  in den Blockklassen (`kits/fluid/src/Module/` in fluid_plus)
+- `template.view.php` – Seitenrahmen (Kopf, Menü, Fuß); Vorlage ist `kits/fluid/src/FluidTemplate.view.php` in fluid_plus
 - `head()` in der Kit-Klasse – Inhalt des Seitenkopfs (Styles, Skripte), siehe [Eigenes Template](#eigenes-template)
 - `assets/…` – einzelne Dateien, z. B. `assets/css/b-cards.css` statt der des Eltern-Kits
 - `functions.php` – zusätzliche Hilfsfunktionen (die des Eltern-Kits sind schon geladen)

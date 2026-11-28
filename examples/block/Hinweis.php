@@ -12,7 +12,7 @@ use Klxm\Fluid\Field\MediaPicker;
 use Klxm\Fluid\Field\Text;
 use Klxm\Fluid\Field\Textarea;
 use Klxm\Fluid\InlineStyle;
-use Klxm\Fluid\Kit\Fluid\FluidBlock;
+use Klxm\FluidPlus\Kit\Fluid\FluidBlock;
 use Override;
 use Redaxo\Core\Content\AsModule;
 use Redaxo\Core\MediaPool\Media;

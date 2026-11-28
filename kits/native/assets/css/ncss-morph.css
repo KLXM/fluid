@@ -1,2 +1,0 @@
-/* NativeCSS components/morph.css – only on pages that need it (kit.php → assets). Layers as in ncss.css of NativeCSS. */
-@import url("../ncss/components/morph.css") layer(components);
