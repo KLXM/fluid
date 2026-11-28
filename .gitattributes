@@ -5,3 +5,5 @@
 /AGENTS.md             export-ignore
 /install-dev.sh        export-ignore
 /tools/video           export-ignore
+/tests                 export-ignore
+/phpunit.dist.xml      export-ignore

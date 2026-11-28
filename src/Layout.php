@@ -156,7 +156,8 @@ final class Layout
 
         $cols = array_fill(1, $n, '');
         $parentBg = (string) $layout->tunes['background'];
-        foreach (self::children($layout->slice) as $child) {
+        // without slice (block from data) there are no columns – they are slices following the layout
+        foreach (null !== $layout->slice ? self::children($layout->slice) : [] as $child) {
             if (1 !== $child->status && !$editing) {
                 continue;
             }
