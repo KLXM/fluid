@@ -292,7 +292,7 @@ function media_url(array|string|null $m, ?int $width = null): string
 
 /**
  * Image from the media pool. With the addon image_editor: edited version, responsive (srcset, AVIF/WebP via the Media Manager)
- * and in edit mode the button „Bild bearbeiten“ (data-ie-file). Alt text following the rule of klxm_meta: field
+ * and in edit mode the button „Bild bearbeiten“ (data-ie-file). Alt text following the rule of meta_extras: field
  * „Alternativtext“ of the media pool (per language), decorative = alt="", otherwise title; $opt['alt'] overrides.
  */
 function img(?string $name, string $sizes = '100vw', array $opt = []): string
@@ -624,7 +624,7 @@ function fluid_compare(array $d, string $sizes, string $ratio, string $class): s
 }
 
 /**
- * Notice only while editing: image without alt text and not marked as decorative (klxm_meta). For images that
+ * Notice only while editing: image without alt text and not marked as decorative (meta_extras). For images that
  * convey information (e.g. before/after) – visitors see none of it.
  */
 function fluid_alt_hint(?string $file): string

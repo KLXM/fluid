@@ -254,7 +254,7 @@ Installation neu auf (Ordner und Datenbank löschen, Skript erneut starten).
 ## fluid in ein bestehendes Projekt einbauen
 
 Du hast schon ein REDAXO-6-Projekt (`composer create-project redaxo/project:6.x-dev`)? Dann reichen drei Schritte.
-fluid, navigation_array (Menü), klxm_meta (Alternativtexte) und TipTap (Text-Editor) kommen von Packagist, YForm 6
+fluid, navigation_array (Menü), meta_extras (Alternativtexte) und TipTap (Text-Editor) kommen von Packagist, YForm 6
 direkt von GitHub:
 
 ```bash

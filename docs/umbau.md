@@ -9,7 +9,7 @@ Stand 28.11.2026 · Umbau läuft (Phase 0 fertig, Phase 1 begonnen). Zielbild se
    - **fluid_plus** bringt alles, was wir für die heutige Funktionalität und unsere Projekte brauchen, zusammen mit
      routes als Rewriter.
 2. **Eigene AddOns nur, wenn sie der Allgemeinheit nützen:** tiptap, image_editor, video_editor, vector_maps, routes,
-   navigation_array, klxm_meta. Sie funktionieren auch ohne fluid. Alles andere kommt in fluid_plus.
+   navigation_array, meta_extras. Sie funktionieren auch ohne fluid. Alles andere kommt in fluid_plus.
 3. **Möglichst wenige AddOns.**
 4. **Die YForm-Funktionen** (Formulare in Schritten, Listen, Postfach, Bearbeiten von Datensätzen auf der Website)
    kommen in fluid_plus.
@@ -39,13 +39,13 @@ Stand 28.11.2026 · Umbau läuft (Phase 0 fertig, Phase 1 begonnen). Zielbild se
 | Paket | Art | Inhalt |
 |---|---|---|
 | **fluid** | Kern | Editor, Toolbar, Seitenleiste, Picker, Live, Anwesenheit, Sperre, Versionen, Rechte, Seitenbaum, Seiteneinstellungen (Meta-Schemas des Cores), Elemente-System (FluidBlock, Felder, Layout), Kit-System, RichText über tiptap, Rechtstexte, Erweiterungs-API. Ohne Kit nutzbar: Man bearbeitet die normalen Module und Templates des Projekts. Kein Rewriter, keine Abhängigkeit von routes oder YForm |
-| **fluid_plus** | Erweiterung | alles Weitere für die heutige Funktionalität: **Kits** (NativeCSS als Standard, später Tailwind mit Vite), Blog, Funktionen auf Basis von YForm (Formulare in Schritten, Listen und Detailseiten, Postfach, Datensätze auf der Website, Feld „Fluid-Blöcke“), Suche mit Loupe, Glossar, Diagramme (ECharts), interaktive Bilder (Hotspots), Anbindung an routes (Websites und Domains, Domainwechsel, Anmeldung über alle Domains, SEO-Hinweise), MCP-Werkzeuge. Verlangt fluid, routes, tiptap, navigation_array, klxm_meta |
+| **fluid_plus** | Erweiterung | alles Weitere für die heutige Funktionalität: **Kits** (NativeCSS als Standard, später Tailwind mit Vite), Blog, Funktionen auf Basis von YForm (Formulare in Schritten, Listen und Detailseiten, Postfach, Datensätze auf der Website, Feld „Fluid-Blöcke“), Suche mit Loupe, Glossar, Diagramme (ECharts), interaktive Bilder (Hotspots), Anbindung an routes (Websites und Domains, Domainwechsel, Anmeldung über alle Domains, SEO-Hinweise), MCP-Werkzeuge. Verlangt fluid, routes, tiptap, navigation_array, meta_extras |
 | **fluid_demo** | nur mit fluid | Gastzugang plus die Demo-Inhalte von fluid.klxm.de |
 | **routes** | allgemein | Rewriter, Websites, SEO, GEO, unabhängig von fluid |
 | **tiptap** | allgemein | Text-Editor |
 | **image_editor**, **video_editor** | allgemein | bleiben autark und kennen fluid nicht; ihre Dialoge (`#[AsFluidDialog]`) zieht fluid_plus in Phase 2 zu sich |
 | **vector_maps** | allgemein | REDAXO-6-Fassung von FriendsOfREDAXO/vector_maps, neues Paket bei KLXM, mit Theme-Editor; nimmt `src/Maps` aus fluid auf |
-| **navigation_array**, **klxm_meta** | allgemein | wie heute |
+| **navigation_array**, **meta_extras** | allgemein | wie heute |
 | **consent_kit** | allgemein | später; übernimmt die YouTube-/Vimeo-Lightbox (`VideoLinks`) |
 
 Entfallen gegenüber dem früheren Plan: yform_extras, lupe, glossary, echarts, hotspots, fluid_extras, eigene
@@ -103,7 +103,7 @@ ist.
 | `#[AsFluidBlock]` (gibt es), neu mit `requires:` | Element | Suche, Karte, Diagramm, Formular |
 | `#[AsFluidKit]` (gibt es) | Kit | NativeCSS, Tailwind (in fluid_plus) |
 | `#[AsFluidField]` | Feldtyp im Seitenleisten-Formular | YForm-Tabelle, Markierungen, Geo-Punkt |
-| `#[AsFluidDialog]` | Dialog an einem Inhalt: Bild, Video, Text, Seite, Element; nennt JS-Modul, Konfiguration und Recht | Bild-Editor, Video-Editor, Alt-Texte (klxm_meta) |
+| `#[AsFluidDialog]` | Dialog an einem Inhalt: Bild, Video, Text, Seite, Element; nennt JS-Modul, Konfiguration und Recht | Bild-Editor, Video-Editor, Alt-Texte (meta_extras) |
 | `#[AsFluidPanel]` | Bereich in der Seitenleiste oder den Seiteneinstellungen | SEO und GEO (routes) |
 | `#[AsFluidAction]` | Eintrag in Toolbar oder Menü ⋯ | Domain wechseln, Postfach (fluid_plus) |
 | `#[AsFluidSettings]` | Reiter in den Website-Einstellungen | Suche, Glossar, Karten |
@@ -293,4 +293,4 @@ fluid_plus). Bis auf den Wechsel zu NativeCSS muss die Demo danach aussehen wie 
 ## Namen
 
 Pakete, die schon auf Packagist stehen, werden nicht umbenannt: fluid, fluid_demo, routes, tiptap, image_editor,
-video_editor, navigation_array, klxm_meta. Neue Namen gelten nur für neue Pakete.
+video_editor, navigation_array, meta_extras. Neue Namen gelten nur für neue Pakete.

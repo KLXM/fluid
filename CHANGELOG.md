@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.25 – 2026-11-28
+
+- Verlangt `klxm/meta_extras` (bisher `klxm/klxm_meta`, umbenannt; Alternativtexte unverändert).
+- Plan: zwei AddOns, fluid (Kern) und fluid_plus (alles Weitere); allgemeine AddOns bleiben autark (`docs/umbau.md`).
+
 ## 1.0.0-beta.24 – 2026-11-28
 
 - **Editor-API über eine API-Funktion des Cores** (`?rex-api-call=fluid&fluid_api=…`, `ApiFunction\EditorApi`) statt über `FE_OUTPUT`: unabhängig vom Rewriter. Anmeldung, CSRF-Token, Gastmodus, Bearbeitungssperre und `FLUID_API_ACTION` bleiben unverändert.

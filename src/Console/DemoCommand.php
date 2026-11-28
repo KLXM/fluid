@@ -584,7 +584,7 @@ final class DemoCommand extends AbstractCommand
         foreach (glob($dir . '/*') ?: [] as $file) {
             $name = basename($file);
             if ($existing = Media::get($name)) {
-                // existing demo images: add missing alt text (klxm_meta)
+                // existing demo images: add missing alt text (meta_extras)
                 $alt = self::MEDIA_TEXTS[$name][1] ?? '';
                 if ('' !== $alt) {
                     foreach (Language::getAllIds() as $languageId) {
@@ -598,7 +598,7 @@ final class DemoCommand extends AbstractCommand
             $tmp = self::tmpFile($name);
             copy($file, $tmp);
             [$title, $alt] = self::MEDIA_TEXTS[$name] ?? [pathinfo($name, PATHINFO_FILENAME), ''];
-            // Alt text (klxm_meta, per language – all languages get the text) for screen readers and img()/picture()
+            // Alt text (meta_extras, per language – all languages get the text) for screen readers and img()/picture()
             $res = MediaHandler::add(['category_id' => null, 'title' => $title, 'file' => new File($tmp)], '' !== $alt ? ['alt' => $alt] : [], subindexing: false);
             @unlink($tmp);
             Media::clearInstances($name);   // forget „not present“ from the check above
