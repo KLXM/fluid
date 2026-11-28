@@ -36,6 +36,7 @@ use function is_array;
 use function is_bool;
 use function is_scalar;
 use function is_string;
+use function spl_object_id;
 use function preg_replace;
 use function trim;
 use function str_replace;
@@ -166,6 +167,11 @@ final class Panels
         }
         if ($field->required) {
             $out['required'] = true;
+        }
+        // groups (#[Fieldset]) as collapsible sections, like in the element forms
+        if (null !== ($fs = $f->definition->fieldset) && null !== $fs->legend) {
+            $out['group'] = self::text($fs->legend);
+            $out['group_id'] = spl_object_id($fs);
         }
         if ($field instanceof Choice) {
             $options = [];

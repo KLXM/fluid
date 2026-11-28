@@ -121,6 +121,45 @@ public array $items = [];
 Auswahlen aus Code: `choices: static function (): array { return Klasse::liste(); }` (wie beim Core; Pfeilfunktionen
 sind in Attributen nicht erlaubt) oder ein `ChoiceProvider`.
 
+**Lange Formulare gliedern.** Gruppiert wird wie im Formular des Cores mit `#[Fieldset]`: Die Gruppe beginnt an der
+Eigenschaft und reicht bis zur nächsten. Im Backend wird daraus ein `<fieldset>`, auf der Website ein Abschnitt zum
+Aufklappen. Offen ist ein Abschnitt, wenn ein Pflichtfeld darin leer ist. Sonst ist nur der erste offen, und auch nur,
+wenn kein Feld darüber steht. Mit dem Marker `#[Design]` kommt ein Feld (neben `#[Fieldset]` die ganze Gruppe) in den
+Reiter „Darstellung“, neben die Darstellung des Blocks. Die Seitenleiste zeigt die Reiter **Inhalt | Darstellung |
+Abschnitt**, aber nur, wenn es mehr als einen gibt. Fehler öffnen ihren Reiter und ihren Abschnitt.
+
+**Bedingte Felder** mit `#[VisibleIf]`, einem Marker wie `#[Translated]` des Cores:
+
+```php
+use Klxm\Fluid\Field\{Design, VisibleIf};
+use Redaxo\Core\Form\Fieldset;
+
+#[Choice('Medium', choices: ['image' => 'Bild', 'video' => 'Video'])]
+public string $kind = 'image';
+
+#[Url('Video-Adresse', required: true)]
+#[VisibleIf('kind', is: 'video')]           // is: Wert oder Liste (einer genügt), not: keiner davon
+public string $video = '';
+
+#[Fieldset('Button')]
+#[Text('Button-Text')]
+public string $buttonLabel = '';
+
+#[Url('Button-Link')]
+#[VisibleIf('button_label')]                // ohne is/not: sobald gesetzt; filled: false = solange leer
+public string $buttonLink = '';
+
+#[Fieldset('Gestaltung')]
+#[Design]
+#[Choice('Ausrichtung', choices: ['left' => 'Links', 'center' => 'Mitte'])]
+public string $align = 'left';
+```
+
+Mehrere `#[VisibleIf]` müssen alle gelten. In einer Wiederholgruppe ist das Feld desselben Eintrags gemeint, sonst das
+Feld des Blocks; `variant` ist die Darstellung. Ein ausgeblendetes Feld behält seinen Wert (Hin- und Herschalten verliert
+nichts) und ist solange kein Pflichtfeld. Die Bedingung steuert nur das Formular; die Ausgabe prüft selbst, was sie
+zeigt. Dieselbe Gliederung mit `#[Fieldset]` gilt auch für Meta-Schemas in den Seiteneinstellungen (Panels).
+
 **Block** (`#[AsFluidBlock]`): `icon`, `group`, `help`, `label` (Standard: Name aus `AsModule`), `variants` (Darstellungen,
 erste = Standard), `variantHelp`, `nestable` (`true` oder Liste der Varianten), `background`, `requires` (`'yform'`),
 `reload` (Teil der Seite ohne Neuladen aktualisieren), `jsonld` (strukturierte Daten, z. B.

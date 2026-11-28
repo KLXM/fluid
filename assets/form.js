@@ -15,8 +15,108 @@
     const sel = form.querySelector('[data-blocks-variant]');
     const v = sel ? sel.value : '';
     form.querySelectorAll('[data-variants]').forEach((f) => {
-      f.hidden = v !== '' && !f.dataset.variants.split(' ').includes(v);
+      f.dataset.offVariant = v !== '' && !f.dataset.variants.split(' ').includes(v) ? '1' : '';
     });
+    const label = form.querySelector('[data-blocks-variant-label]');
+    if (label && sel) label.textContent = sel.selectedOptions[0]?.textContent || v;
+    conditions(form);
+  }
+
+  // ------------------------------------------------------------------ conditions (#[VisibleIf], Field\VisibleIf)
+  // data-visible-if = [{field, is?, not?, filled?}, …] – all rules must hold. The other field: same repeater entry first,
+  // then the block. Hidden via the hidden attribute (no focus, not counted); the value stays, required is suspended.
+  function fieldValue(wrap) {
+    if (!wrap) return '';
+    const box = wrap.querySelector('input[type=checkbox]');
+    if (box && !wrap.querySelector('select, textarea, input:not([type=checkbox]):not([type=hidden])')) return box.checked ? '1' : '';
+    const sel = wrap.querySelector('select[multiple]');
+    if (sel) return [...sel.selectedOptions].map((o) => o.value);
+    const el = wrap.querySelector('select, textarea, input:not([type=hidden])') || wrap.querySelector('input[type=hidden]');
+    return el ? el.value.trim() : '';
+  }
+  function findField(form, from, name) {
+    const own = (scope) => [...scope.querySelectorAll(`[data-fname="${CSS.escape(name)}"]`)]
+      .find((w) => w.closest('[data-blocks-item]') === (scope.matches?.('[data-blocks-item]') ? scope : scope.closest('[data-blocks-item]')));
+    const item = from.closest('[data-blocks-item]');
+    return (item && own(item)) || own(form);
+  }
+  function ruleHolds(form, wrap, rule) {
+    const v = fieldValue(findField(form, wrap, rule.field));
+    const vals = Array.isArray(v) ? v : [v];
+    const filled = vals.some((x) => x !== '' && x !== '0');
+    if (rule.filled !== undefined && filled !== rule.filled) return false;
+    if (rule.is && !vals.some((x) => rule.is.includes(x))) return false;
+    if (rule.not && vals.some((x) => rule.not.includes(x))) return false;
+    return true;
+  }
+  function conditions(form) {
+    form.querySelectorAll('[data-visible-if]').forEach((w) => {
+      let rules = [];
+      try { rules = JSON.parse(w.dataset.visibleIf); } catch { /* empty */ }
+      w.dataset.offIf = rules.every((r) => ruleHolds(form, w, r)) ? '' : '1';
+    });
+    form.querySelectorAll('[data-variants], [data-visible-if]').forEach((w) => {
+      const off = w.dataset.offVariant === '1' || w.dataset.offIf === '1';
+      w.hidden = off;
+      // hidden fields are not required (the browser would block saving)
+      w.querySelectorAll('[required], [data-was-required]').forEach((el) => {
+        if (off && el.required) { el.dataset.wasRequired = '1'; el.required = false; }
+        else if (!off && el.dataset.wasRequired) { el.required = true; delete el.dataset.wasRequired; }
+      });
+    });
+    // sections and tabs without visible fields disappear
+    form.querySelectorAll('[data-blocks-sec], .blocks-form__group').forEach((sec) => {
+      sec.hidden = ![...sec.querySelectorAll('.blocks-form__field')].some((f) => !f.hidden);
+    });
+  }
+
+  // ------------------------------------------------------------------ tabs „Inhalt | Darstellung | Abschnitt“
+  // ARIA tabs: roving tabindex, arrows with wrap-around, Home/End. A field that fails validation opens its tab and section.
+  function showTab(tabs, key, focus = false) {
+    tabs.querySelectorAll(':scope > [role=tablist] > [role=tab]').forEach((t) => {
+      const on = t.dataset.blocksTab === key;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on) t.removeAttribute('data-error');
+      if (on && focus) t.focus();
+    });
+    tabs.querySelectorAll(':scope > [role=tabpanel]').forEach((p) => { p.hidden = p.dataset.blocksPanel !== key; });
+  }
+  function initTabs(form) {
+    form.querySelectorAll('[data-blocks-tabs]').forEach((tabs) => {
+      if (tabs.dataset.blocksReady) return;
+      tabs.dataset.blocksReady = '1';
+      const list = tabs.querySelector(':scope > [role=tablist]');
+      const all = () => [...list.querySelectorAll('[role=tab]')];
+      list.addEventListener('click', (e) => {
+        const t = e.target.closest('[role=tab]');
+        if (t) showTab(tabs, t.dataset.blocksTab);
+      });
+      list.addEventListener('keydown', (e) => {
+        const items = all(), i = items.indexOf(document.activeElement === e.target ? e.target : e.target.closest('[role=tab]'));
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: items.length - 1 }[e.key];
+        if (next === undefined || i < 0) return;
+        e.preventDefault();
+        showTab(tabs, items[(next + items.length) % items.length].dataset.blocksTab, true);
+      });
+      tabs.addEventListener('click', (e) => {
+        const go = e.target.closest('[data-blocks-goto]');
+        if (!go) return;
+        showTab(tabs, go.dataset.blocksGoto, true);
+        tabs.querySelector(`[data-blocks-panel="${CSS.escape(go.dataset.blocksGoto)}"] select, [data-blocks-panel="${CSS.escape(go.dataset.blocksGoto)}"] input`)?.focus();
+      });
+    });
+    // errors never stay in a closed section or a hidden tab
+    form.addEventListener('invalid', (e) => {
+      const sec = e.target.closest('[data-blocks-sec]');
+      if (sec) sec.open = true;
+      const panel = e.target.closest('[data-blocks-panel]');
+      const tabs = panel?.closest('[data-blocks-tabs]');
+      if (tabs && panel.hidden) {
+        showTab(tabs, panel.dataset.blocksPanel);
+        tabs.querySelector(`[data-blocks-tab="${CSS.escape(panel.dataset.blocksPanel)}"]`)?.setAttribute('data-error', '');
+      }
+    }, true);
   }
 
   // Repeaters: add, remove, move (order in the form = order of the entries)
@@ -716,8 +816,13 @@
         form.dataset.blocksReady = '1';
         form.addEventListener('change', (e) => {
           if (e.target.matches('[data-blocks-variant]')) variantFields(form);
+          else conditions(form);
           if (e.target.matches('[data-yform-table]')) { yformFields(form); ltplTable(form); }
         });
+        form.addEventListener('input', () => conditions(form));
+        // new and removed repeater entries
+        form.addEventListener('click', (e) => { if (e.target.closest('[data-blocks-add], [data-blocks-remove]')) queueMicrotask(() => conditions(form)); });
+        initTabs(form);
       }
       initListTemplate(form, changed);
       form.querySelectorAll('[data-blocks-repeater]').forEach((r) => initRepeater(r, changed));

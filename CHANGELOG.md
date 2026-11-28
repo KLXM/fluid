@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.32 – 2026-11-28
+
+- **Element-Formulare gegliedert:** Gruppen über `#[Fieldset]` des Cores. Im Backend wird daraus ein `<fieldset>`, auf der Website ein Abschnitt zum Aufklappen (offen bei leerem Pflichtfeld, sonst nur der erste ganz oben). Die Seitenleiste zeigt die Reiter **Inhalt | Darstellung | Abschnitt** (ARIA-Tabs mit Pfeiltasten), wenn es mehr als einen gibt. Die Darstellung des Blocks steht unter „Darstellung“, im Inhalt als Hinweis mit „Ändern“. Neuer Marker `#[Design]` für Felder und Gruppen. Fehler öffnen ihren Reiter und ihren Abschnitt.
+- **Bedingte Felder:** `#[VisibleIf('feld', is: …, not: …, filled: …)]`, wiederholbar (alle müssen gelten), auch in Wiederholgruppen. Ausgeblendete Felder behalten ihren Wert und sind solange keine Pflichtfelder. Das gilt jetzt auch für Felder, die die Darstellung (`variants`) ausblendet.
+- Hilfetexte sind mit ihrem Feld verknüpft (`aria-describedby`). Panels übernehmen `#[Fieldset]` der Meta-Schemas.
+
 ## 1.0.0-beta.31 – 2026-11-28
 
 - **Panels in den Seiteneinstellungen:** Meta-Schemas des Cores für Artikel und Kategorien – von AddOns oder aus dem Projekt – erscheinen auf der Website in den Seiteneinstellungen und werden über die Handler des Cores gespeichert. Feinsteuerung mit `#[AsFluidPanel(label:, permission:, order:, hidden:)]`. Grundlage dafür, dass Blog und SEO ihre Felder selbst mitbringen.

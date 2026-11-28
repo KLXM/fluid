@@ -14,6 +14,10 @@
 /* Bildfelder (Medienpool, Bearbeiten) immer volle Breite */
 .blocks-form__field.is-half:has(.blocks-pick--media) { grid-column: 1 / -1; }
 
+/* Groups (core #[Fieldset]) inside the block grid */
+.blocks-form__group { grid-column: 1 / -1; min-width: 0; }
+.blocks-form__group[hidden] { display: none; }
+
 /* „Abschnitt“ (anchor, spacing …) collapsible below the fields */
 .blocks-form__tunes { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rex-color-border); }
 .blocks-form__tunes > summary { margin-bottom: 10px; font-weight: 700; cursor: pointer; }

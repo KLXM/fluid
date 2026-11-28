@@ -4,6 +4,7 @@ namespace Klxm\Fluid\Field;
 
 use Klxm\Fluid\Form\Stored;
 use Redaxo\Core\Form\Field as Core;
+use Redaxo\Core\Form\Fieldset;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Renderable;
 use ReflectionAttribute;
@@ -75,6 +76,9 @@ final class BlockSchema
             array_unshift($chain, $c);
         }
         $out = [];
+        // groups as in the core form: #[Fieldset] starts one at its property, up to the next (FormSchema)
+        $group = null;
+        $groups = 0;
         foreach ($chain as $c) {
             foreach ($c->getProperties(ReflectionProperty::IS_PUBLIC) as $prop) {
                 if ($prop->isStatic() || $prop->getDeclaringClass()->getName() !== $c->getName()) {
@@ -84,7 +88,23 @@ final class BlockSchema
                 if (null === $attr || is_a($attr->getName(), Stored::class, true)) {
                     continue;   // not a field property, or internal values (display, section)
                 }
-                $out[] = self::field($attr->newInstance(), $prop);
+                $design = [] !== $prop->getAttributes(Design::class);
+                if (null !== ($fs = ($prop->getAttributes(Fieldset::class)[0] ?? null)?->newInstance())) {
+                    $group = null === $fs->legend ? null : ['id' => ++$groups, 'legend' => self::text($fs->legend), 'design' => $design];
+                }
+                $s = self::field($attr->newInstance(), $prop);
+                if (null !== $group) {
+                    $s['group'] = $group['legend'];
+                    $s['group_id'] = $group['id'];
+                }
+                if (null !== $group ? $group['design'] : $design) {
+                    $s['tab'] = 'design';
+                }
+                $rules = array_map(static fn (ReflectionAttribute $a) => $a->newInstance()->toArray(), $prop->getAttributes(VisibleIf::class));
+                if ([] !== $rules) {
+                    $s['visible_if'] = $rules;
+                }
+                $out[] = $s;
             }
         }
 

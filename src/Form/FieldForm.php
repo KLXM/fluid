@@ -19,6 +19,7 @@ use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\MediaPool\MediaCategory;
 use Redaxo\Core\Translation\I18n;
 
+use function array_filter;
 use function array_key_exists;
 use function array_values;
 use function count;
@@ -26,6 +27,8 @@ use function implode;
 use function in_array;
 use function is_array;
 use function is_string;
+use function json_encode;
+use function preg_replace;
 use function Redaxo\Core\View\escape;
 
 use const JSON_UNESCAPED_SLASHES;
@@ -77,10 +80,24 @@ final class FieldForm
         if ('' !== $help) {
             $h .= '<p class="blocks-form__intro">' . escape($help) . '</p>';
         }
-        if ($variants) {
-            $h .= self::row(I18n::rawMsg('fluid_form_variant'), self::select($p1 . '[variant]', $variants, $variant, ['data-blocks-variant' => '']), '', false, 'variant');
+        $variantRow = $variants ? self::row(I18n::rawMsg('fluid_form_variant'), self::select($p1 . '[variant]', $variants, $variant, ['data-blocks-variant' => '']), '', false, 'variant') : '';
+        // Tabs „Inhalt | Darstellung | Abschnitt“ on the website (as in KLXM Studio): display and #[Design] fields under
+        // „Darstellung“, section options under „Abschnitt“ – only when there is more than one tab. The backend keeps one list.
+        $all = $module::fields();
+        $designFields = $backend ? [] : array_values(array_filter($all, static fn (array $f) => 'design' === ($f['tab'] ?? '')));
+        $contentFields = $backend ? $all : array_values(array_filter($all, static fn (array $f) => 'design' !== ($f['tab'] ?? '')));
+        $tabs = !$backend;
+        if ($tabs) {
+            $designHtml = $variantRow . ([] !== $designFields ? self::fields($designFields, $data, $p1, $backend, $byProp, '' === $variantRow) : '');
+            $contentHtml = ([] !== $contentFields ? self::fields($contentFields, $data, $p1, $backend, $byProp) : '');
+            if ('' !== $variantRow && '' !== $contentHtml) {
+                $label = (string) ($variants[$variant] ?? $variant);
+                $contentHtml = '<p class="blocks-form__chip">' . I18n::msg('fluid_form_variant') . ': <strong data-blocks-variant-label>' . escape($label) . '</strong> '
+                    . '<button type="button" class="blocks-btn" data-blocks-goto="design">' . I18n::msg('fluid_form_change') . '</button></p>' . $contentHtml;
+            }
+        } else {
+            $h .= $variantRow . self::fields($all, $data, $p1, $backend, $byProp);
         }
-        $h .= self::fields($module::fields(), $data, $p1, $backend, $byProp);
         // Layout: keep dragged column widths (handle on the website) when saving the form
         if (is_array($data['widths'] ?? null) && is_array($data['widths']['w'] ?? null)) {
             $h .= '<input type="hidden" name="' . escape($p1 . '[widths][preset]') . '" value="' . escape((string) ($data['widths']['preset'] ?? '')) . '">';
@@ -110,10 +127,11 @@ final class FieldForm
                 $h .= '<div class="blocks-form__grid">' . self::row(I18n::rawMsg('fluid_form_col'), self::select($p2 . '[col]', $cols, $col), '', false) . '</div>';
             }
 
-            return $h . '</div>';
+            return ($tabs ? self::tabs($h, $contentHtml, $designHtml, '') : $h) . '</div>';
         }
         $bgs = $module::kit()->backgrounds();
-        $h .= '<details class="blocks-form__tunes"' . ($locked ? ' open' : '') . '><summary>' . I18n::msg('fluid_form_section') . '</summary><div class="blocks-form__grid">';
+        $head = $h;
+        $h = $tabs ? '<div class="blocks-form__grid">' : '<details class="blocks-form__tunes"' . ($locked ? ' open' : '') . '><summary>' . I18n::msg('fluid_form_section') . '</summary><div class="blocks-form__grid">';
         if ($designFull && $lockable) {
             $h .= '<div class="blocks-form__field"><input type="hidden" name="' . escape($p2 . '[' . Lock::TUNE . ']') . '" value="0"><div class="rex-check"><label class="blocks-form__check"><input type="checkbox" name="'
                 . escape($p2 . '[' . Lock::TUNE . ']') . '" value="1"' . ($locked ? ' checked' : '') . '> ' . I18n::msg('fluid_form_lock') . '</label></div>'
@@ -136,7 +154,10 @@ final class FieldForm
             $h .= self::row(I18n::rawMsg('fluid_form_col'), self::select($p2 . '[col]', $cols, $col),
                 I18n::rawMsg('fluid_form_col_help'), false);
         }
-        $h .= '</div></details>';
+        if ($tabs) {
+            return self::tabs($head, $contentHtml, $designHtml, $h . '</div>') . '</div>';
+        }
+        $h = $head . $h . '</div></details>';
 
         return $h . '</div>';
     }
@@ -151,19 +172,78 @@ final class FieldForm
         return '<div class="blocks-form" data-blocks-form>' . self::fields($fields, self::withDefaults($fields, $data), $base, false, $byProp) . '</div>';
     }
 
-    private static function fields(array $fields, array $data, string $base, bool $backend, bool $byProp = false): string
+    /**
+     * Fields as grid; consecutive fields of one group (core `#[Fieldset]`) together – in the backend as `<fieldset>`
+     * like the core form, on the website as collapsible section (`<details>`, works without JS). A section is open when
+     * it holds an empty required field, otherwise only the first one and only if nothing stands above it.
+     *
+     * @param list<array<string, mixed>> $fields
+     * @param array<string, mixed> $data
+     */
+    private static function fields(array $fields, array $data, string $base, bool $backend, bool $byProp = false, bool $atTop = true): string
     {
         $h = '<div class="blocks-form__grid">';
-        foreach ($fields as $f) {
-            $name = (string) $f['name'];
-            $only = isset($f['variants']) ? ' data-variants="' . escape(implode(' ', (array) $f['variants'])) . '"' : '';
-            $half = 'half' === ($f['width'] ?? '');
-            $h .= '<div class="blocks-form__field' . ($half ? ' is-half' : '') . '" data-fname="' . escape($name) . '"' . $only . '>'
-                . self::control($f, $data[$name] ?? null, $base . '[' . ($byProp ? (string) ($f['prop'] ?? $name) : $name) . ']', $backend, $byProp)
-                . '</div>';
+        $count = count($fields);
+        for ($i = 0; $i < $count; ++$i) {
+            $gid = $fields[$i]['group_id'] ?? null;
+            if (null === $gid) {
+                $h .= self::field($fields[$i], $data, $base, $backend, $byProp);
+                continue;
+            }
+            $legend = (string) ($fields[$i]['group'] ?? '');
+            $first = 0 === $i && $atTop;
+            $inner = '';
+            $open = false;
+            for (; $i < $count && ($fields[$i]['group_id'] ?? null) === $gid; ++$i) {
+                $f = $fields[$i];
+                $v = $data[(string) $f['name']] ?? null;
+                $open = $open || (!empty($f['required']) && (null === $v || '' === $v || [] === $v));
+                $inner .= self::field($f, $data, $base, $backend, $byProp);
+            }
+            --$i;
+            $h .= $backend
+                ? '<fieldset class="blocks-form__group"><legend>' . escape($legend) . '</legend><div class="blocks-form__grid">' . $inner . '</div></fieldset>'
+                : '<details class="blocks-form__sec" data-blocks-sec' . ($open || $first ? ' open' : '') . '><summary>' . escape($legend) . '</summary><div class="blocks-form__grid">' . $inner . '</div></details>';
         }
 
         return $h . '</div>';
+    }
+
+    /**
+     * @param array<string, mixed> $f
+     * @param array<string, mixed> $data
+     */
+    private static function field(array $f, array $data, string $base, bool $backend, bool $byProp): string
+    {
+        $name = (string) $f['name'];
+        $only = isset($f['variants']) ? ' data-variants="' . escape(implode(' ', (array) $f['variants'])) . '"' : '';
+        $if = isset($f['visible_if']) ? ' data-visible-if="' . escape((string) json_encode($f['visible_if'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . '"' : '';
+        $half = 'half' === ($f['width'] ?? '');
+
+        return '<div class="blocks-form__field' . ($half ? ' is-half' : '') . '" data-fname="' . escape($name) . '"' . $only . $if . '>'
+            . self::control($f, $data[$name] ?? null, $base . '[' . ($byProp ? (string) ($f['prop'] ?? $name) : $name) . ']', $backend, $byProp)
+            . '</div>';
+    }
+
+    /** Tabs „Inhalt | Darstellung | Abschnitt“ (ARIA tabs, assets/form.js); a single panel without tab bar */
+    private static function tabs(string $head, string $content, string $design, string $section): string
+    {
+        $panels = array_filter(['content' => $content, 'design' => $design, 'section' => $section], static fn (string $p) => '' !== $p);
+        if (count($panels) < 2) {
+            return $head . implode('', $panels);
+        }
+        $labels = ['content' => I18n::msg('fluid_form_tab_content'), 'design' => I18n::msg('fluid_form_tab_design'), 'section' => I18n::msg('fluid_form_section')];
+        $uid = 'blocks-t' . ++self::$uid;
+        $bar = '';
+        $body = '';
+        $first = true;
+        foreach ($panels as $key => $html) {
+            $bar .= '<button type="button" role="tab" class="blocks-tabs__tab" id="' . $uid . '-' . $key . '" aria-controls="' . $uid . '-' . $key . '-p" aria-selected="' . ($first ? 'true' : 'false') . '" tabindex="' . ($first ? '0' : '-1') . '" data-blocks-tab="' . $key . '">' . $labels[$key] . '</button>';
+            $body .= '<div role="tabpanel" class="blocks-tabs__panel" id="' . $uid . '-' . $key . '-p" aria-labelledby="' . $uid . '-' . $key . '" data-blocks-panel="' . $key . '"' . ($first ? '' : ' hidden') . '>' . $html . '</div>';
+            $first = false;
+        }
+
+        return $head . '<div class="blocks-tabs" data-blocks-tabs><div role="tablist" class="blocks-tabs__list" aria-label="' . I18n::msg('fluid_form_tabs') . '">' . $bar . '</div>' . $body . '</div>';
     }
 
     /** @param array<string, mixed> $f */
@@ -231,15 +311,21 @@ final class FieldForm
             return $input;   // template: label and help are in the fieldset
         }
         if ('bool' === $type) {
-            return $input . ('' !== $help ? '<p class="rex-field-note">' . escape($help) . '</p>' : '');
+            return (string) preg_replace('~ id="' . $id . '"~', ' id="' . $id . '"' . ('' !== $help ? ' aria-describedby="' . $id . '-note"' : ''), $input, 1)
+                . ('' !== $help ? '<p class="rex-field-note" id="' . $id . '-note">' . escape($help) . '</p>' : '');
         }
         if ('repeater' === $type || 'hotspots' === $type) {
             return '<fieldset class="' . ($backend ? 'rex-field" data-layout="vertical' : 'blocks-form__repeater') . '"><legend class="rex-field-label">' . escape($label) . '</legend>' . $input
                 . ('' !== $help ? '<p class="rex-field-note">' . escape($help) . '</p>' : '') . '</fieldset>';
         }
 
+        if ('' !== $help) {
+            // help linked to the input (read out with it)
+            $input = (string) preg_replace('~ id="' . $id . '"~', ' id="' . $id . '" aria-describedby="' . $id . '-note"', $input, 1);
+        }
+
         return '<label class="rex-field-label" id="' . $id . '-label" for="' . $id . '">' . escape($label) . ('' !== $req ? ' <span class="rex-field-required" aria-hidden="true">*</span>' : '') . '</label>'
-            . $input . ('' !== $help ? '<p class="rex-field-note">' . escape($help) . '</p>' : '');
+            . $input . ('' !== $help ? '<p class="rex-field-note" id="' . $id . '-note">' . escape($help) . '</p>' : '');
     }
 
     /**
