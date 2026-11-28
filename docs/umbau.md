@@ -27,7 +27,7 @@ Stand 28.11.2026 · Entscheidungen getroffen, Phase 0 beginnt
 | **lupe** | allgemein | Website-Suche auf Basis von Loupe, mit Element „Suche“ |
 | **glossary** | allgemein | Glossar mit Markierung im Text, Detailseiten, schema.org |
 | **echarts** | allgemein | Diagramme mit Apache ECharts, Datenquellen per Attribut |
-| **vector_maps** | allgemein | REDAXO-6-Fassung von [FriendsOfREDAXO/vector_maps](https://github.com/FriendsOfREDAXO/vector_maps): MapLibre, Proxy, Stile ohne API-Key, Routen, Picker; nimmt `src/Maps` aus fluid auf. **Schlankes Backend:** eine Einstellungsseite; Themes und Regionen als Klassen und Dateien statt Editor im Backend, die Demos in die Doku |
+| **vector_maps** | allgemein | REDAXO-6-Fassung von [FriendsOfREDAXO/vector_maps](https://github.com/FriendsOfREDAXO/vector_maps) als neues Paket **bei KLXM** (`klxm/vector_maps`): MapLibre, Proxy, Stile ohne API-Key, Routen, Picker; nimmt `src/Maps` aus fluid auf. **Backend schlank:** Einstellungen und **Theme-Editor** bleiben; Regionen auch als Klassen und Dateien, die Demos in die Doku |
 | **hotspots** | allgemein | interaktive Bilder: Datenformat wie KLXM Studio, Editor für Markierungen |
 | **routes** | allgemein | wie heute; bringt seine Anbindung an fluid selbst mit (SEO-Panel, Domainwechsel, SSO) |
 | **image_editor**, **video_editor** | allgemein | wie heute; werden auf die Erweiterungs-API umgestellt |
@@ -231,8 +231,3 @@ größte Schritt, und der yrewrite-Teil darin wartet auf PR #640.
 
 Pakete, die schon auf Packagist stehen, werden nicht umbenannt: fluid, fluid_demo, routes, tiptap, image_editor,
 video_editor, navigation_array, klxm_meta. Neue Namen gelten nur für neue Pakete.
-
-## Noch offen
-
-- vector_maps für REDAXO 6: als Branch `6.x` im Repo von FriendsOfREDAXO (Paket `friendsofredaxo/vector_maps`) oder
-  als neues Paket bei KLXM? navigation_array lief erst bei FriendsOfREDAXO und dann bei KLXM.
