@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.27 – 2026-11-28
+
+- **Diagramme und MCP-Server ziehen nach fluid_plus** (`Klxm\FluidPlus\Chart`, `Klxm\FluidPlus\Mcp`, Seite „fluid plus → MCP“). Die Tabelle der Zugangsschlüssel und die Einstellungen bleiben erhalten.
+
 ## 1.0.0-beta.26 – 2026-11-28
 
 - **Bruch: Die Kits ziehen nach [fluid_plus](https://github.com/KLXM/fluid_plus).** Kit „fluid“ und „NativeCSS“ mit allen Elementen, Ansichten, Template, Design, Assets und Demo-Inhalten, dazu der Selbsttest der Elemente und `fluid:kit:ncss-update`. Neue Namensräume `Klxm\FluidPlus\Kit\Fluid` und `Klxm\FluidPlus\Kit\Native`. Für die heutige Funktionalität `klxm/fluid_plus` installieren.

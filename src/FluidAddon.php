@@ -61,22 +61,6 @@ final class FluidAddon extends Addon
             ->setPrimaryKey(['article_id', 'language_id'])
             ->ensure();
 
-        // MCP server: access keys (hash only), the user's permissions apply
-        Table::get(Mcp\Tokens::TABLE)
-            ->ensurePrimaryIdColumn()
-            ->ensureColumn(new Column('name', 'varchar(120)'))
-            ->ensureColumn(new Column('token_hash', 'char(64)'))
-            ->ensureColumn(new Column('prefix', 'varchar(16)'))
-            ->ensureColumn(new Column('scope', 'varchar(10)', false, 'read'))
-            ->ensureColumn(new Column('user_id', 'int(10) unsigned'))
-            ->ensureColumn(new Column('publish', 'tinyint(1)', false, '0'))
-            ->ensureColumn(new Column('expires', 'date', true))
-            ->ensureColumn(new Column('created', 'datetime', true))
-            ->ensureColumn(new Column('last_used', 'datetime', true))
-            ->ensureColumn(new Column('client', 'varchar(120)', true))
-            ->ensureIndex(new Index('token_hash', ['token_hash'], Index::UNIQUE))
-            ->ensure();
-
         Table::get(Activity::TABLE)
             ->ensurePrimaryIdColumn()
             ->ensureColumn(new Column('created', 'datetime', true))
@@ -112,7 +96,7 @@ final class FluidAddon extends Addon
     #[Override]
     public function getOwnedSchema(): OwnedSchema
     {
-        return new OwnedSchema(tables: [PageSettings::TABLE, ...self::LEGACY_ROUTING_TABLES, Activity::TABLE, Data\Inbox::TABLE, Mcp\Tokens::TABLE, Data\ListTemplates::TABLE]);
+        return new OwnedSchema(tables: [PageSettings::TABLE, ...self::LEGACY_ROUTING_TABLES, Activity::TABLE, Data\Inbox::TABLE, Data\ListTemplates::TABLE]);
     }
 
     /** Backend: AddOns → fluid (status, help) – admins only */
@@ -123,7 +107,6 @@ final class FluidAddon extends Addon
         $main->setIcon('rex-icon fa-pen-to-square');
         $main->setRequiredPermissions('admin');
         $main->addSubpage(new Page('status', I18n::msg('fluid_backend_page_status')));
-        $main->addSubpage(new Page('mcp', I18n::msg('fluid_backend_page_mcp')));
         $main->addSubpage(new Page('help', I18n::msg('fluid_backend_page_help')));
         if (!Core::getUser()?->admin) {
             $main->setHidden();
