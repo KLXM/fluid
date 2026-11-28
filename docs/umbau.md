@@ -297,7 +297,8 @@ video_editor, navigation_array, meta_extras. Neue Namen gelten nur für neue Pak
 
 ## Idee: normale Module auf der Seite bearbeiten
 
-Stand 28.11., geprüft, noch nicht gebaut. Gehört in fluid, denn es ist Bearbeiten.
+**Vorgemerkt für fluid 1.1, auf keinen Fall in 1.0-beta.** Stand 28.11. geprüft, noch nicht gebaut. Gehört in fluid,
+denn es ist Bearbeiten.
 
 Module in REDAXO 6 sind Klassen: Ihre Felder sind Eigenschaften mit Feld-Attributen, `output()` liest sie
 (`Redaxo\Core\Content\Module`). Damit lassen sich **ganz normale Module ohne Anpassung** auf der Seite bearbeiten:
