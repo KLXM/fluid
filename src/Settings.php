@@ -59,6 +59,7 @@ final class Settings
                 ['name' => 'tagline', 'translate' => true, 'label' => I18n::rawMsg('fluid_settings_tagline'), 'type' => 'text', 'max' => 120, 'width' => 'half'],
                 ['name' => 'logo', 'label' => I18n::rawMsg('fluid_settings_logo'), 'type' => 'media', 'width' => 'half', 'help' => I18n::rawMsg('fluid_settings_logo_help')],
                 ['name' => 'logo_dark', 'label' => I18n::rawMsg('fluid_settings_logo_dark'), 'type' => 'media', 'width' => 'half'],
+                ['name' => 'favicon', 'label' => I18n::rawMsg('fluid_settings_favicon'), 'type' => 'file', 'width' => 'half', 'types' => ['svg', 'png', 'ico'], 'help' => I18n::rawMsg('fluid_settings_favicon_help')],
                 ['name' => 'schema_type', 'label' => I18n::rawMsg('fluid_settings_schema_type'), 'type' => 'select', 'default' => 'Organization', 'required' => true,
                     'options' => ['Organization' => I18n::rawMsg('fluid_settings_schema_type_organization'), 'LocalBusiness' => I18n::rawMsg('fluid_settings_schema_type_localbusiness'), 'ProfessionalService' => I18n::rawMsg('fluid_settings_schema_type_professionalservice'),
                         'MedicalBusiness' => I18n::rawMsg('fluid_settings_schema_type_medicalbusiness'), 'Restaurant' => I18n::rawMsg('fluid_settings_schema_type_restaurant'), 'Store' => I18n::rawMsg('fluid_settings_schema_type_store'), 'EducationalOrganization' => I18n::rawMsg('fluid_settings_schema_type_educationalorganization'),

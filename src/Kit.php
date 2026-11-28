@@ -487,8 +487,13 @@ abstract class Kit
     /** <title>, color scheme and SEO tags (canonical, hreflang, Open Graph, JSON-LD) */
     final protected static function titleTags(Article $article): string
     {
+        // favicon from the website settings (media pool; SVG, PNG or ICO)
+        $icon = (string) Settings::get('favicon', '');
+        $type = ['svg' => 'image/svg+xml', 'png' => 'image/png', 'ico' => 'image/x-icon'][strtolower(pathinfo($icon, PATHINFO_EXTENSION))] ?? '';
+
         return '<title>' . escape(PageSettings::title($article)) . '</title>' . "\n"
             . '<meta name="color-scheme" content="light dark">' . "\n"
+            . ('' !== $icon && '' !== $type ? '<link rel="icon" href="' . escape(Url::media($icon)) . '" type="' . $type . '">' . "\n" : '')
             . PageSettings::head($article);
     }
 
