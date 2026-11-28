@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.31 – 2026-11-28
+
+- **Panels in den Seiteneinstellungen:** Meta-Schemas des Cores für Artikel und Kategorien – von AddOns oder aus dem Projekt – erscheinen auf der Website in den Seiteneinstellungen und werden über die Handler des Cores gespeichert. Feinsteuerung mit `#[AsFluidPanel(label:, permission:, order:, hidden:)]`. Grundlage dafür, dass Blog und SEO ihre Felder selbst mitbringen.
+
 ## 1.0.0-beta.30 – 2026-11-28
 
 - **Die Website-Suche zieht nach fluid_plus** (Loupe ist keine Abhängigkeit von fluid mehr).

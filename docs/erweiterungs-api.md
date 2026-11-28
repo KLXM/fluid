@@ -28,7 +28,7 @@ So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne da
 | `#[AsFluidBlock(requires: [...])]` | Element (gibt es, `requires` neu) | wie heute |
 | `#[AsFluidKit]` | Kit (gibt es) | wie heute |
 | `#[AsFluidDialog]` (**umgesetzt**) | Dialog an Bild, Video oder Datei | `config()`, optional `thumb()` |
-| `#[AsFluidPanel]` (optional, an einem Meta-Schema) | Bereich in den Seiteneinstellungen | Meta-Schema des Cores, optional `notes()` |
+| `#[AsFluidPanel]` (optional, an einem Meta-Schema, **umgesetzt**) | Bereich in den Seiteneinstellungen | Meta-Schema des Cores (`label`, `permission`, `order`, `hidden`) |
 | `#[AsFluidSettings]` | Reiter in den Website-Einstellungen | Klasse mit Feld-Attributen des Cores, `storage()` |
 | `#[AsFluidAction]` | Eintrag in Toolbar oder Menü ⋯ | `available()`, optional `url()` |
 | `#[AsFluidFieldType]` | eigener Feldtyp mit eigenem Editor | `normalize()`, Skript |
@@ -84,6 +84,11 @@ ins Dokument. Gäste der Demo bekommen keine Dialoge. Die Statusseite listet all
 Vertrag.
 
 ## Panels und Einstellungen
+
+**Panels sind umgesetzt seit fluid 1.0.0-beta.31** (`Klxm\Fluid\Extension\Panels`): Jedes Meta-Schema für Artikel
+und – bei Startartikeln – Kategorien erscheint in den Seiteneinstellungen auf der Website, mit den Feldern Text,
+Textarea, Checkbox, Auswahl, Zahl, E-Mail, URL, Datum, Zeit und Medium. Gespeichert wird über `ArticleHandler::edit()`
+und `CategoryHandler::edit()`. `isFieldAllowed()` des Schemas gilt auch hier.
 
 **Panels sind Meta-Schemas des Cores.** Ein AddOn legt Felder für Artikel so an wie für das Backend auch. fluid zeigt
 sie auf der Website in den Seiteneinstellungen. Gespeichert wird über `ArticleHandler::edit(…, $meta)`, also mit

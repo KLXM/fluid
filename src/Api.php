@@ -3,6 +3,7 @@
 namespace Klxm\Fluid;
 
 use Klxm\Fluid\Extension\ApiActions;
+use Klxm\Fluid\Extension\Panels;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Klxm\Fluid\Media\ImagePlaces;
@@ -493,6 +494,8 @@ final class Api
             . '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="noindex" value="1"' . ($s['noindex'] ? ' checked' : '') . '> ' . I18n::msg('fluid_page_noindex') . '</label></div>'
             . self::seoFields($article, $f)
             . self::blogFields($article, $f)
+            // meta schemas of the core for articles and categories (other addons, project) – Extension\Panels
+            . Panels::render($article, Editing::user())
             . self::shortlinkField($article)
             . '</div></div>';
 
@@ -653,6 +656,7 @@ final class Api
             Request::post('seo_title', 'string', ''), Request::post('slug', 'string', null),
             new AddressOptions(ownPath: Request::post('own_path', 'bool', false), hidden: Request::post('hide_in_children', 'bool', false)),
             self::seoValues($user));
+        Panels::save(Article::require($article->id, $article->languageId), $user, Request::post(Panels::PARAM, 'array', []));
         Routes::rebuild();
 
         // New address: switch to it (offline there is no redirect for the old one)
