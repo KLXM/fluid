@@ -143,7 +143,8 @@ final class Toolbar
             // Inquiry inbox: only if there are forms with YForm tables
             'inbox' => !$guest && [] !== Data\Inbox::tables($user) ? ['new' => Data\Inbox::countNew($user)] : null,
             // Quick glossary (menu ⋯ → Glossar, Alt+G): only with permission on the glossary's data source
-            'glossary' => $guest ? null : Glossary\Glossary::toolbar($user),
+            // quick glossary: set by fluid_plus with the addon glossary (FLUID_EDITOR_CONFIG)
+            'glossary' => null,
             // Dialogs of other addons at images, videos and files (#[AsFluidDialog], e.g. image_editor, video_editor)
             'dialogs' => $guest ? [] : Dialogs::forUser($user),
             // Image in this place (effect, display, crop): select with labels from lang/

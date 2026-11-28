@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.28 – 2026-11-28
+
+- **Das Glossar wird ein eigenes AddOn** ([klxm/glossary](https://github.com/KLXM/glossary)), nutzbar auch ohne fluid. Die Anbindung an den Editor liefert fluid_plus. Begriffe und Einstellungen übernimmt glossary beim ersten Aufruf.
+
 ## 1.0.0-beta.27 – 2026-11-28
 
 - **Diagramme und MCP-Server ziehen nach fluid_plus** (`Klxm\FluidPlus\Chart`, `Klxm\FluidPlus\Mcp`, Seite „fluid plus → MCP“). Die Tabelle der Zugangsschlüssel und die Einstellungen bleiben erhalten.

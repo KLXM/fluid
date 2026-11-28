@@ -5,7 +5,7 @@ namespace Klxm\Fluid\Data;
 use DateTimeInterface;
 use Klxm\Fluid\Block;
 use Klxm\Fluid\Editing;
-use Klxm\Fluid\Glossary\Glossary;
+use Klxm\Glossary\Glossary;
 use Klxm\Fluid\Kit;
 use Klxm\Routes\Router;
 use Redaxo\Core\Content\Article;
@@ -20,6 +20,7 @@ use Yakamara\YForm\Field\Text;
 use Yakamara\YForm\Table\Table;
 
 use function array_slice;
+use function class_exists;
 use function count;
 use function in_array;
 use function Redaxo\Core\View\escape;
@@ -352,7 +353,7 @@ final class Knowledge
             return [];
         }
         $out = [];
-        foreach (Glossary::terms(null, false) as $term) {
+        foreach (class_exists(Glossary::class) ? Glossary::terms(null, false) : [] as $term) {
             if (in_array((int) $term['id'], $ids, true)) {
                 $out[] = ['id' => (int) $term['id'], 'term' => (string) $term['term'], 'url' => $term['url']];
             }

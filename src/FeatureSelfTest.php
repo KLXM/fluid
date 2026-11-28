@@ -33,8 +33,6 @@ use const JSON_UNESCAPED_UNICODE;
  *  - List templates: template fields, applying, unchanged without template, missing template, prefix of the YForm fields,
  *    templates from the extension point.
  *  - Menu: settings „Einträge im Menü“, without a setting the menu stays unchanged.
- *  - Glossary: marking (first occurrence, not in links, buttons, headings, data-glossary="off", idempotent), spellings,
- *    short text.
  *  - Knowledge: chapter tree (numbers, custom numbers, reading order, loops, missing parent chapters), previous/next, sections.
  *
  * @internal
@@ -52,7 +50,6 @@ final class FeatureSelfTest
             'Permissions' => static fn () => new self()->run('rights'),
             'List templates' => static fn () => new self()->run('listTemplates'),
             'Menu' => static fn () => new self()->run('menu'),
-            'Glossary' => static fn () => new self()->run('glossary'),
             'Knowledge' => static fn () => new self()->run('knowledge'),
             'URLs' => static fn () => new self()->run('addresses'),
             'Short links' => static fn () => new self()->run('shortlinks'),
@@ -233,26 +230,6 @@ final class FeatureSelfTest
         $this->eq('Two levels', Data\MenuEntries::config(['menu_entries' => 'two', 'menu_limit' => '5']), ['mode' => 'two', 'limit' => 5]);
         $this->eq('Unchanged without setting', Data\MenuEntries::extend([['id' => 0, 'label' => 'A', 'href' => '/a', 'current' => false, 'active' => false, 'children' => []]], 1),
             [['id' => 0, 'label' => 'A', 'href' => '/a', 'current' => false, 'active' => false, 'children' => []]]);
-    }
-
-    // ------------------------------------------------------------------ Glossary
-
-    private function glossary(): void
-    {
-        $terms = [['id' => 1, 'key' => 'spf', 'term' => 'SPF', 'short' => 'Absender-Prüfung.', 'variants' => [], 'url' => '/glossar/spf'],
-            ['id' => 2, 'key' => 'barrierefreiheit', 'term' => 'Barrierefreiheit', 'short' => 'Zugang für alle.', 'variants' => ['barrierefrei'], 'url' => null]];
-        $a = new Glossary\Annotator($terms, ['lang' => 'de']);
-        $html = '<body><main><h2>SPF erklärt</h2><p>Mit SPF und SPF.</p><p><a href="/x">SPF</a> und <button>Barrierefreiheit</button></p><p>Barrierefreiheit hilft.</p></main></body>';
-        $out = $a->annotate($html);
-        $this->eq('Two terms marked', $a->count, 2);
-        $this->eq('Not in headings', str_contains($out, '<h2>SPF erklärt</h2>'), true);
-        $this->eq('Not in links and buttons', str_contains($out, '<a href="/x">SPF</a>') && str_contains($out, '<button>Barrierefreiheit</button>'), true);
-        $this->eq('Only the first occurrence', substr_count($out, 'class="gl-term"'), 2);
-        $this->eq('Popover with link to the detail page', str_contains($out, 'popovertarget="gl-1"') && str_contains($out, 'href="/glossar/spf"'), true);
-        $this->eq('Applying twice changes nothing', new Glossary\Annotator($terms, ['lang' => 'de'])->annotate($out), $out);
-        $this->eq('Opt-out data-glossary="off"', new Glossary\Annotator($terms)->annotate('<body><main><p data-glossary="off">SPF</p></main></body>'), '<body><main><p data-glossary="off">SPF</p></main></body>');
-        $this->eq('Spellings', Glossary\Glossary::splitVariants("CDN, CDNs\nContent Delivery Network;CDN"), ['CDN', 'CDNs', 'Content Delivery Network']);
-        $this->eq('Short text truncated', mb_strlen(Glossary\Glossary::short(str_repeat('Wort ', 80))) <= Glossary\Glossary::SHORT_MAX, true);
     }
 
     // ------------------------------------------------------------------ Knowledge

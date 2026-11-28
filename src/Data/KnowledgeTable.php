@@ -2,7 +2,7 @@
 
 namespace Klxm\Fluid\Data;
 
-use Klxm\Fluid\Glossary\GlossaryTable;
+use Klxm\Glossary\GlossaryTable;
 use Redaxo\Core\Translation\I18n;
 use Yakamara\YForm\Field\Checkbox;
 use Yakamara\YForm\Field\Choice;

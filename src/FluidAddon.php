@@ -186,7 +186,6 @@ final class FluidAddon extends Addon
         // Endpoints (live, presence, MCP, map proxy, subtitles) register themselves via #[AsRoutesEndpoint].
         Maps\Maps::boot();
         Data\Detail::boot();
-        Glossary\Glossary::boot();   // Glossar: Detailseiten, Sitemap, Einstellungen, schema.org
         Data\Knowledge::boot();      // Wissensbereich: schema.org
         Blog\Blog::boot();
         Search\Search::boot();
@@ -311,8 +310,6 @@ final class FluidAddon extends Addon
             if (!Editing::active() && str_contains($html, '[#')) {
                 $html = (string) preg_replace_callback('~<main\b.*?</main>~s', static fn (array $m) => (string) preg_replace('~\s?\[#.*?#\]~s', '', $m[0]), $html);
             }
-            // Glossary: mark terms (Website → Glossar, off by default; never while editing)
-            $html = Glossary\Glossary::annotate($html);
             if (null === Editing::user() || null !== Versions::$preview) {
                 return $html;
             }

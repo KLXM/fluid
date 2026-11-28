@@ -56,7 +56,7 @@ use const JSON_UNESCAPED_UNICODE;
  *     {"id": "h4", "shape": "poly",   "points": [[10, 10], [30, 12], [20, 30]], …}   3–64 points
  *   ]}
  *   Content per marker: "title" (plain text), "text" (rich text without images), "link" (link as in the field „Link“: redaxo://12,
- *   https://…, #anchor), "link_label", "term" (slug or term of the glossary – Glossary\Glossary answers via FLUID_HOTSPOT_TERM, an
+ *   https://…, #anchor), "link_label", "term" (slug or term of the glossary – the addon glossary answers via FLUID_HOTSPOT_TERM (connected by fluid_plus), an
  *   AddOn can provide another source), "icon" (icon instead of the number, empty = number).
  *
  * The order of the list is the number (1, 2, 3 …), the tab order and the order of the list below the image.
