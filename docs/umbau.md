@@ -321,3 +321,17 @@ Grenzen:
 - Leere Felder werden nicht markiert, damit sich die Ausgabe nicht ändert.
 - Rich Text erst in einem zweiten Schritt (tiptap am Element).
 - Für Besucher ändert sich nichts. Die zweite Ausgabe gibt es nur im Bearbeiten-Modus.
+
+## Vorgemerkt: Formulare der Elemente
+
+Wunsch vom 28.11., noch nicht eingeordnet:
+
+1. **Lange Formulare gliedern:** Felder in Reiter oder Akkordeons aufteilen, etwa `#[Text(…, group: 'Inhalt')]` und
+   `#[AsFluidBlock(groups: ['Inhalt', 'Darstellung', 'Erweitert'])]`, in der Seitenleiste als Reiter, bei wenigen
+   Gruppen als Akkordeon.
+2. **Bedingte Felder** („visible if“): `visibleIf: ['variant' => 'video']` oder `visibleIf: ['button' => true]`. Das
+   Feld erscheint nur, wenn ein anderes Feld einen bestimmten Wert hat. Geprüft wird im Browser beim Ausfüllen und
+   beim Speichern auf dem Server; ausgeblendete Felder behalten ihren Wert.
+
+Vor dem Bau prüfen, was die Formulare des Cores schon können (`Fieldset`, `Collection`), damit es dieselbe Schreibweise
+wird.
