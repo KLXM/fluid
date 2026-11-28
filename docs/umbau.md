@@ -17,13 +17,17 @@ Stand 28.11.2026 · Entscheidungen getroffen, Phase 0 beginnt
    nötig ist. Das gilt für alle AddOns. Vorhandenes eigenes Backend-CSS wird beim Umbau geprüft. Das Backend des
    Cores ist noch in Entwicklung: nur seine öffentlichen Komponenten nutzen, eigene Ergänzungen klein und an einer
    Stelle halten, Fehlendes eher dem Core vorschlagen. Nach Core-Updates die Backend-Seiten kurz prüfen.
-   **Aus einem Guss:** Unsere AddOns sind im Backend klar als Familie erkennbar, mit den Mitteln des Cores:
-   - gleicher Seitenaufbau: Übersicht/Prüfung, Inhalte, Einstellungen, Hilfe;
-   - gleiche Kopfzeile mit Icon, gleiche Begriffe und Meldungen;
-   - Einstellungen immer über `Form` und `ConfigStorage`, Hilfe aus README und docs;
-   - Rechte nach dem Schema `addon[]`, `addon[bereich]`.
+   **Aus einem Guss und minimalistisch:** Unsere AddOns sind im Backend klar als Familie erkennbar, mit den Mitteln
+   des Cores. REDAXO 6 versteht sich minimalistisch:
+   - **Keine Übersichtsseiten.** Die erste Seite ist gleich die Aufgabe, also die Liste oder das Formular.
+   - **Grundeinstellungen im Code:** Klassen und Konfiguration im Projekt (`Project::configure`, Attribut-Klassen). Im
+     Backend steht nur, was Redakteure und Admins im laufenden Betrieb tun dürfen: Inhalte pflegen, Weiterleitungen,
+     Themes, wenige Schalter. Was im Code festgelegt ist, zeigt das Backend nur lesbar.
+   - **Technische Prüfungen** laufen auf der Konsole (`…:check`). Im Backend erscheinen nur Hinweise, die jemand
+     selbst beheben kann.
+   - **Gleiche Begriffe und Meldungen,** gleiche Reihenfolge der Unterseiten, Einstellungen über `Form` und
+     `ConfigStorage`. Hilfe nur als Link zur Doku. Rechte nach dem Schema `addon[]`, `addon[bereich]`.
 
-   routes dient als Vorlage.
 8. **Wahl bei der Installation:** nur den Kern oder alles, also die heutige Funktionalität.
 
 ## Pakete
