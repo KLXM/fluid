@@ -77,9 +77,9 @@ final class Maps
     {
         Proxy::register('ofm', [
             'label' => 'Karten (OpenFreeMap)', 'upstream' => 'https://tiles.openfreemap.org',
-            'allow' => '^(styles/[a-z]+|planet(/[\w.-]+/\d+/\d+/\d+\.pbf)?|sprites/[\w./@-]+\.(json|png)|fonts/[^/]+/\d+-\d+\.pbf|natural_earth/ne2sr/\d+/\d+/\d+\.png)$',
+            'allow' => '^(styles/[a-z]+|(backup_)?planet(/[\w.-]+/\d+/\d+/\d+\.pbf)?|sprites/[\w./@-]+\.(json|png)|fonts/[^/]+/\d+-\d+\.pbf|natural_earth/ne2sr/\d+/\d+/\d+\.png)$',
             'rewrite' => true,
-            'ttl' => static fn (string $p) => preg_match('~^(styles/|planet$)~', $p) ? 86400 : 30 * 86400,
+            'ttl' => static fn (string $p) => preg_match('~^(styles/|(backup_)?planet$)~', $p) ? 86400 : 30 * 86400,
             'guard' => [self::class, 'allowTile'],
             'max' => 4 * 1024 * 1024,
         ]);
@@ -144,7 +144,7 @@ final class Maps
     /** Guard for /proxy/ofm: is the tile within the allowed area? */
     public static function allowTile(string $path): bool
     {
-        if (!preg_match('~^planet/[\w.-]+/(\d+)/(\d+)/(\d+)\.pbf$~', $path, $m)) {
+        if (!preg_match('~^(?:backup_)?planet/[\w.-]+/(\d+)/(\d+)/(\d+)\.pbf$~', $path, $m)) {
             return true;
         }
         [$z, $x, $y] = [(int) $m[1], (int) $m[2], (int) $m[3]];
