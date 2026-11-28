@@ -20,10 +20,12 @@ final readonly class AsFluidKit
      * @param non-empty-string $key Key of the kit (lowercase letters, digits, `-`), e.g. `nature`
      * @param non-empty-string $label Name in the kit picker
      * @param string|null $parent Parent kit; `null` = `fluid` (only the kit `fluid` itself has none)
+     * @param bool $base Base for other kits only: not offered in the kit selection (unless a website still uses it)
      */
     public function __construct(
         public string $key,
         public string $label,
         public ?string $parent = null,
+        public bool $base = false,
     ) {}
 }

@@ -130,7 +130,12 @@ abstract class Kit
     public static function options(): array
     {
         $out = [];
+        $active = (string) (Settings::all()['kit'] ?? '');
         foreach (self::all() as $key => $kit) {
+            // base kits (#[AsFluidKit(base: true)]) only for inheriting – unless this website uses one
+            if ($kit->isBase() && $key !== $active) {
+                continue;
+            }
             $out[$key] = $kit->label();
         }
         // „without kit“ only if there is no kit at all – a website built with a kit keeps its kit's template
@@ -153,6 +158,12 @@ abstract class Kit
     public function label(): string
     {
         return $this->attribute()->label ?? (string) ($this->definition()['label'] ?? $this->key());
+    }
+
+    /** Base for other kits only (#[AsFluidKit(base: true)]) – not offered in the selection */
+    public function isBase(): bool
+    {
+        return (bool) ($this->attribute()?->base ?? false);
     }
 
     /** Parent kit (default `fluid`, if installed); the kit `fluid` itself and the kit-less operation have none */
