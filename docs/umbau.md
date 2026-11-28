@@ -27,7 +27,7 @@ Stand 28.11.2026 · Entscheidungen getroffen, Phase 0 beginnt
 | **lupe** | allgemein | Website-Suche auf Basis von Loupe, mit Element „Suche“ |
 | **glossary** | allgemein | Glossar mit Markierung im Text, Detailseiten, schema.org |
 | **echarts** | allgemein | Diagramme mit Apache ECharts, Datenquellen per Attribut |
-| **maps** (Name offen) | allgemein | MapLibre-Karten, Kachel-Proxy |
+| **vector_maps** | allgemein | REDAXO-6-Fassung von [FriendsOfREDAXO/vector_maps](https://github.com/FriendsOfREDAXO/vector_maps): MapLibre, Proxy, Stile ohne API-Key, Routen, Picker; nimmt `src/Maps` aus fluid auf. **Schlankes Backend:** eine Einstellungsseite; Themes und Regionen als Klassen und Dateien statt Editor im Backend, die Demos in die Doku |
 | **hotspots** | allgemein | interaktive Bilder: Datenformat wie KLXM Studio, Editor für Markierungen |
 | **routes** | allgemein | wie heute; bringt seine Anbindung an fluid selbst mit (SEO-Panel, Domainwechsel, SSO) |
 | **image_editor**, **video_editor** | allgemein | wie heute; werden auf die Erweiterungs-API umgestellt |
@@ -45,7 +45,7 @@ Ziel für fluid: etwa 15.000 statt 36.000 Zeilen PHP. Pflicht bleiben nur Core u
 
 | Variante | Befehl | Ergebnis |
 |---|---|---|
-| **Alles** | `composer require klxm/fluid_full` | Metapaket (`"type": "metapackage"`) mit fluid, fluid_kit_nativecss, routes, yform_extras, lupe, glossary, echarts, maps, hotspots, image_editor, video_editor, navigation_array, klxm_meta: die heutige Funktionalität |
+| **Alles** | `composer require klxm/fluid_full` | Metapaket (`"type": "metapackage"`) mit fluid, fluid_kit_nativecss, routes, yform_extras, lupe, glossary, echarts, vector_maps, hotspots, image_editor, video_editor, navigation_array, klxm_meta: die heutige Funktionalität |
 | **Nur Kern** | `composer require klxm/fluid` | fluid ohne Kit; bearbeitet die Module des Projekts |
 | **Dazwischen** | `composer require klxm/fluid klxm/fluid_kit_nativecss …` | genau die Pakete, die man will |
 
@@ -56,15 +56,30 @@ daraus mit redaxo-distro eine fertige ZIP-Datei bauen.
 ## Grundregel für die Anbindung
 
 Die ClassDiscovery des Cores lädt jede Klasse eines AddOns (`class_exists` mit Autoload, `src/ClassDiscovery.php`).
-Erweitert eine Klasse eine fluid-Klasse, bricht ohne fluid die ganze Discovery ab. Deshalb:
+Erweitert eine Klasse eine fluid-Klasse und fluid fehlt, bricht die ganze Discovery ab. Dafür gibt es schon ein
+erprobtes Muster, nämlich das von YForm (seit fluid beta.7, geprüft von `tools/check-optional.php`):
 
-- **Allgemeine AddOns erweitern keine fluid-Klassen** und implementieren keine fluid-Interfaces. Sie melden sich nur
-  über **Attribute** an. Unbekannte Attribute stören PHP nicht, solange niemand sie instanziert. Aufrufe von fluid
-  stehen nur in Methoden, hinter `class_exists(...)`.
-- **Elemente allgemeiner AddOns sind normale Core-Module** (`#[AsModule]`) mit einem zusätzlichen `#[AsFluidBlock]`.
-  Ohne fluid sind sie Module wie andere auch, mit fluid bearbeitbare Elemente. Das gibt es heute schon („Native Module“).
-- **Kits dürfen fluid-Klassen erweitern,** denn sie verlangen fluid in `require`.
-- **Fremde AddOns** wie yrewrite oder URL: Deren kleine Anbindung liefert fluid selbst mit, hinter `class_exists`.
+```php
+use Klxm\Fluid\FluidBlock;
+
+// Nur mit fluid
+if (!class_exists(FluidBlock::class)) {
+    return;
+}
+
+#[AsModule('vector_maps.map', 'Karte')]
+#[AsFluidBlock(icon: 'map')]
+final class MapBlock extends FluidBlock { … }
+```
+
+Daraus folgt:
+- **Allgemeine AddOns dürfen fluid-Klassen erweitern,** also Elemente, Felder und Dialoge direkt liefern, wenn die
+  Datei vor der Klasse diesen Guard hat. Ohne fluid gibt es die Klasse einfach nicht.
+- Jedes AddOn mit optionalen Paketen bekommt `tools/check-optional.php` (aus fluid übernommen) in die CI. Die Liste
+  der optionalen Namensräume enthält dann `Klxm\Fluid\` und `Yakamara\YForm\`.
+- **Attribute ohne Vererbung** (Dialoge, Panels, Aktionen, Provider) brauchen keinen Guard. Unbekannte Attribute
+  stören nicht.
+- **Fremde AddOns** wie yrewrite oder URL: Deren kleine Anbindung liefert fluid selbst mit, ebenfalls mit Guard.
 
 ## Erweiterungs-API von fluid
 
@@ -113,8 +128,8 @@ Normale Module laufen in jedem Fall mit. Ein Kit ersetzt sie nicht, sondern erg�
 
 **Abhängigkeiten bringt das Kit mit:**
 - `require` für das, was es unbedingt braucht, etwa fluid, tiptap oder navigation_array.
-- `suggest` für AddOns, deren Elemente es nur dann anbietet, etwa hotspots, maps, lupe, glossary, echarts und
-  yform_extras.
+- `suggest` für AddOns, deren Elemente es nur dann anbietet, etwa hotspots, vector_maps, lupe, glossary, echarts
+  und yform_extras.
 - `conflict` für die Mindestversion der Erweiterungs-API.
 
 **Elemente nur, wenn das nötige AddOn da ist:**
@@ -169,7 +184,7 @@ aussehen wie vorher.
 | **2 Adressen** | Endpunkte auf `AsApiFunction`, Adressen nur noch über den Core, Provider für SEO, Domains und SSO; die Anbindung an fluid wandert nach routes; Provider für yrewrite; `conflict` raus | fluid ohne routes lauffähig |
 | **3 Kit und Demo** | Kit „fluid“ in NativeCSS aufgehen lassen, fluid_kit_nativecss als Paket, fluid.klxm.de auf NativeCSS; Demo-Inhalte nach fluid_demo; fluid ohne Kit lauffähig; Metapaket fluid_full | ~11.000 Zeilen weniger in fluid |
 | **4 YForm** | yform_extras: Formulare, Postfach, SafeMail, Listen-Vorlagen, Datensätze inline, Detailseiten über Provider, YForm-Felder aus fluid (`YFormField`, `YFormForm`, `YFormTable`), Feld „Fluid-Blöcke“; Spamschutz später über upkeep | fluid ohne YForm-Code |
-| **5 Fachfunktionen** | lupe, glossary, echarts, maps, hotspots als allgemeine AddOns | fluid nur noch Kern |
+| **5 Fachfunktionen** | lupe, glossary, echarts, vector_maps, hotspots als allgemeine AddOns | fluid nur noch Kern |
 | **6 MCP** | PR an yakamara/api (Tokens gehasht, an Benutzer gebunden); danach die Werkzeuge als `#[McpTool]`-Methoden in fluid (aktiv nur mit ai_platform), der eigene Server fällt weg | kein Protokoll-Code in fluid |
 | **7 Aufräumen** | Pflicht-Abhängigkeiten auf Core und tiptap; Sprachdateien ausdünnen; Doku, Prüfseite „Alle Elemente“; Weg zu 1.0 | schlanker Kern |
 
@@ -190,7 +205,7 @@ größte Schritt, und der yrewrite-Teil darin wartet auf PR #640.
 | `src/Search` | ✓ | → lupe |
 | `src/Glossary` | ✓ | → glossary |
 | `src/Chart` | ✓ | → echarts |
-| `src/Maps` | ✓ | → maps |
+| `src/Maps` | ✓ | → vector_maps |
 | `src/Hotspots.php`, Feld `Hotspots` | ✓ | → hotspots; Element im Kit, nur wenn hotspots da ist |
 | `src/Blog` | ✓ | → Kit |
 | `kits/fluid` | ✓ | geht in NativeCSS auf, entfällt |
@@ -219,4 +234,5 @@ video_editor, navigation_array, klxm_meta. Neue Namen gelten nur für neue Paket
 
 ## Noch offen
 
-- Name des Karten-AddOns: `maps` oder nach der Bibliothek wie bei echarts und lupe, also `maplibre`.
+- vector_maps für REDAXO 6: als Branch `6.x` im Repo von FriendsOfREDAXO (Paket `friendsofredaxo/vector_maps`) oder
+  als neues Paket bei KLXM? navigation_array lief erst bei FriendsOfREDAXO und dann bei KLXM.

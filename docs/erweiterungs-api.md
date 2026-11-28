@@ -6,9 +6,9 @@ So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne da
 
 ## Grundsätze
 
-1. **Nur Attribute, keine Vererbung.** Ein allgemeines AddOn erweitert keine fluid-Klasse und implementiert kein
-   fluid-Interface. Die ClassDiscovery des Cores lädt jede Klasse, ohne fluid würde das abbrechen. Unbekannte
-   Attribute stören dagegen nicht.
+1. **Attribute oder Guard.** Die ClassDiscovery des Cores lädt jede Klasse. Erweitert eine Klasse eine fluid-Klasse,
+   steht vor ihr `if (!class_exists(FluidBlock::class)) { return; }`, wie bei YForm (`tools/check-optional.php`).
+   Wo es ohne Vererbung geht, reichen Attribute, denn unbekannte Attribute stören nicht.
 2. **Methoden nach Vertrag:** Die Klasse hinter einem Attribut hat feste statische Methoden mit festen Signaturen.
    fluid prüft sie beim Einlesen. Fehlt eine, erscheint auf der Statusseite ein Hinweis, und die Erweiterung bleibt aus.
 3. **fluid zeichnet die Oberfläche.** Panels und Einstellungen liefern Felder im selben Format wie Elemente, fluid
@@ -127,20 +127,25 @@ final class FluidDomainSwitch
 
 ## Eigene Feldtypen
 
-Ein allgemeines AddOn kann keine Feld-Attribute für Elemente liefern, denn die erweitern `FluidField`. Deshalb gibt es
-in fluid ein allgemeines Feld, und das AddOn liefert den Editor dazu:
+Ein AddOn liefert ein Feld-Attribut wie fluid selbst, also eine Klasse, die `FluidField` erweitert, mit dem Guard
+davor. Den Editor im Browser meldet es per Skript an:
 
 ```php
-// im Element (Kit):
-#[Custom('hotspots', label: 'Markierungen')] public array $markers = [];
-
-// im AddOn hotspots:
-#[AsFluidFieldType('hotspots', script: 'hotspots-editor.js')]
-final class FluidField
-{
-    /** Eingabe prüfen und in das gespeicherte Format bringen */
-    public static function normalize(mixed $value): mixed { return Hotspots::normalize($value); }
+// im AddOn hotspots, Datei mit Guard
+if (!class_exists(FluidField::class)) {
+    return;
 }
+
+#[Attribute(Attribute::TARGET_PROPERTY)]
+final class Markers extends FluidField
+{
+    public function type(): string { return 'hotspots'; }
+    public function script(): ?string { return 'hotspots-editor.js'; }   // aus den Assets des AddOns
+    public function normalize(mixed $value): mixed { return Hotspots::normalize($value); }
+}
+
+// im Element (Kit):
+#[Markers('Markierungen')] public array $markers = [];
 ```
 
 Das Skript meldet sich mit `window.fluid.registerField('hotspots', { mount(el, value, ctx), value() })` an.
@@ -211,7 +216,5 @@ erhalten und werden mit ihrem `detail` dokumentiert. Neue Events heißen immer `
 
 ## Offene Fragen
 
-- **Feldtyp `Custom`:** Reicht ein allgemeines Feld, oder brauchen Kits für Feldtypen fremder AddOns eigene
-  Feld-Attribute? Kits dürfen fluid-Klassen erweitern, deshalb gingen auch eigene.
 - **Panels mit eigener Oberfläche:** Erlauben wir `script:` für Panels, die mehr als Felder brauchen, etwa die
   SEO-Vorschau wie bei Google? Vorschlag: ja, als Ergänzung unter den Feldern.
