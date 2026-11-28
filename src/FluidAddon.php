@@ -188,7 +188,6 @@ final class FluidAddon extends Addon
         Data\Detail::boot();
         Data\Knowledge::boot();      // Wissensbereich: schema.org
         Blog\Blog::boot();
-        Search\Search::boot();
         Welcome::boot();
         // fluid core: editor parameters, „nicht indexieren“, custom robots.txt text
         Router::keep(Api::PARAM, Editing::PARAM);
@@ -210,9 +209,10 @@ final class FluidAddon extends Addon
         Tiptap\FluidTiptap::boot();   // text editor: plugin of fluid for klxm/tiptap (profile as class: Tiptap\FluidProfile)
         Seo\Addresses::boot();   // ending chosen on the website, unless the project sets Router::$config
 
-        // Search index: every content change in the core (adding, deleting, moving blocks, online/offline, copying content –
-        // backend and website) marks it; the next search rebuilds it
-        Extension::register(ArticleContentUpdated::NAME, static fn () => Editing::isGuest() ? null : Search\Search::markDirty());   // Guests never change anything permanently
+        // Content changes in the core (adding, deleting, moving blocks, online/offline, copying – backend and website):
+        // FLUID_CONTENT_CHANGED for other addons, e.g. the search index of fluid_plus. Guests never change anything permanently.
+        Extension::register(ArticleContentUpdated::NAME, static fn (ExtensionPoint $ep) => Editing::isGuest() ? null
+            : Extension::dispatch(new ExtensionPoint('FLUID_CONTENT_CHANGED', null, ['action' => 'content', 'article_id' => null])));
 
         // Layout deleted (backend or website): its column blocks become normal sections again
         Extension::register(SliceDeleting::class, static function (SliceDeleting $ep): void {

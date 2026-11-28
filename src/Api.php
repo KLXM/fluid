@@ -456,8 +456,7 @@ final class Api
             static fn () => ArticleRevision::copyContent($article->id, $article->languageId, ArticleRevision::WORK, ArticleRevision::LIVE));
         ArticleCache::delete($article->id, $article->languageId);
         Live::touch('page:' . $article->id);   // live channel of the page (e.g. custom JavaScript of kits)
-        Activity::log('publish', $article->id);
-        Search\Search::markDirty();
+        Activity::log('publish', $article->id);   // FLUID_CONTENT_CHANGED (e.g. search index)
 
         return ['message' => I18n::rawMsg('fluid_api_published')];
     }

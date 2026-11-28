@@ -25,6 +25,46 @@ use const JSON_UNESCAPED_UNICODE;
  */
 final class BlockData
 {
+    /** Field names that never count as visible text (recipients, settings …) – search, MCP, demo */
+    public const array TEXT_EXCLUDED = ['placeholder', 'empty_text', 'filter_value', 'mail_to', 'mail_subject', 'confirm_subject', 'confirm_text',
+        'form_name', 'success', 'lang', 'redirect'];
+
+    /**
+     * Visible text of block fields: headings (title, eyebrow …) and running text, recursively through repeaters – for
+     * search indexes and summaries.
+     *
+     * @param list<array<string, mixed>> $fields
+     * @param array<string, mixed> $data
+     * @param list<string> $headings
+     * @param list<string> $text
+     */
+    public static function collectText(array $fields, array $data, array &$headings, array &$text): void
+    {
+        foreach ($fields as $f) {
+            if (false === ($f['search'] ?? true) || in_array($f['name'] ?? '', self::TEXT_EXCLUDED, true)) {
+                continue;
+            }
+            $v = $data[$f['name']] ?? null;
+            if ('repeater' === ($f['type'] ?? '') && is_array($v)) {
+                foreach ($v as $item) {
+                    if (is_array($item)) {
+                        self::collectText((array) ($f['fields'] ?? []), $item, $headings, $text);
+                    }
+                }
+                continue;
+            }
+            if (!in_array($f['type'] ?? 'text', ['text', 'textarea', 'richtext'], true) || !is_string($v)) {
+                continue;
+            }
+            $plain = trim((string) preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags(str_replace(['<br', '</p>', '</li>', '</h'], [' <br', ' </p>', ' </li>', ' </h'], (string) preg_replace('~\[#.*?#\]~s', '', $v))), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            $plain = (string) preg_replace('~\*([^*]+)\*~u', '$1', $plain);
+            if ('' === $plain || preg_match('~^(https?://|redaxo://|#|\d+$)~', $plain)) {
+                continue;
+            }
+            in_array($f['name'], ['title', 'eyebrow', 'q', 'name', 'label'], true) ? $headings[] = $plain : $text[] = $plain;
+        }
+    }
+
     /**
      * List of blocks; `uid` = fixed identifier per block (for editing on the website), missing in old data.
      *
@@ -139,7 +179,7 @@ final class BlockData
         $text = [];
         foreach (self::decode($value) as $item) {
             if ($m = self::module($item['module'])) {
-                Search\Search::collect($m::fields(), $item['data'], $headings, $text);
+                self::collectText($m::fields(), $item['data'], $headings, $text);
             }
         }
 
@@ -155,7 +195,7 @@ final class BlockData
         }
         $headings = [];
         $text = [];
-        Search\Search::collect($m::fields(), (array) ($item['data'] ?? []), $headings, $text);
+        self::collectText($m::fields(), (array) ($item['data'] ?? []), $headings, $text);
         $first = $headings[0] ?? $text[0] ?? '';
 
         return $m::label() . ('' !== $first ? ' – ' . mb_strimwidth($first, 0, 60, '…') : '');

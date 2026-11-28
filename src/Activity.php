@@ -2,6 +2,8 @@
 
 namespace Klxm\Fluid;
 
+use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Translation\I18n;
@@ -26,9 +28,10 @@ final class Activity
 
     public static function log(string $action, ?int $articleId = null, string $detail = ''): void
     {
-        // search index: every logged change (editor, MCP) can be live (without working version) – have it rebuilt
-        if (!Editing::isGuest()) {   // guests (guest access) never change anything permanently
-            Search\Search::markDirty();
+        // FLUID_CONTENT_CHANGED: every logged change (editor, MCP) can be live (without working version) – e.g. a search
+        // index (fluid_plus) rebuilds; guests (guest access) never change anything permanently
+        if (!Editing::isGuest()) {
+            Extension::dispatch(new ExtensionPoint('FLUID_CONTENT_CHANGED', null, ['action' => $action, 'article_id' => $articleId]));
         }
         try {
             $user = Editing::user();

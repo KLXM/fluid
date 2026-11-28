@@ -6,7 +6,6 @@ use Closure;
 use FilesystemIterator;
 use Klxm\Fluid\Kit;
 use Klxm\Fluid\Mail\Mail;
-use Klxm\Fluid\Search\Search;
 use Klxm\Fluid\Settings;
 use Klxm\Fluid\Extension\AsFluidDialog;
 use Klxm\Fluid\Extension\Dialogs;
@@ -69,7 +68,6 @@ final class StatusPage
                 ? I18n::rawMsg('fluid_backend_status_mail_error', escape($mail['error']))
                 : ($mail['configured'] ? escape($mail['transport']) . ('' !== $mail['from'] ? ' · ' . I18n::rawMsg('fluid_backend_status_mail_from', escape($mail['from'])) : ' · ' . I18n::msg('fluid_backend_status_mail_from_missing')) : I18n::msg('fluid_backend_status_mail_null'))
                 . ($mail['detour'] ? ' · ' . I18n::rawMsg('fluid_backend_status_mail_detour', escape(implode(', ', $mail['detour']))) : '') . ' – ' . I18n::msg('fluid_backend_status_mail_details')],
-            [extension_loaded('pdo_sqlite') ? 'ok' : 'warn', I18n::rawMsg('fluid_backend_status_search'), extension_loaded('pdo_sqlite') ? I18n::msg('fluid_backend_status_search_ok') : I18n::msg('fluid_backend_status_search_missing')],
             [[] !== Dialogs::all() ? 'ok' : 'info', I18n::rawMsg('fluid_backend_status_dialogs'), [] !== Dialogs::all() ? escape(implode(', ', array_map(static fn (AsFluidDialog $d) => $d->key, Dialogs::all()))) . (Dialogs::$problems ? ' · ' . escape(implode('; ', Dialogs::$problems)) : '') : I18n::msg('fluid_backend_status_dialogs_none')],
             [Addon::exists('yform') ? 'ok' : 'info', 'YForm', Addon::exists('yform') ? I18n::msg('fluid_backend_status_yform_ok') : I18n::msg('fluid_backend_status_yform_missing')],
             [$n404 > 0 ? 'info' : 'ok', I18n::rawMsg('fluid_backend_status_404'), I18n::msg('fluid_backend_status_404_text', $n404)],
@@ -108,7 +106,6 @@ final class StatusPage
             title: I18n::rawMsg('fluid_backend_status_maintenance'),
             body: Html::raw('<p class="rex-u-text-muted">' . I18n::msg('fluid_backend_status_maintenance_intro') . '</p><div class="fluid-status-tasks">'
                 . $task('routes', 'fa-route', I18n::rawMsg('fluid_backend_status_task_routes'), I18n::rawMsg('fluid_backend_status_task_routes_help'), I18n::rawMsg('fluid_backend_status_rebuild'))
-                . $task('search', 'fa-magnifying-glass', I18n::rawMsg('fluid_backend_status_task_search'), I18n::rawMsg('fluid_backend_status_task_search_help'), I18n::rawMsg('fluid_backend_status_rebuild'))
                 . $task('proxy', 'fa-map-location-dot', I18n::rawMsg('fluid_backend_status_task_proxy'), I18n::rawMsg('fluid_backend_status_task_proxy_help', self::size(Path::addonCache('fluid', 'proxy'))), I18n::rawMsg('fluid_backend_status_task_proxy_button'))
                 . '</div>'),
         )->render();
@@ -132,7 +129,6 @@ final class StatusPage
 
                 return Message::success(I18n::msg('fluid_backend_status_routes_rebuilt'));
             })(),
-            'search' => Message::success(I18n::msg('fluid_backend_status_search_rebuilt', Search::rebuild())),
             'mailtest' => (static function () {
                 $to = trim(Request::post('mail_to', 'string', ''));
                 if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {

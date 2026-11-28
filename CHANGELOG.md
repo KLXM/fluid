@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.30 – 2026-11-28
+
+- **Die Website-Suche zieht nach fluid_plus** (Loupe ist keine Abhängigkeit von fluid mehr).
+- Neuer Extension Point `FLUID_CONTENT_CHANGED` bei jeder Änderung von Inhalten (Editor, MCP, Veröffentlichen, Handler des Cores), z. B. für Suchindizes.
+- `BlockData::collectText()` und `BlockData::TEXT_EXCLUDED`: sichtbarer Text von Blockfeldern (vorher in der Suche).
+
 ## 1.0.0-beta.29 – 2026-11-28
 
 - Test der Dialoge prüft die Klassen in fluid_plus.
