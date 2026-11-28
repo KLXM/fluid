@@ -4,7 +4,6 @@ namespace Klxm\Fluid\Console;
 
 use DateTimeImmutable;
 use Klxm\Fluid\BlockModule;
-use Klxm\Fluid\Blog\Blog;
 use Klxm\Fluid\Data\FluidLanguage;
 use Klxm\Fluid\Data\YFormBridge;
 use Klxm\Fluid\FluidAddon;
@@ -258,7 +257,7 @@ final class DemoCommand extends AbstractCommand
                         if (isset($def['post']) && ($art = Article::get($old, $lang))) {
                             $post = (array) $def['post'];
                             PageSettings::save($art, $art->name, true, (string) ($post['excerpt'] ?? ''), (string) ($post['image'] ?? ''), false);
-                            Blog::saveMeta($art, (string) ($post['date'] ?? date('Y-m-d')), (string) ($post['author'] ?? ''), (string) ($post['tags'] ?? ''));
+                            self::newsMeta($art, (string) ($post['date'] ?? date('Y-m-d')), (string) ($post['author'] ?? ''), (string) ($post['tags'] ?? ''));
                         }
                         $io->note('"' . $def['title'] . '" is refilled.');
                     } else {
@@ -273,7 +272,7 @@ final class DemoCommand extends AbstractCommand
                 if (isset($def['post']) && ($art = Article::get($ids[$slug], $lang))) {
                     $post = (array) $def['post'];
                     PageSettings::save($art, $art->name, true, (string) ($post['excerpt'] ?? ''), (string) ($post['image'] ?? ''), false);
-                    Blog::saveMeta($art, (string) ($post['date'] ?? date('Y-m-d')), (string) ($post['author'] ?? ''), (string) ($post['tags'] ?? ''));
+                    self::newsMeta($art, (string) ($post['date'] ?? date('Y-m-d')), (string) ($post['author'] ?? ''), (string) ($post['tags'] ?? ''));
                 }
                 if (!empty($def['is_home'])) {
                     Core::setConfig('start_article_id', $ids[$slug]);
@@ -314,7 +313,7 @@ final class DemoCommand extends AbstractCommand
             $sql->setQuery('UPDATE rex_article_translation SET template = ?, status = 1 WHERE article_id = ?', ['fluid', $id]);
             $ids[$slug] = $id;
             if (!empty($def['blog'])) {
-                Blog::setBlog($id, true);
+                self::newsArea($id);
             }
         }
 
@@ -517,7 +516,7 @@ final class DemoCommand extends AbstractCommand
             if (isset($def['post']) && ($art = Article::get($id, $lang))) {
                 $post = (array) $tr($def['post']);
                 PageSettings::save($art, $title, true, (string) ($post['excerpt'] ?? ''), (string) ($post['image'] ?? ''), false);
-                Blog::saveMeta($art, (string) ($post['date'] ?? date('Y-m-d')), (string) ($post['author'] ?? ''), (string) ($post['tags'] ?? ''));
+                self::newsMeta($art, (string) ($post['date'] ?? date('Y-m-d')), (string) ($post['author'] ?? ''), (string) ($post['tags'] ?? ''));
             }
             ArticleCache::delete($id);
             ++$pagesDone;
@@ -684,5 +683,22 @@ final class DemoCommand extends AbstractCommand
         }
 
         return $dir . '/' . $name;
+    }
+
+    /** News of fluid_plus (demo sets with posts); without fluid_plus the posts stay normal pages */
+    private static function newsMeta(\Redaxo\Core\Content\Article $art, string $date, string $author, string $tags): void
+    {
+        $news = 'Klxm\\FluidPlus\\News\\News';
+        if (class_exists($news)) {
+            $news::saveMeta($art, $date, $author, $tags);
+        }
+    }
+
+    private static function newsArea(int $id): void
+    {
+        $news = 'Klxm\\FluidPlus\\News\\News';
+        if (class_exists($news)) {
+            $news::setArea($id, true);
+        }
     }
 }

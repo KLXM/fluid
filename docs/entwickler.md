@@ -992,18 +992,26 @@ Serien (wiederkehrende Termine mit einzelnen Vorkommen) kennt fluid nicht – je
 - **Kopf weicht dem Fuß:** Ist der Fuß höher als der Bildschirm, gleitet der haftende Kopf mit dem Anfang des Fußes weg
   (View-Timeline `--f-ftr` bzw. `--nv-ftr`, ohne JavaScript); Browser ohne View-Timelines wie bisher.
 
-## Blog
+## News (fluid_plus)
 
-Beiträge sind normale Artikel in einer Kategorie mit „Blog / News“ (Seiteneinstellungen der Menüseite) – Editor, Entwurf,
-Versionen, Rechte, Adressen, Sprachen und Suche gelten wie überall. Dazu Datum, Autor, Schlagworte (`rex_fluid_page`);
-Teaserbild = Bild für soziale Netzwerke, Kurztext = Beschreibung. Sortierung nach Datum, neueste zuerst.
+News gehört zu **fluid_plus**. Beiträge sind normale Artikel in einer Kategorie mit „News-Bereich“ (Meta-Feld des Cores
+`NewsArea`, auf der Website in den Seiteneinstellungen der Menüseite). Editor, Entwurf, Versionen, Rechte, Adressen,
+Sprachen und Suche gelten wie überall. Datum, Autor und Schlagworte sind Meta-Felder des Cores (`NewsPost`, im Backend
+beim Artikel, auf der Website in den Seiteneinstellungen). Teaserbild = Bild für soziale Netzwerke, Kurztext =
+Beschreibung.
 
-- Beitragsseiten bekommen im Template Kopf (Titel, Datum, Autor, Schlagworte, Bild) und „Älterer/Neuerer Beitrag“
-  (`fluid_post_header()`, `fluid_post_footer()` im Kit), schema.org `BlogPosting`, die Übersicht `Blog`.
-- RSS 2.0 unter `/{blog}/feed.xml` (EP `FLUID_BLOG_FEED`), `<link rel="alternate">` im Kopf.
-- Eigene Ausgaben: `Blog::posts($blogId, ['limit' => 3, 'tag' => 'team'])` liefert `Post`-Objekte
-  (`article`, `date`, `author`, `tags`, `image`, `excerpt`, `url`); `Blog::blogOf($article)`, `Blog::tags($blogId)`.
-- Feldtyp `blog` (Auswahl der Blogs) für eigene Blöcke.
+- **Reihenfolge:** nach Datum, neueste zuerst. Das gilt überall gleich, weil fluid_plus den Extension Point
+  `ArticleListOrder` des Cores bedient: in der Struktur im Backend, im Seitenbaum der Website und in den Übersichten.
+- Neue Beiträge bekommen das heutige Datum und den Namen der Redakteurin (Extension Point `ArticleAdded`, auch im
+  Backend und über MCP).
+- Beitragsseiten bekommen im Template Kopf und „Älterer/Neuerer Beitrag“, schema.org `BlogPosting`, die Übersicht `Blog`.
+- RSS 2.0 unter `/{bereich}/feed.xml` (EP `FLUID_PLUS_NEWS_FEED`), `<link rel="alternate">` im Kopf.
+- Eigene Ausgaben: `News::posts($areaId, ['limit' => 3, 'tag' => 'team'])` liefert `Post`-Objekte
+  (`article`, `date`, `author`, `tags`, `image`, `excerpt`, `url`); `News::areaOf($article)`, `News::tags($areaId)`.
+- Feld `Klxm\FluidPlus\Field\News` (Auswahl der News-Bereiche) für eigene Elemente.
+- Seitenbaum: Kategorien, deren Seiten Einträge sind, melden das über `FLUID_TREE_ENTRIES` (Beiträge eingeklappt,
+  „+ Neuer Beitrag“).
+- Daten aus fluid ≤ 1.0.0-beta.32 (`rex_fluid_page`) übernimmt fluid_plus beim ersten Start.
 
 ## Karten
 

@@ -861,7 +861,7 @@
       e.preventDefault();
       openPicker(rb);
     });
-    // Block „Beiträge“: „+ Neuer Beitrag“ – page without menu entry in the blog
+    // Block „Beiträge“: „+ Neuer Beitrag“ – page without menu entry in the news area
     main.addEventListener('click', (e) => {
       const nb = e.target.closest('[data-fluid-new-post]');
       if (!nb) return;
@@ -924,10 +924,10 @@
     };
     // next menu page above on the same level (target for →)
     const mv = (n) => may(n.menu ? 'moveCategory' : 'moveArticle');
-    // Blogs: posts collapsed (expanded if the current page is a post)
+    // News areas (FLUID_TREE_ENTRIES): posts collapsed (expanded if the current page is a post)
     const open = new Set();
     const openCurrent = (nodes) => nodes.forEach((n) => {
-      if (n.blog && (n.children || []).some((c) => c.id === cfg.article.id)) open.add(n.id);
+      if (n.entries && (n.children || []).some((c) => c.id === cfg.article.id)) open.add(n.id);
       openCurrent(n.children || []);
     });
     const menuBefore = (all, i) => all.slice(0, i).findLast((x) => x.menu) || null;
@@ -948,8 +948,8 @@
             ${n.home || !may(n.menu ? 'deleteCategory' : 'deleteArticle') ? '' : `<button type="button" class="tree__btn tree__btn--danger" data-tree-act="tree_delete" title="${et('delete')}" aria-label="${et('delete_x', n.name)}">✕</button>`}
           </span>
         </div>
-        ${n.children?.length && n.blog ? `<button type="button" class="tree__more" data-tree-toggle data-d="${depth + 1}" aria-expanded="${open.has(n.id)}">${n.children.length === 1 ? et('posts_1') : et('posts_n', n.children.length)} ${open.has(n.id) ? '▾' : '▸'}</button>` : ''}
-        ${n.children?.length ? `<ul role="group"${n.blog && !open.has(n.id) ? ' hidden' : ''}>${n.children.map((c, i, all) => row(c, depth + 1, menuBefore(all, i))).join('')}</ul>` : ''}
+        ${n.children?.length && n.entries ? `<button type="button" class="tree__more" data-tree-toggle data-d="${depth + 1}" aria-expanded="${open.has(n.id)}">${n.children.length === 1 ? et('posts_1') : et('posts_n', n.children.length)} ${open.has(n.id) ? '▾' : '▸'}</button>` : ''}
+        ${n.children?.length ? `<ul role="group"${n.entries && !open.has(n.id) ? ' hidden' : ''}>${n.children.map((c, i, all) => row(c, depth + 1, menuBefore(all, i))).join('')}</ul>` : ''}
       </li>`;
     // Start page always on top (REDAXO sorts each level by menu items first, then pages – the start page comes before them)
     const draw = () => {
@@ -999,11 +999,11 @@
         close();
         nform.reset();
         nform.dataset.parent = nb.dataset.treeNew;
-        // in the blog: new post (page without menu entry)
-        const isBlog = find(tree, +nb.dataset.treeNew)?.node.blog;
-        newdlg.querySelector('#fluid-new-t').textContent = isBlog ? t('new_post') : t('new_page');
+        // in a news area: new post (page without menu entry)
+        const isEntries = find(tree, +nb.dataset.treeNew)?.node.entries;
+        newdlg.querySelector('#fluid-new-t').textContent = isEntries ? t('new_post') : t('new_page');
         const kindSet = newdlg.querySelector('input[name=kind]')?.closest('fieldset');
-        if (isBlog) { nform.querySelector('input[name=kind][value=page]').checked = true; kindSet?.setAttribute('hidden', ''); } else kindSet?.removeAttribute('hidden');
+        if (isEntries) { nform.querySelector('input[name=kind][value=page]').checked = true; kindSet?.setAttribute('hidden', ''); } else kindSet?.removeAttribute('hidden');
         newdlg.querySelector('[data-new-where]')?.setAttribute('hidden', '');
         newdlg.hidden = false;
         newdlg.dispatchEvent(new Event('fluid:open'));

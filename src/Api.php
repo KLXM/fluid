@@ -493,7 +493,6 @@ final class Api
             . $f(I18n::rawMsg('fluid_page_image'), Form\Picker::media('page_image', 'image', $s['image'], true, false), I18n::rawMsg('fluid_page_image_help'))
             . '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="noindex" value="1"' . ($s['noindex'] ? ' checked' : '') . '> ' . I18n::msg('fluid_page_noindex') . '</label></div>'
             . self::seoFields($article, $f)
-            . self::blogFields($article, $f)
             // meta schemas of the core for articles and categories (other addons, project) – Extension\Panels
             . Panels::render($article, Editing::user())
             . self::shortlinkField($article)
@@ -526,26 +525,6 @@ final class Api
             . $f(I18n::rawMsg('fluid_page_redirect_code'), '<select class="form-control" name="seo[redirectCode]">' . $codes . '</select>')
             . $f(I18n::rawMsg('fluid_page_type'), '<select class="form-control" name="seo[type]">' . $types . '</select>', I18n::rawMsg('fluid_page_type_help'))
             . '</details>';
-    }
-
-    /** Page settings: menu page → „Blog / News“, post → date, author, tags */
-    private static function blogFields(Article $article, callable $f): string
-    {
-        $isCat = $article->isStartArticle() && null !== Category::get($article->id);
-        if ($isCat) {
-            return '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="blog" value="1"' . (Blog\Blog::isBlog($article->id) ? ' checked' : '') . '> ' . I18n::msg('fluid_page_blog') . '</label>'
-                . '<p class="help-block">' . I18n::msg('fluid_page_blog_help') . '</p></div>';
-        }
-        if (!Blog\Blog::blogOf($article)) {
-            return '';
-        }
-        $p = Blog\Post::get($article->id, $article->languageId);
-
-        return '<h3 class="blocks-form__h">' . I18n::msg('fluid_page_post') . '</h3>'
-            . $f(I18n::rawMsg('fluid_page_post_date'), '<input class="form-control" type="date" name="post_date" value="' . escape($p ? $p->date->format('Y-m-d') : date('Y-m-d')) . '">', I18n::rawMsg('fluid_page_post_date_help'))
-            . $f(I18n::rawMsg('fluid_page_post_author'), '<input class="form-control" type="text" name="post_author" value="' . escape($p->author ?? '') . '" maxlength="120">')
-            . $f(I18n::rawMsg('fluid_page_post_tags'), '<input class="form-control" type="text" name="post_tags" value="' . escape(implode(', ', $p->tags ?? [])) . '" maxlength="255" placeholder="' . I18n::msg('fluid_page_post_tags_placeholder') . '">', I18n::rawMsg('fluid_page_post_tags_help'))
-            . '<p class="help-block">' . I18n::msg('fluid_page_post_teaser_help') . '</p>';
     }
 
     /**
@@ -646,11 +625,6 @@ final class Api
     private static function pageSave(Article $article, User $user): array
     {
         $entryUrl = self::routeSave($article, $user);
-        if ($article->isStartArticle() && null !== Category::get($article->id)) {
-            Blog\Blog::setBlog($article->id, Request::post('blog', 'bool', false));
-        } elseif (Blog\Blog::blogOf($article)) {
-            Blog\Blog::saveMeta($article, Request::post('post_date', 'string', ''), Request::post('post_author', 'string', ''), Request::post('post_tags', 'string', ''));
-        }
         PageSettings::save($article, Request::post('name', 'string', ''), Request::post('online', 'bool', false),
             Request::post('description', 'string', ''), Request::post('image', 'string', ''), Request::post('noindex', 'bool', false),
             Request::post('seo_title', 'string', ''), Request::post('slug', 'string', null),
@@ -782,10 +756,6 @@ final class Api
         }
         // Adopt the kit's template (new top-level categories inherit none)
         ArticleHandler::edit($id, $article->languageId, ['name' => $name, 'template' => $template]);
-        // Post in a blog: date today, author = name of the editor
-        if (null !== $parent && 'menu' !== Request::post('kind', 'string', 'menu') && Blog\Blog::isBlog($parent) && ($new = Article::get($id, $article->languageId))) {
-            Blog\Blog::saveMeta($new, date('Y-m-d'), $user->name ?: $user->login, '');
-        }
         // Content: template (ID), copy of this page („copy“) or empty
         $from = Request::post('from', 'string', '');
         $source = 'copy' === $from ? $article->id : (int) $from;

@@ -8,7 +8,11 @@ use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleHandler;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\Content\CategoryHandler;
+use Redaxo\Core\Content\ExtensionPoint\ArticleListOrder;
 use Redaxo\Core\Content\StructurePermission;
+use Redaxo\Core\Database\Sql;
+use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
@@ -54,7 +58,7 @@ final class Structure
             return ['id' => $a->id, 'name' => $a->name, 'url' => $a->getUrl(), 'online' => $a->isOnline(), 'menu' => $menu,
                 'status' => $status, 'statusLabel' => (string) ($types[$status][0] ?? ''),
                 'hidden' => $menu && self::isHidden($a->id),
-                'home' => $a->id === $home, 'blog' => $menu && Blog\Blog::isBlog($a->id), 'parent' => $a->categoryId && !$menu ? $a->categoryId : ($menu ? (Category::get($a->id)->parentId ?? 0) : 0),
+                'home' => $a->id === $home, 'entries' => $menu && (bool) Extension::dispatch(new ExtensionPoint('FLUID_TREE_ENTRIES', false, ['category' => $a->id])), 'parent' => $a->categoryId && !$menu ? $a->categoryId : ($menu ? (Category::get($a->id)->parentId ?? 0) : 0),
                 'children' => $children];
         };
         $walk = static function (?Category $cat) use (&$walk, $node, $languageId): array {
@@ -70,6 +74,7 @@ final class Structure
                 }
             }
             $arts = $cat ? $cat->getArticles(false) : Article::getRootArticles(false, $languageId);
+            $arts = self::ordered($cat, $arts, $languageId);
             foreach ($arts as $a) {
                 if (!$a->isStartArticle()) {
                     $out[] = $node($a, false);
@@ -80,6 +85,27 @@ final class Structure
         };
 
         return $walk(null);
+    }
+
+    /**
+     * Pages of a category in the order of the backend structure: the core's ArticleListOrder (e.g. news by date,
+     * fluid_plus), otherwise as given (priority).
+     *
+     * @param list<Article> $arts
+     * @return list<Article>
+     */
+    private static function ordered(?Category $cat, array $arts, int $languageId): array
+    {
+        $order = (string) Extension::dispatch(new ArticleListOrder($cat, $languageId));
+        if ('priority, name' === $order || count($arts) < 2) {
+            return $arts;
+        }
+        $rows = Sql::factory()->getArray('SELECT a.id, c.id IS NOT NULL AS startarticle FROM rex_article a JOIN rex_article_translation t ON t.article_id = a.id AND t.language_id = ?'
+            . ' LEFT JOIN rex_category c ON c.id = a.id WHERE a.parent_id <=> ? ORDER BY ' . $order, [$languageId, $cat?->id]);
+        $pos = array_flip(array_map(static fn (array $r) => (int) $r['id'], $rows));
+        usort($arts, static fn (Article $x, Article $y) => ($pos[$x->id] ?? PHP_INT_MAX) <=> ($pos[$y->id] ?? PHP_INT_MAX));
+
+        return $arts;
     }
 
     public static function handle(string $action, User $user, int $languageId): array

@@ -12,7 +12,7 @@ dann fehlen nur diese Teile. Alles andere ist eingebaut:
 |---|---|
 | Schöne Adressen, mehrere Websites und Domains (auch je Sprache), Weiterleitungen, Sitemap, robots.txt, llms.txt, schema.org, Hinweise „SEO & KI“ – über [klxm/routes](https://github.com/KLXM/routes) | URL-Verwaltung, Kurzlinks, SEO und GEO |
 | Suche mit Tippfehler-Toleranz ([Loupe](https://github.com/loupe-php/loupe), per Composer) | Volltextsuche |
-| Blog/News mit Schlagworten und RSS | News und Blog |
+| News mit Schlagworten und RSS (fluid_plus) | News und Blog |
 | Design-Vorlagen, Farben, Schriften (selbst gehostet) | Theme-Verwaltung |
 | Karten ohne Einwilligung (Proxy), Videos mit Vorschaubild und Untertiteln | Karten und Medien |
 | Mehrsprachigkeit für Inhalte und Website-Texte | Sprach-Werkzeuge |
@@ -94,7 +94,7 @@ Für Videos gibt es [video_editor](https://github.com/KLXM/video_editor): Web-Fa
   kräftigeren Fokus-Rahmen wählen. Gespeichert im Browser, ohne Wahl gilt das Gerät; Deutsch/Englisch nach Sprache
   der Seite. Kein „Barrierefreiheits-Overlay“: ergänzt eine barrierearme Website, ersetzt sie nicht.
 - **Mehrsprachig:** Sprachwahl in der Leiste, Inhalte einer Sprache übernehmen und übersetzen, Sprachwahl für Besucher
-- **Blog / News** mit Schlagworten, RSS und „Neuer Beitrag“ direkt in der Übersicht
+- **News** (fluid_plus) mit Schlagworten, RSS und „Neuer Beitrag“ direkt in der Übersicht, sortiert nach Datum
 - **Formulare** zum Zusammenklicken – auch mehrstufig, speichern und/oder per E-Mail (im Stil der Website), mit Bestätigung (YForm);
   Prüfregeln (Länge, Zahlen- und Datumsbereich) und Datei-Upload als Mailanhang; ein Mailfehler verwirft keine Eingabe
 - **Daten aus YForm** als Karten oder Liste mit eigener Adresse je Eintrag, auf Wunsch mit Suchfeld für Besucher (YForm-Suche) – und Blöcke auch in Datensätzen; Termine mit

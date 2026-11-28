@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.33 – 2026-11-28
+
+- **Blog → News in fluid_plus:** Der Blog ist aus dem Kern entfernt (`src/Blog`, Feld `Blog`, Felder in den Seiteneinstellungen). fluid_plus 1.0.0-beta.7 bringt ihn als **News** mit Meta-Feldern des Cores zurück und übernimmt die vorhandenen Daten. **Bricht:** `Klxm\Fluid\Blog\*` und `Klxm\Fluid\Field\Blog` gibt es nicht mehr; fluid_plus < beta.7 ist ausgeschlossen.
+- **Seitenbaum allgemein:** Er folgt der Reihenfolge der Struktur im Backend (`ArticleListOrder` des Cores). Einträge einer Kategorie klappen über den neuen EP `FLUID_TREE_ENTRIES` ein.
+
 ## 1.0.0-beta.32 – 2026-11-28
 
 - **Element-Formulare gegliedert:** Gruppen über `#[Fieldset]` des Cores. Im Backend wird daraus ein `<fieldset>`, auf der Website ein Abschnitt zum Aufklappen (offen bei leerem Pflichtfeld, sonst nur der erste ganz oben). Die Seitenleiste zeigt die Reiter **Inhalt | Darstellung | Abschnitt** (ARIA-Tabs mit Pfeiltasten), wenn es mehr als einen gibt. Die Darstellung des Blocks steht unter „Darstellung“, im Inhalt als Hinweis mit „Ändern“. Neuer Marker `#[Design]` für Felder und Gruppen. Fehler öffnen ihren Reiter und ihren Abschnitt.

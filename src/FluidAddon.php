@@ -53,7 +53,7 @@ final class FluidAddon extends Addon
             ->ensureColumn(new Column('image', 'varchar(255)', true))
             ->ensureColumn(new Column('noindex', 'tinyint(1)', false, '0'))
             ->ensureColumn(new Column('title', 'varchar(191)', true))
-            // Blog: category is a blog (blog) or settings of a post
+            // former blog (≤ beta.32): fluid_plus takes these over into its news meta fields; kept until 1.0
             ->ensureColumn(new Column('blog', 'tinyint(1)', false, '0'))
             ->ensureColumn(new Column('post_date', 'date', true))
             ->ensureColumn(new Column('author', 'varchar(120)', true))
@@ -187,7 +187,6 @@ final class FluidAddon extends Addon
         Maps\Maps::boot();
         Data\Detail::boot();
         Data\Knowledge::boot();      // Wissensbereich: schema.org
-        Blog\Blog::boot();
         Welcome::boot();
         // fluid core: editor parameters, „nicht indexieren“, custom robots.txt text
         Router::keep(Api::PARAM, Editing::PARAM);

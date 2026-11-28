@@ -4,7 +4,6 @@ namespace Klxm\Fluid\Form;
 
 use Klxm\Fluid\Backend\SliceGrid;
 use Klxm\Fluid\BlockModule;
-use Klxm\Fluid\Blog\Blog;
 use Klxm\Fluid\Data\ListTemplates;
 use Klxm\Fluid\Data\YFormBridge;
 use Klxm\Fluid\Editing;
@@ -39,7 +38,7 @@ use const JSON_UNESCAPED_UNICODE;
  *
  * The schema is built from the field attributes (Field\BlockSchema). Field types: text, email, url, textarea, richtext,
  * select, bool, number, date, time, datetime, media, file, article, link, icon, geo, repeater (collection) and the
- * selects for blog, media category and YForm. Options per field: name, label, type, help, required, default, max
+ * selects for media category and YForm. Options per field: name, label, type, help, required, default, max
  * (characters), min/max_value/step (number), rows, placeholder, options, multiple, width (half), variants (visible only
  * for these displays), fields/item_label/title_field/min_items/max_items (repeater).
  *
@@ -281,10 +280,6 @@ final class FieldForm
                 ? self::select($name, $t, (string) $value, ['id' => $id, 'data-yform-table' => ''], !$req)
                 : '<p class="rex-field-note">' . I18n::msg(YFormBridge::available() ? 'fluid_form_no_table' : 'fluid_form_yform_required') . '</p>',
             'yform_field' => self::yformField($name, (string) $value, $id),
-            // Blog (category with „Blog / News“ in the page settings); empty = all blogs
-            'blog' => [] !== ($bl = Blog::all())
-                ? self::select($name, ['' => I18n::rawMsg('fluid_form_all_blogs')] + $bl, (string) $value, ['id' => $id], false)
-                : '<p class="rex-field-note">' . I18n::msg('fluid_form_no_blog') . '</p>',
             // Form from YForm (#[AsForm] class in the project)
             'yform_form' => [] !== ($fo = YFormBridge::forms())
                 ? self::select($name, $fo, (string) $value, ['id' => $id], !$req)
