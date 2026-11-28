@@ -13,7 +13,9 @@ Stand 28.11.2026 · Entscheidungen getroffen, Phase 0 beginnt
    URL-AddOn, ohne Konflikt.
 6. **fluid ist erweiterbar,** etwa durch Dialoge wie beim Bild- und Video-Editor, durch Elemente, Felder, Panels und
    Einstellungen.
-7. **Wahl bei der Installation:** nur den Kern oder alles, also die heutige Funktionalität.
+7. **Backend nur mit den Styles des Cores.** Eigene Elemente und eigenes CSS im Backend nur, wenn es unbedingt
+   nötig ist. Das gilt für alle AddOns. Vorhandenes eigenes Backend-CSS wird beim Umbau geprüft.
+8. **Wahl bei der Installation:** nur den Kern oder alles, also die heutige Funktionalität.
 
 ## Pakete
 
