@@ -53,11 +53,11 @@ final class DialogsTest extends TestCase
     {
         $admin = $this->admin();
         $keys = array_column(Dialogs::forUser($admin), 'key');
-        if (class_exists(\Klxm\ImageEditor\FluidDialog::class)) {
+        if (class_exists(\Klxm\FluidPlus\Dialog\ImageEditorDialog::class)) {
             self::assertContains('image_editor', $keys);
             self::assertSame(['image_editor'], array_column(Dialogs::forUser($admin, 'image'), 'key'));
         }
-        if (class_exists(\Klxm\VideoEditor\FluidDialog::class)) {
+        if (class_exists(\Klxm\FluidPlus\Dialog\VideoEditorDialog::class)) {
             self::assertContains('video_editor', $keys);
             self::assertNotContains('video_editor', array_column(Dialogs::forUser($admin, 'image'), 'key'));
         }
