@@ -2,7 +2,6 @@
 
 namespace Klxm\Fluid;
 
-use Klxm\Fluid\Kit\Fluid\FluidKit;
 use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\ExtensionPoint\Extension;
@@ -14,6 +13,7 @@ use Redaxo\Core\Filesystem\Url;
 use ReflectionClass;
 
 use function array_key_exists;
+use function count;
 use function dirname;
 use function in_array;
 use function is_dir;
@@ -73,15 +73,21 @@ abstract class Kit
     /**
      * All registered kits (`#[AsFluidKit]` in the project, in fluid and in Composer packages).
      *
-     * @return array<string, self> key => kit, `fluid` first
+     * @return array<string, self> key => kit, `fluid` first, the kit-less operation ({@see BareKit}) last
      */
     public static function all(): array
     {
         if (null === self::$registry) {
-            $map = [self::DEFAULT => FluidKit::class];
+            $map = [];
             foreach (ClassDiscovery::getInstance()->discoverByAttribute(AsFluidKit::class, self::class) as $class => $attribute) {
                 $map[$attribute->key] ??= $class;
             }
+            // preferred kit first (fluid_plus: `fluid`), the kit-less operation last
+            if (isset($map[self::DEFAULT])) {
+                $map = [self::DEFAULT => $map[self::DEFAULT]] + $map;
+            }
+            unset($map[BareKit::KEY]);
+            $map[BareKit::KEY] = BareKit::class;
             self::$registry = $map;
         }
         $out = [];
@@ -99,17 +105,18 @@ abstract class Kit
 
     /**
      * The website's kit: website setting „Kit“, adjustable via the extension point FLUID_KIT (e.g. per domain).
-     * Unknown keys fall back to `fluid`.
+     * Unknown keys fall back to `fluid`, then to the first kit, without any kit to {@see BareKit}.
      */
     public static function active(): self
     {
         if (null === self::$activeKey) {
             $key = (string) (Settings::all()['kit'] ?? '');
             $key = (string) Extension::dispatch(new ExtensionPoint('FLUID_KIT', '' !== $key ? $key : self::DEFAULT));
-            self::$activeKey = array_key_exists($key, self::all()) ? $key : self::DEFAULT;
+            // unknown key: the preferred kit, otherwise the first one – without kits fluid works with the project's modules
+            self::$activeKey = array_key_exists($key, self::all()) ? $key : (string) array_key_first(self::all());
         }
 
-        return self::get(self::$activeKey) ?? FluidKit::instance();
+        return self::get(self::$activeKey) ?? BareKit::instance();
     }
 
     /** Determine the selection again (after saving the setting, in tests) */
@@ -125,6 +132,10 @@ abstract class Kit
         $out = [];
         foreach (self::all() as $key => $kit) {
             $out[$key] = $kit->label();
+        }
+        // „without kit“ only if there is no kit at all – a website built with a kit keeps its kit's template
+        if (count($out) > 1) {
+            unset($out[BareKit::KEY]);
         }
 
         return $out;
@@ -144,19 +155,22 @@ abstract class Kit
         return $this->attribute()->label ?? (string) ($this->definition()['label'] ?? $this->key());
     }
 
-    /** Parent kit (default `fluid`); the kit `fluid` itself has none */
+    /** Parent kit (default `fluid`, if installed); the kit `fluid` itself and the kit-less operation have none */
     public function parent(): ?self
     {
-        if (self::DEFAULT === $this->key()) {
+        if (self::DEFAULT === $this->key() || BareKit::KEY === $this->key()) {
             return null;
         }
-        $parent = self::get($this->attribute()->parent ?? self::DEFAULT) ?? FluidKit::instance();
+        $parent = self::get($this->attribute()->parent ?? self::DEFAULT);
+        if (null === $parent || BareKit::KEY === $parent->key()) {
+            return null;
+        }
 
-        // no loops: a kit that (indirectly) inherits from itself is attached directly to fluid
+        // no loops: a kit that (indirectly) inherits from itself gets no parent
         $seen = [];
-        for ($p = $parent; null !== $p && self::DEFAULT !== $p->key(); $p = $p->parent()) {
+        for ($p = $parent; null !== $p; $p = $p->parent()) {
             if ($p === $this || in_array($p, $seen, true)) {
-                return FluidKit::instance();
+                return null;
             }
             $seen[] = $p;
         }
@@ -450,36 +464,14 @@ abstract class Kit
      */
     public function head(Article $article): string
     {
-        $design = $this->design();
-        $ncss = self::get('native');
-        $prefs = KitHead::visitorPreferences() && null !== $ncss;
-        $prefsFonts = $prefs && (bool) Settings::get('visitor_prefs_fonts', true);
-        // styles of a derived kit (kit.php → 'css') last, so they can override base and element styles of the parent kit
-        $css = [$this->assetUrl('css/site.css'), ...$this->designCss(), ...$this->blockCss(Editing::active()), ...$this->kitCss()];
-        if ($prefs) {
-            $css = [...$css, $ncss->assetUrl('ncss/components/preferences.css'), ...($prefsFonts ? [$ncss->assetUrl('ncss/components/preferences-fonts.css')] : []), $this->assetUrl('css/prefs.css')];
-        }
-        $h = self::titleTags($article);
-        if ($prefs) {
-            $h .= self::script($ncss->assetUrl('ncss/js/preferences-early.js')) . self::script($this->assetUrl('js/prefs-theme.js'));
-        }
-        $h .= self::stylesheets($css) . $design->head($prefs);
-        if ($prefs) {
-            $h .= self::script($ncss->assetUrl('ncss/js/preferences.js'), true);
-        }
+        $css = [...(is_file($this->assetPath('css/site.css')) ? [$this->assetUrl('css/site.css')] : []), ...$this->designCss(), ...$this->blockCss(Editing::active()), ...$this->kitCss()];
+        $h = self::titleTags($article) . self::stylesheets($css) . $this->design()->head(false);
         if (!Editing::active()) {
-            if ('morph' === ($design->values()['transition'] ?? '')) {
-                $h .= self::script($this->assetUrl('js/vt.js'));
+            if (is_file($this->assetPath('js/site.js'))) {
+                $h .= self::script($this->assetUrl('js/site.js'), true);
             }
-            $h .= self::script($this->assetUrl('js/site.js'), true);
             foreach ($this->blockJs() as $js) {
                 $h .= self::script($js, true);
-            }
-            // scripts of NativeCSS (without dependencies) that this kit uses too – only on pages with these features
-            foreach (['@tablesort' => 'ncss/js/table-sort.js', '@filter' => 'ncss/js/filter.js'] as $key => $file) {
-                if ($this->used($key) && null !== $ncss) {
-                    $h .= self::script($ncss->assetUrl($file), true);
-                }
             }
         }
 

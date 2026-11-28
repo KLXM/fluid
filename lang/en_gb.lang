@@ -2239,3 +2239,4 @@ fluid_native_media_text_morph_help = The image starts large and moves aside whil
 fluid_native_video_morph = Video with morphing on scroll
 fluid_native_video_morph_help = Own video file, muted in a loop (like a background video, with pause toggle): starts large and moves aside while scrolling, the text next to it appears. With “Reduce motion” only the still image next to the text. While editing like “Video with text beside it”.
 fluid_tiptap_profile_desc = Texts in fluid – sidebar and directly on the page.
+fluid_kit_none = No kit (own modules and templates)

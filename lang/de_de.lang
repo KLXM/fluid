@@ -2239,3 +2239,4 @@ fluid_native_media_text_morph_help = Das Bild startet groß und rückt beim Scro
 fluid_native_video_morph = Video mit Morphing beim Scrollen
 fluid_native_video_morph_help = Eigene Videodatei, stumm in Schleife (wie ein Hintergrundvideo, mit Pause-Schalter): startet groß und rückt beim Scrollen zur Seite, der Text daneben erscheint. Bei „Bewegung reduzieren“ nur das Standbild neben dem Text. Beim Bearbeiten wie „Video mit Text daneben“.
 fluid_tiptap_profile_desc = Texte in fluid – Seitenleiste und direkt auf der Seite.
+fluid_kit_none = Ohne Kit (eigene Module und Templates)
