@@ -11,8 +11,9 @@ So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne da
    Wo es ohne Vererbung geht, reichen Attribute, denn unbekannte Attribute stören nicht.
 2. **Methoden nach Vertrag:** Die Klasse hinter einem Attribut hat feste statische Methoden mit festen Signaturen.
    fluid prüft sie beim Einlesen. Fehlt eine, erscheint auf der Statusseite ein Hinweis, und die Erweiterung bleibt aus.
-3. **fluid zeichnet die Oberfläche.** Panels und Einstellungen liefern Felder im selben Format wie Elemente, fluid
-   baut daraus das Formular. So sieht alles gleich aus, ist übersetzt und barrierefrei. Eigenes JavaScript gibt es nur
+3. **fluid zeichnet die Oberfläche, mit Mitteln des Cores.** Panels sind Meta-Schemas des Cores
+   (`#[AsMetaSchema(MetaEntity::Article)]`), Einstellungen typisierte Klassen mit den Feld-Attributen des Cores und
+   `ConfigStorage`. fluid baut daraus das Formular auf der Website. So sieht alles gleich aus, ist übersetzt und barrierefrei. Eigenes JavaScript gibt es nur
    für Dialoge und eigene Feldtypen.
 4. **Rechte prüft fluid zuerst, das AddOn danach selbst.** Das Attribut nennt das Recht. fluid zeigt nur, was der
    Benutzer darf. Bei jedem Aufruf prüft das AddOn noch einmal.
@@ -27,8 +28,8 @@ So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne da
 | `#[AsFluidBlock(requires: [...])]` | Element (gibt es, `requires` neu) | wie heute |
 | `#[AsFluidKit]` | Kit (gibt es) | wie heute |
 | `#[AsFluidDialog]` | Dialog an Bild, Video, Medium, Text, Element oder Seite | `config()` |
-| `#[AsFluidPanel]` | Bereich in Seiteneinstellungen oder Seitenleiste | `fields()`, `values()`, `save()` |
-| `#[AsFluidSettings]` | Reiter in den Website-Einstellungen | `fields()`, `values()`, `save()` |
+| `#[AsFluidPanel]` (optional, an einem Meta-Schema) | Bereich in den Seiteneinstellungen | Meta-Schema des Cores, optional `notes()` |
+| `#[AsFluidSettings]` | Reiter in den Website-Einstellungen | Klasse mit Feld-Attributen des Cores, `storage()` |
 | `#[AsFluidAction]` | Eintrag in Toolbar oder Menü ⋯ | `available()`, optional `url()` |
 | `#[AsFluidFieldType]` | eigener Feldtyp mit eigenem Editor | `normalize()`, Skript |
 | `#[AsFluidApi]` (an einer Methode) | Aktion der Editor-API | die Methode selbst |
@@ -85,30 +86,40 @@ Damit fällt weg, was heute fest verdrahtet ist: `imageEditor` in `Toolbar.php` 
 
 ## Panels und Einstellungen
 
-Beispiel routes, SEO in den Seiteneinstellungen:
+**Panels sind Meta-Schemas des Cores.** Ein AddOn legt Felder für Artikel so an wie für das Backend auch. fluid zeigt
+sie auf der Website in den Seiteneinstellungen. Gespeichert wird über `ArticleHandler::edit(…, $meta)`, also mit
+allen Extension Points des Cores. Beispiel routes:
 
 ```php
-#[AsFluidPanel(key: 'routes.seo', label: new Translatable('routes_seo'), area: 'page', permission: 'routes[seo]', order: 20)]
-final class FluidSeoPanel
+#[AsMetaSchema(MetaEntity::Article)]
+#[AsFluidPanel(label: new Translatable('routes_seo'), permission: 'routes[seo]', order: 20)]   // optional: Titel, Recht, Reihenfolge
+final class SeoMeta extends MetaSchema
 {
-    /** Felder im Format der Elemente (Text, Textarea, Medium, Auswahl, Ja/Nein …) */
-    public static function fields(Article $article): array { … }
-
-    /** @return array<string, mixed> aktuelle Werte */
-    public static function values(Article $article): array { … }
-
-    /** Speichern; Fehler als UserMessageException mit verständlichem Text */
-    public static function save(Article $article, array $values, User $user): void { … }
-
-    /** optional: Hinweise unter dem Formular (z. B. SEO-Wertung) als Liste von {level, text} */
-    public static function notes(Article $article): array { … }
+    #[Text(new Translatable('routes_seo_title'))] #[Translated] public string $seoTitle = '';
+    #[Textarea(new Translatable('routes_seo_description'))] #[Translated] public string $seoDescription = '';
+    #[Checkbox(new Translatable('routes_noindex'))] public bool $noindex = false;
 }
 ```
 
-`area`: `page` (Seiteneinstellungen), `sidebar` (Seitenleiste neben den Elementen), `media` (Medien-Details).
+Ohne `#[AsFluidPanel]` zeigt fluid ein Meta-Schema trotzdem, unter dem Namen des AddOns. Nur wenn es ausgeblendet
+werden soll, steht `#[AsFluidPanel(hidden: true)]` daran. Hinweise unter dem Formular, etwa die SEO-Wertung, liefert
+eine statische Methode `notes(Article $article): array` (Liste aus `{level, text}`).
 
-`#[AsFluidSettings]` funktioniert genauso, nur ohne `Article`. Es ergibt einen Reiter in den Website-Einstellungen,
-etwa für Suche, Glossar oder Karten.
+**Einstellungen sind typisierte Klassen** mit den Feld-Attributen des Cores und `ConfigStorage`, so wie man sie auch
+für eine Backend-Seite schreibt. `#[AsFluidSettings]` macht daraus einen Reiter in den Website-Einstellungen:
+
+```php
+#[AsFluidSettings(key: 'lupe', label: new Translatable('lupe_title'), permission: 'lupe[]')]
+final class LupeSettings
+{
+    #[Checkbox(new Translatable('lupe_enabled'))] public bool $enabled = true;
+    #[Number(new Translatable('lupe_results'))] public int $perPage = 10;
+
+    public static function storage(): ConfigStorage { return new ConfigStorage('lupe'); }
+}
+```
+
+Damit gibt es dieselbe Klasse für das Backend des AddOns (`Form` des Cores) und für die Website (fluid).
 
 ## Aktionen
 
@@ -174,7 +185,7 @@ Adresse läuft über `#[AsApiFunction]` des Cores, nicht über einen Rewriter.
 
 | Art | Methoden | Wer liefert |
 |---|---|---|
-| `seo` | wie ein Panel (`fields`, `values`, `save`, `notes`) | routes, yrewrite-Anbindung in fluid |
+| `seo` | entfällt: SEO-Felder sind Meta-Schemas (Panels) | – |
 | `sites` | `sites(): list<{key, name, domains: list<{host, url, current}>}>`, `current()` | routes, yrewrite-Anbindung |
 | `sso` | `switchUrl(string $host, User $user): ?string` | routes |
 | `urls` | `record(string $table, int $id, ?int $language): ?string` | routes, später ein URL-AddOn |
@@ -212,9 +223,13 @@ erhalten und werden mit ihrem `detail` dokumentiert. Neue Events heißen immer `
 2. `window.fluid` in `editor.js`, die bisherigen Events bleiben erhalten.
 3. image_editor und video_editor umstellen; die festen Verweise in `Toolbar.php`, `Form/Picker.php`,
    `Picker/MediaLibrary.php`, `form.js` und `editor.js` fallen weg.
-4. `#[AsFluidApi]` für die Aktionen von image_editor (falls nötig) und als Muster für eine Aktion aus `Api.php`.
+4. `#[AsFluidApi]` auf Basis von `#[AsApiFunction]` (eine API-Funktion von fluid verteilt auf Methoden), als Muster
+   für die Aktionen aus `Api.php`.
+5. Meta-Schemas für Artikel in den Seiteneinstellungen auf der Website anzeigen (Panels).
 
 ## Offene Fragen
 
 - **Panels mit eigener Oberfläche:** Erlauben wir `script:` für Panels, die mehr als Felder brauchen, etwa die
   SEO-Vorschau wie bei Google? Vorschlag: ja, als Ergänzung unter den Feldern.
+- **Feld-Attribute des Cores auf der Website:** Die Ansichten des Cores sind fürs Backend. fluid überschreibt sie für
+  die Website mit `ViewResolver::overrideNamespace()`. Zu prüfen ist, ob das für alle Feldtypen reicht.

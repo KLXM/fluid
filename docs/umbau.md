@@ -175,6 +175,59 @@ Projekt.
 `conflict: yakamara/yrewrite` fliegt aus fluid. routes behält ihn, denn zwei Rewriter vertragen sich nicht. Getestet
 wird in drei Aufbauten: **ohne Adress-AddOn**, **mit routes**, **mit yrewrite** (Instanz `redaxo6-yrw`).
 
+## Was Core und YForm schon können
+
+Geprüft am 28.11.2026: Core-Stand der lokalen Instanz, YForm 6 `1e871dd`. Grundsatz: Was es dort gibt, nutzen wir.
+Eigener Code nur für echte Lücken.
+
+### Core: nutzen statt selbst bauen
+
+| Bedarf | Core | Folge für den Umbau |
+|---|---|---|
+| Endpunkte | `#[AsApiFunction]`, `published`, CSRF, `Response::sendJson()`; im Frontend nach dem Booten der AddOns | Editor-API (`Api.php`, 1.085 Zeilen) und `PresenceApi` darauf umstellen, wie `LinkApi` schon. `#[AsFluidApi]` wird nur eine dünne Verteilung auf Methoden (`discoverByMethodAttribute`) |
+| Einstellungen | `Form` mit Feld-Attributen und `ConfigStorage` | `Settings.php` (Array-Schema) wird eine typisierte Klasse. **`#[AsFluidSettings]` nimmt solche Klassen**, fluid zeichnet sie auf der Website |
+| SEO und Seiteneinstellungen | `#[AsMetaSchema(MetaEntity::Article)]` mit `#[Translated]` (je Sprache), Spalten `meta_*`, Speichern über `ArticleHandler::edit(…, $meta)` | **Panels werden Meta-Schemas:** Jedes AddOn mit einem Schema für Artikel erscheint in den Seiteneinstellungen auf der Website. Die Tabellen `rex_fluid_page` und `rex_routes_page` können entfallen (routes stellt um) |
+| Struktur, Rechte | `ArticleHandler`, `CategoryHandler`, `getComplexPerm()` | `Structure.php` nutzt sie schon. `Perm.php` prüfen |
+| Inhalte | `ContentHandler::addSlice/editSlice/moveSlice/deleteSlice/changeSliceStatus`, Revisionen | `BlockOps.php` schreibt Priorität und Daten noch direkt per SQL (8 Stellen) → auf die Handler umstellen, damit Extension Points und Cache greifen |
+| Module | `#[AsModule]`, `input()`, `output()`, `validate()` | bleibt die Basis; FluidBlock ergänzt nur Markierungen fürs Bearbeiten, Bereiche, Varianten, Layout, Kit-Ansichten |
+| Formularfelder | Feld-Attribute des Cores (Text, Choice, Media …) | eigene gleichnamige Unterklassen in `src/Field` nur behalten, wo die Zusatzoptionen gebraucht werden |
+| Mail | `Mailer`, Umleitung und Archiv über `.env`, `mailer:test` | `src/Mail` auf das Nötige kürzen |
+| Cronjobs, Konsole, Log, Config, Env, Übersetzungen, CSRF, Backend-Anmeldung im Frontend | vorhanden | nutzen |
+| Seitenleisten im Backend | `ContentPageSidebar`, `MediaDetailSidebar` (Text anhängen) | genügt für das Backend, eine Panel-Verwaltung gibt es nicht |
+
+**Lücken im Core** (bleiben eigener Code):
+- Rate-Limit (gehört später zu upkeep).
+- Sperre und Anwesenheit beim Bearbeiten, SSE.
+- Übersetzungen für Besucher.
+- Werkzeugleiste im Frontend.
+- srcset und Fokuspunkt.
+- Stände der Arbeitsversion: Der Core sichert nur die Live-Version (`ArticleSliceHistory`), deshalb gibt es `Versions.php`. Ein Kandidat für einen Vorschlag an den Core.
+
+### YForm 6: nutzen statt selbst bauen
+
+| Bedarf | YForm 6 | Folge |
+|---|---|---|
+| Formulare als Klassen | `#[AsForm]`, `FormDefinition` (`fields`, `layout`, `actions`, `validate`, `honeypot`, `run`), Themes | nutzen; `YFormBridge` schrumpft auf Kit-Theme und Zuordnung der Feldtypen |
+| Aktionen | `SaveRecord`, `SendMail` (mit Vorlage als PHP-Datei), `Redirect`, `ShowMessage`, `Log`, `Callback`, `optional()` | **`SafeMail` entfällt**, YForm macht dasselbe |
+| Honeypot, CSRF | eingebaut | nichts Eigenes |
+| Tabellen, Abfragen, Filter | `#[AsTable]`, `ListConfig`, `Query::paginate()`, Suchfilter je Feld | Grundlage für Listen auf der Website |
+| Datensatz bearbeiten | `Form::forRecord()` | Grundlage für das Bearbeiten auf der Website |
+| Rechte je Tabelle, Hooks | `TableViewPermission`/`TableEditPermission`, `YFORM_RECORD_*` | nutzen |
+
+**Was yform_extras wirklich liefern muss** (Lücken in YForm 6):
+- **Spamschutz** über den Honeypot hinaus (Zeit, Rate-Limit, Proof-of-Work). Es gibt keinen Extension Point, der in jedes
+  Formular greift (`YFORM_GENERATE` ist weg). Darum zuerst **YForm vorschlagen, einen solchen Punkt einzubauen**
+  (nützt allen). Sonst eine Basisklasse oder ein Trait.
+- **Mehrstufige Formulare** (Weiter/Zurück) auf Basis der Tabs (`activeTab()`).
+- **Listen auf der Website:** Filter, Sortierung, Seiten, Listen-Vorlagen und Menü-Einträge auf `Query` und den Suchfiltern.
+- **Bearbeiten auf der Website** (inline, Overlay, Frame) auf `Form::forRecord()`, Medien auch außerhalb des Backends.
+- **Feldtypen:** Sprache, Veröffentlichungszeitraum, Zeitraum, Wiederholgruppe. Geo bringt vector_maps.
+- **Postfach** (Status der Eingänge).
+- **Später** (laut YForm-README noch offen): gespeicherte Filter, Sortieren per Drag-and-drop, Bearbeiten mehrerer
+  Datensätze, Verlauf, Import/Export als CSV, im Backend bearbeitbare Mail-Vorlagen. Vorher bei Yakamara nachfragen,
+  ob das in YForm kommt.
+- **Adressen von Datensätzen:** nicht in yform_extras, sondern über den Provider `urls` (routes, später URL-AddOn).
+
 ## Phasen
 
 Jede Phase endet mit Selbsttest, PHPUnit für die berührten Teile, allen drei Aufbauten (ab Phase 2), Release und
