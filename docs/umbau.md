@@ -39,7 +39,7 @@ Stand 28.11.2026 · Umbau läuft (Phase 0 fertig, Phase 1 begonnen). Zielbild se
 | Paket | Art | Inhalt |
 |---|---|---|
 | **fluid** | Kern | Editor, Toolbar, Seitenleiste, Picker, Live, Anwesenheit, Sperre, Versionen, Rechte, Seitenbaum, Seiteneinstellungen (Meta-Schemas des Cores), Elemente-System (FluidBlock, Felder, Layout), Kit-System, RichText über tiptap, Rechtstexte, Erweiterungs-API. Ohne Kit nutzbar: Man bearbeitet die normalen Module und Templates des Projekts. Kein Rewriter, keine Abhängigkeit von routes oder YForm |
-| **fluid_plus** | Erweiterung | alles Weitere für die heutige Funktionalität: **Kits** (NativeCSS als Standard, später Tailwind mit Vite), Blog, Funktionen auf Basis von YForm (Formulare in Schritten, Listen und Detailseiten, Postfach, Datensätze auf der Website, Feld „Fluid-Blöcke“), Suche mit Loupe, Diagramme (ECharts), interaktive Bilder (Hotspots), Anbindung an routes (Websites und Domains, Domainwechsel, Anmeldung über alle Domains, SEO-Hinweise), MCP-Werkzeuge. Verlangt fluid, routes, tiptap, navigation_array, meta_extras |
+| **fluid_plus** | Erweiterung | alles Weitere für die heutige Funktionalität: **Kits** (NativeCSS als Standard, später Tailwind mit Vite), News (vorher Blog), Funktionen auf Basis von YForm (Formulare in Schritten, Listen und Detailseiten, Postfach, Datensätze auf der Website, Feld „Fluid-Blöcke“), Suche mit Loupe, Diagramme (ECharts), interaktive Bilder (Hotspots), Anbindung an routes (Websites und Domains, Domainwechsel, Anmeldung über alle Domains, SEO-Hinweise), MCP-Werkzeuge. Verlangt fluid, routes, tiptap, navigation_array, meta_extras |
 | **Minimal-Kit und kleine Demo in fluid** | Kern, optional | Ein Minimal-Kit mit wenigen Elementen (Text, Bild, Text mit Bild, Überschrift) und einem schlichten Template. Dazu eine kleine Demo (`fluid:demo`) mit ein paar Menüpunkten, die Funktion und Einstellungen erklärt und zum direkten Bearbeiten einlädt. Hat nichts mit den Inhalten von fluid.klxm.de zu tun |
 | **fluid_demo** | nur mit fluid | Gastzugang plus die Demo-Inhalte von fluid.klxm.de |
 | **routes** | allgemein | Rewriter, Websites, SEO, GEO, unabhängig von fluid |
@@ -272,7 +272,7 @@ fluid_plus). Bis auf den Wechsel zu NativeCSS muss die Demo danach aussehen wie 
 | Seiteneinstellungen, Website-Einstellungen | fluid (Grundgerüst; Panels als Meta-Schemas, Reiter über `#[AsFluidSettings]`) |
 | `src/Legal`, Willkommen, Tour, Selbsttest | fluid |
 | `kits/fluid`, `kits/native` | fluid_plus (Kit „fluid“ geht in NativeCSS auf) |
-| `src/Blog` | fluid_plus (zum Kit) |
+| `src/Blog` | fluid_plus als **News** ✓ (beta.33/plus beta.7): Meta-Felder des Cores, Sortierung über `ArticleListOrder` |
 | `src/Data`, `src/Form/Stored`, `src/Mail`, YForm-Felder | fluid_plus |
 | `src/Glossary` | ✓ eigenes AddOn `glossary` (beta.28), Anbindung an den Editor in fluid_plus (`GlossaryBridge`) |
 | `src/Search`, `src/Hotspots.php` | fluid_plus |
