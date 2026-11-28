@@ -274,7 +274,7 @@ fluid_plus). Bis auf den Wechsel zu NativeCSS muss die Demo danach aussehen wie 
 | `kits/fluid`, `kits/native` | fluid_plus (Kit „fluid“ geht in NativeCSS auf) |
 | `src/Blog` | fluid_plus (zum Kit) |
 | `src/Data`, `src/Form/Stored`, `src/Mail`, YForm-Felder | fluid_plus |
-| `src/Glossary` | **eigenes AddOn `glossary`** (nützt allen, auch ohne fluid; Entscheidung 28.11.); Anbindung an den Editor in fluid_plus |
+| `src/Glossary` | ✓ eigenes AddOn `glossary` (beta.28), Anbindung an den Editor in fluid_plus (`GlossaryBridge`) |
 | `src/Search`, `src/Hotspots.php` | fluid_plus |
 | `src/Chart` | fluid_plus ✓ (beta.27) |
 | `src/Seo`, `SiteAdmin`, Domainwechsel, SSO | fluid_plus (Anbindung an routes) |
