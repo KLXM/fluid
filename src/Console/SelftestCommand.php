@@ -2,11 +2,7 @@
 
 namespace Klxm\Fluid\Console;
 
-use Klxm\Fluid\BlockSelfTest;
-use Klxm\Fluid\EditLock;
-use Klxm\Fluid\FeatureSelfTest;
-use Klxm\Fluid\Live;
-use Klxm\Fluid\Presence;
+use Klxm\Fluid\Extension\SelfTests;
 use Redaxo\Core\Console\AbstractCommand;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -22,7 +18,7 @@ final class SelftestCommand extends AbstractCommand
     public function __invoke(SymfonyStyle $io): int
     {
         $fails = 0;
-        foreach (['Live' => Live::selftest(...), 'Presence' => Presence::selftest(...), 'Lock' => EditLock::selftest(...), 'Blocks' => BlockSelfTest::selftest(...)] + FeatureSelfTest::groups() as $name => $test) {
+        foreach (SelfTests::all() as $name => $test) {
             $r = $test();
             $fails += count($r['fails']);
             $io->writeln(sprintf('%s: %d OK%s', $name, $r['ok'], $r['fails'] ? ', ' . count($r['fails']) . ' failed' : ''));

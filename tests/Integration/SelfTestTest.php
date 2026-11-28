@@ -3,11 +3,7 @@
 namespace Klxm\Fluid\Tests\Integration;
 
 use Closure;
-use Klxm\Fluid\BlockSelfTest;
-use Klxm\Fluid\EditLock;
-use Klxm\Fluid\FeatureSelfTest;
-use Klxm\Fluid\Live;
-use Klxm\Fluid\Presence;
+use Klxm\Fluid\Extension\SelfTests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -19,11 +15,7 @@ final class SelfTestTest extends TestCase
     /** @return iterable<string, array{Closure(): array{ok: int, fails: list<string>}}> */
     public static function selfTests(): iterable
     {
-        yield 'Live' => [Live::selftest(...)];
-        yield 'Presence' => [Presence::selftest(...)];
-        yield 'Lock' => [EditLock::selftest(...)];
-        yield 'Blocks' => [BlockSelfTest::selftest(...)];
-        foreach (FeatureSelfTest::groups() as $name => $test) {
+        foreach (SelfTests::all() as $name => $test) {
             yield $name => [$test];
         }
     }

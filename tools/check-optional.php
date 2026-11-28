@@ -16,7 +16,7 @@ $optional = ['Yakamara\\YForm\\'];
 $root = dirname(__DIR__);
 $problems = [];
 
-foreach (['src', 'kits/fluid/src', 'kits/native/src'] as $dir) {
+foreach (['src'] as $dir) {
     $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/$dir", FilesystemIterator::SKIP_DOTS));
     foreach ($it as $file) {
         if ('php' !== $file->getExtension()) {

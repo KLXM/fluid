@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid;
 
+use Klxm\Fluid\Extension\AsFluidSelfTest;
 use Redaxo\Core\Database\Sql;
 
 use function count;
@@ -36,6 +37,7 @@ final class BlockSelfTest
     private array $fails = [];
 
     /** @return array{ok: int, fails: list<string>} */
+    #[AsFluidSelfTest('Blocks')]
     public static function selftest(): array
     {
         $t = new self();
