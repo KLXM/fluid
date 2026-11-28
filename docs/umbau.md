@@ -31,6 +31,7 @@ Stand 28.11.2026 · Entscheidungen getroffen, Phase 0 beginnt
 | **hotspots** | allgemein | interaktive Bilder: Datenformat wie KLXM Studio, Editor für Markierungen |
 | **routes** | allgemein | wie heute; bringt seine Anbindung an fluid selbst mit (SEO-Panel, Domainwechsel, SSO) |
 | **image_editor**, **video_editor** | allgemein | wie heute; werden auf die Erweiterungs-API umgestellt |
+| **klxm_meta** | allgemein | wie heute (Alternativtexte, „dekorativ“); bekommt später weitere Meta-Funktionen. Name bleibt, weil das Paket schon auf Packagist ist |
 | **consent_kit** | allgemein | später; übernimmt Rechtstexte (`src/Legal`) und die YouTube-/Vimeo-Lightbox (`VideoLinks`). Bis dahin bleiben beide in fluid |
 
 **Kein fluid_extras für den Anfang:**
@@ -210,6 +211,11 @@ größte Schritt, und der yrewrite-Teil darin wartet auf PR #640.
 - **yrewrite:** SEO je Sprache erst nach PR #640. Bis dahin zeigt fluid mit yrewrite das SEO-Panel nur für einsprachige
   Websites.
 - **YForm 6 bewegt sich noch:** In Phase 4 mit Anpassungen rechnen.
+
+## Namen
+
+Pakete, die schon auf Packagist stehen, werden nicht umbenannt: fluid, fluid_demo, routes, tiptap, image_editor,
+video_editor, navigation_array, klxm_meta. Neue Namen gelten nur für neue Pakete.
 
 ## Noch offen
 
