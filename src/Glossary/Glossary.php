@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid\Glossary;
 
+use Klxm\Fluid\Extension\AsFluidApi;
 use Klxm\Fluid\ApiError;
 use Klxm\Fluid\Editing;
 use Klxm\Fluid\Kit;
@@ -302,6 +303,12 @@ final class Glossary
      *
      * @return array<string, mixed>
      */
+    #[AsFluidApi('glossary')]
+    public static function apiAction(Article $article, User $user): array
+    {
+        return self::api($user, $article);
+    }
+
     public static function api(User $user, Article $article): array
     {
         $store = self::store();

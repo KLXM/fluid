@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.24 – 2026-11-28
+
+- **Editor-API über eine API-Funktion des Cores** (`?rex-api-call=fluid&fluid_api=…`, `ApiFunction\EditorApi`) statt über `FE_OUTPUT`: unabhängig vom Rewriter. Anmeldung, CSRF-Token, Gastmodus, Bearbeitungssperre und `FLUID_API_ACTION` bleiben unverändert.
+- **`#[AsFluidApi]`:** Aktionen der Editor-API an statischen Methoden `(Article, User): array`, mit Recht und Sperre. Auch für andere AddOns. Umgezogen: Glossar, Listen-Vorlagen, Postfach, SEO-Hinweise.
+
 ## 1.0.0-beta.23 – 2026-11-28
 
 - **Erweiterungs-API, erster Teil: Dialoge** (`#[AsFluidDialog]`, `Klxm\Fluid\Extension\Dialogs`, `window.fluid.registerDialog()`). Andere AddOns hängen Dialoge an Bilder, Videos und Dateien, ohne dass fluid sie kennt. image_editor und video_editor nutzen das (ab image_editor 1.0.0-beta.2, video_editor 1.0.0-beta.3); die festen Verweise auf beide in Toolbar, Medienfeld, Bildauswahl und Editor sind entfallen. Doku: `docs/erweiterungs-api.md`.

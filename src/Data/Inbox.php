@@ -4,7 +4,10 @@ namespace Klxm\Fluid\Data;
 
 use Klxm\Fluid\ApiError;
 use Klxm\Fluid\BlockModule;
+use Klxm\Fluid\Extension\AsFluidApi;
+use Redaxo\Core\Content\Article;
 use Redaxo\Core\Database\Sql;
+use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
 use Yakamara\YForm\Field\CreatedAt;
@@ -128,5 +131,29 @@ final class Inbox
             }
         }
         throw new ApiError(I18n::rawMsg('fluid_data_inbox_perm'));
+    }
+
+    // ------------------------------------------------------------------ editor API (#[AsFluidApi])
+
+    #[AsFluidApi('inbox')]
+    public static function apiList(Article $article, User $user): array
+    {
+        return ['items' => self::list($user, Request::post('filter', 'string', 'new')), 'new' => self::countNew($user)];
+    }
+
+    #[AsFluidApi('inbox_state')]
+    public static function apiState(Article $article, User $user): array
+    {
+        self::setState($user, Request::post('table', 'string', ''), Request::post('id', 'int', 0), Request::post('state', 'string', 'done'));
+
+        return self::apiList($article, $user);
+    }
+
+    #[AsFluidApi('inbox_delete')]
+    public static function apiDelete(Article $article, User $user): array
+    {
+        self::delete($user, Request::post('table', 'string', ''), Request::post('id', 'int', 0));
+
+        return self::apiList($article, $user) + ['message' => I18n::rawMsg('fluid_api_inbox_deleted')];
     }
 }

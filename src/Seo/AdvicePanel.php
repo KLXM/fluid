@@ -2,6 +2,9 @@
 
 namespace Klxm\Fluid\Seo;
 
+use Klxm\Fluid\Extension\AsFluidApi;
+use Redaxo\Core\Security\User;
+use Redaxo\Core\Http\Request;
 use Klxm\Routes\Advice;
 use Klxm\Routes\Router;
 use Redaxo\Core\Content\Article;
@@ -18,6 +21,12 @@ use function Redaxo\Core\View\escape;
  */
 final class AdvicePanel
 {
+    #[AsFluidApi('seo_advice')]
+    public static function apiAction(Article $article, User $user): array
+    {
+        return ['html' => self::render($article, Request::post('mode', 'string', 'page'))];
+    }
+
     public static function render(Article $article, string $mode): string
     {
         return 'site' === $mode ? self::site($article) : self::page($article);

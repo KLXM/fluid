@@ -32,7 +32,7 @@ So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne da
 | `#[AsFluidSettings]` | Reiter in den Website-Einstellungen | Klasse mit Feld-Attributen des Cores, `storage()` |
 | `#[AsFluidAction]` | Eintrag in Toolbar oder Menü ⋯ | `available()`, optional `url()` |
 | `#[AsFluidFieldType]` | eigener Feldtyp mit eigenem Editor | `normalize()`, Skript |
-| `#[AsFluidApi]` (an einer Methode) | Aktion der Editor-API | die Methode selbst |
+| `#[AsFluidApi]` (an einer Methode, **umgesetzt**) | Aktion der Editor-API | `(Article, User): array` |
 | `#[AsFluidProvider]` | Adressen, SEO, Domains, Anmeldung über Domains | je Art feste Methoden |
 
 ## Dialoge
@@ -162,23 +162,26 @@ Das Skript meldet sich mit `window.fluid.registerField('hotspots', { mount(el, v
 
 ## Editor-API
 
-Heute geht jede Aktion des Editors durch ein großes `switch` in `Api.php`. Künftig meldet jedes AddOn seine Aktionen
-an einer Methode an:
+**Umgesetzt seit fluid 1.0.0-beta.24.** Die Editor-API läuft über die API-Funktion `fluid` des Cores
+(`?rex-api-call=fluid&fluid_api={aktion}` auf der Adresse der Seite, `ApiFunction\EditorApi`), also mit jedem Rewriter.
+Aktionen meldet man an einer statischen Methode an:
 
 ```php
 final class GlossaryApi
 {
     #[AsFluidApi('glossary.terms', permission: 'glossary[]')]
-    public static function terms(array $input, User $user): array { … }
+    public static function terms(Article $article, User $user): array { … Request::post('q', 'string') … }
 
-    #[AsFluidApi('glossary.save', permission: 'glossary[edit]', write: true)]
-    public static function save(array $input, User $user): array { … }
+    #[AsFluidApi('glossary.save', permission: 'glossary[edit]', locked: true)]   // locked: Bearbeitungssperre der Seite
+    public static function save(Article $article, User $user): array { … }
 }
 ```
 
-fluid prüft Anmeldung, CSRF-Token, Recht und Gastmodus (`write: true` ist für Gäste gesperrt). Danach ruft es die
-Methode auf und liefert die Antwort als JSON. Im Skript: `await window.fluid.api('glossary.terms', { q })`. Die
-Adresse läuft über `#[AsApiFunction]` des Cores, nicht über einen Rewriter.
+Bevor fluid die Methode aufruft, prüft es Anmeldung, CSRF-Token, Gastmodus, Sperre (`locked`) und Recht. Die Antwort
+geht als JSON mit dem Zustand der Seite zurück, Fehler als `Klxm\Fluid\ApiError` oder `UserMessageException`. Gäste der
+Demo kommen nur durch, wenn fluid_demo die Aktion über `FLUID_API_ACTION` übernimmt. Im Skript:
+`await window.fluid.api('glossary.terms', { q })`. Umgezogen sind bisher `glossary`, `list_template`, `inbox`,
+`inbox_state`, `inbox_delete` und `seo_advice`. Die übrigen Aktionen stehen noch in `Api.php` und ziehen nach und nach um.
 
 ## Provider
 
@@ -222,8 +225,7 @@ erhalten und werden mit ihrem `detail` dokumentiert. Neue Events heißen immer `
 2. ✓ `window.fluid` mit `registerDialog`/`runDialog`/`layer` in `form.js` (Website und Backend), Editor nutzt es.
 3. ✓ image_editor und video_editor umgestellt; die festen Verweise in `Toolbar.php`, `Form/Picker.php`,
    `Picker/MediaLibrary.php`, `form.js` und `editor.js` sind weg.
-4. `#[AsFluidApi]` auf Basis von `#[AsApiFunction]` (eine API-Funktion von fluid verteilt auf Methoden), als Muster
-   für die Aktionen aus `Api.php`.
+4. ✓ `#[AsFluidApi]` auf Basis von `#[AsApiFunction]` (beta.24); sechs Aktionen umgezogen, der Rest folgt.
 5. Meta-Schemas für Artikel in den Seiteneinstellungen auf der Website anzeigen (Panels).
 
 ## Offene Fragen

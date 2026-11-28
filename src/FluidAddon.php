@@ -261,10 +261,7 @@ final class FluidAddon extends Addon
             });
         }
 
-        // Editor endpoints (?fluid_api=…): answer before the page is rendered
-        if ('' !== Request::get(Api::PARAM, 'string')) {
-            Extension::register('FE_OUTPUT', static fn () => Api::handle());
-        }
+        // Editor endpoints: API function of the core (ApiFunction\EditorApi, ?rex-api-call=fluid&fluid_api=…)
 
         // Reload on action (?fluid_block=…): render only the block of the published page (Live::block)
         if (Request::get(Live::BLOCK, 'int', 0) > 0 && '' === Request::get(Api::PARAM, 'string') && 1 !== Request::get(Editing::PARAM, 'int', 0)) {

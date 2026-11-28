@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid;
 
+use Klxm\Fluid\Extension\ApiActions;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Klxm\Fluid\Media\ImagePlaces;
@@ -54,7 +55,9 @@ use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 
 /**
- * Endpoints of the editor on the website: `{page address}?fluid_api={action}` (POST, CSRF token `_csrf_token`).
+ * Endpoints of the editor on the website: `{page address}?rex-api-call=fluid&fluid_api={action}` (POST, CSRF token
+ * `_csrf_token`), transported by the core's API function {@see ApiFunction\EditorApi}. Actions come from the list below
+ * and from methods with #[AsFluidApi] (fluid's own and other addons').
  *
  * Always works on the editor's revision (working version, if enabled) of the requested article.
  * Permissions: category permission on the article (Editing::user()) and module permission for adding/saving.
@@ -98,7 +101,7 @@ final class Api
                 self::fail(I18n::rawMsg('fluid_api_error_guest'), 403);
             }
             // Edit lock: changes to the page only for the person currently holding it (HTTP 423)
-            if (in_array($action, self::LOCKED, true)) {
+            if (in_array($action, self::LOCKED, true) || (ApiActions::get($action)['attribute']->locked ?? false)) {
                 EditLock::assert($article);
             }
             $result = self::dispatch($action, $article, $user);
@@ -124,6 +127,16 @@ final class Api
         $ref = Request::post('slice', 'string', '') ?: Request::post('after', 'string', '');
         if (Data\RecordBlocks::is($ref) && in_array($action, Data\RecordBlocks::ACTIONS, true)) {
             return Editing::render(static fn () => Data\RecordBlocks::handle($action, $user, $article->id));
+        }
+        // Actions registered at methods (#[AsFluidApi]) – fluid's own and those of other addons
+        if (null !== ($registered = ApiActions::get($action))) {
+            $permission = $registered['attribute']->permission;
+            if (null !== $permission && !Perm::can($user, $permission)) {
+                Perm::require($user, $permission);
+            }
+            $callable = [$registered['class'], $registered['method']];
+
+            return Editing::render(static fn () => (array) $callable($article, $user));
         }
         $isCat = $article->isStartArticle() && null !== Category::get($article->id);
         $need = match ($action) {
@@ -193,18 +206,6 @@ final class Api
                 return ['reload' => true, 'message' => I18n::rawMsg('fluid_api_version_restored')];
             })(),
             'drafts' => ['drafts' => Drafts::all($article->languageId, $user)],
-            'inbox' => ['items' => Data\Inbox::list($user, Request::post('filter', 'string', 'new')), 'new' => Data\Inbox::countNew($user)],
-            'seo_advice' => ['html' => Seo\AdvicePanel::render($article, Request::post('mode', 'string', 'page'))],
-            'inbox_state' => (static function () use ($user) {
-                Data\Inbox::setState($user, Request::post('table', 'string', ''), Request::post('id', 'int', 0), Request::post('state', 'string', 'done'));
-
-                return ['items' => Data\Inbox::list($user, Request::post('filter', 'string', 'new')), 'new' => Data\Inbox::countNew($user)];
-            })(),
-            'inbox_delete' => (static function () use ($user) {
-                Data\Inbox::delete($user, Request::post('table', 'string', ''), Request::post('id', 'int', 0));
-
-                return ['items' => Data\Inbox::list($user, Request::post('filter', 'string', 'new')), 'new' => Data\Inbox::countNew($user), 'message' => I18n::rawMsg('fluid_api_inbox_deleted')];
-            })(),
             'activity' => ['activity' => Activity::recent(150)],
             // Copy the content of a page from another language (into the draft, or live without working version)
             'lang_copy' => (static function () use ($article) {
@@ -248,8 +249,6 @@ final class Api
             'design' => self::design($article, $user, false),
             'design_save' => self::design($article, $user, true),
             'record_field' => Data\RecordInline::save($user, $article),   // Text field of a record in the detail view
-            'list_template' => Data\ListTemplates::api($user),
-            'glossary' => Glossary\Glossary::api($user, $article),   // Quick glossary: search, create, add spelling   // Manage list templates (sidebar, Perm::DESIGN_FULL)
             // ordinary REDAXO modules (no fluid blocks) in the sidebar; html null = core form in a frame
             'module_form' => ['html' => ModuleForm::form(self::plainSlice($article, $user))],
             'module_new' => self::moduleAdd($article, $user, false),

@@ -3,6 +3,7 @@
 namespace Klxm\Fluid;
 
 use Klxm\Fluid\Extension\Dialogs;
+use Redaxo\Core\ApiFunction\ApiFunction;
 use Klxm\Fluid\Media\ImageEffect;
 use Klxm\Fluid\Media\ImageFit;
 use Klxm\Routes\Router;
@@ -95,7 +96,8 @@ final class Toolbar
             // Block picker „Häufig verwendet“: occurrences per block type on the website (published version)
             'usage' => self::usage(),
             'article' => ['id' => $article->id, 'name' => $article->name, 'language' => $article->languageId, 'online' => $article->isOnline(), 'category' => $article->getCategory()->name ?? '', 'menu' => $article->isStartArticle() && null !== Category::get($article->id)],
-            'api' => Url::article($article->id, $article->languageId, [Api::PARAM => '__action__']),
+            // editor API: API function of the core (ApiFunction\EditorApi) on the address of the page – works with every rewriter
+            'api' => Url::article($article->id, $article->languageId, [ApiFunction::REQ_CALL_PARAM => 'fluid', Api::PARAM => '__action__']),
             'csrf' => CsrfToken::factory(Api::CSRF)->getValue(),
             'entry' => null !== $entryTitle ? $entry : 0,   // detail view: to the API so blocks are re-rendered with the entry
             // Entry of a source (\Klxm\Routes\RouteSource) at this address: its fields in the page settings

@@ -2,6 +2,8 @@
 
 namespace Klxm\Fluid\Data;
 
+use Klxm\Fluid\Extension\AsFluidApi;
+use Redaxo\Core\Content\Article;
 use Klxm\Fluid\ApiError;
 use Klxm\Fluid\BlockModule;
 use Klxm\Fluid\Editing;
@@ -515,6 +517,12 @@ final class ListTemplates
      *
      * @return array<string, mixed>
      */
+    #[AsFluidApi('list_template')]
+    public static function apiAction(Article $article, User $user): array
+    {
+        return self::api($user);
+    }
+
     public static function api(User $user): array
     {
         if (!Perm::can($user, Perm::DESIGN_FULL)) {
