@@ -106,6 +106,19 @@ final class ModuleForm
      * Can this module be added on the website? An ordinary module (no fluid element) whose fields the form of fluid shows
      * completely, allowed in the template and category of the page.
      */
+    /**
+     * Ordinary module that may be inserted on this page at all (template, category) – with fluid's form
+     * ({@see addable()}) or, for modules with an own input(), with the core's form in a frame.
+     */
+    public static function insertable(string $key, Article $article): bool
+    {
+        $class = Module::getClass($key);
+
+        return null !== $class && null === BlockModule::classFor($key)
+            && Template::checkModuleAllowed((string) $article->templateKey, 1, $key)
+            && $class::isAllowedInCategory($article->getCategory());
+    }
+
     public static function addable(string $key, Article $article): bool
     {
         $class = Module::getClass($key);

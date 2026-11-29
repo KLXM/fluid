@@ -144,6 +144,12 @@ html:not(.blocks-editing) .fluid-mod__btn { display: none; }
 /* ordinary modules use the bar of the blocks (data-block + data-plain): „Bearbeiten“ there triggers this button */
 html.blocks-editing .fluid-mod[data-plain] > .fluid-mod__btn { display: none; }
 html.blocks-editing .fluid-mod[data-blocks-selected], html.blocks-editing .fluid-mod.is-editing { outline: 2px solid var(--blocks-accent); }
+html.blocks-editing .fluid-mod[data-offline] { opacity: .45; }
+html.blocks-editing .fluid-mod[data-offline]::after {
+  content: "Offline"; position: absolute; top: 12px; left: 12px; z-index: 5;
+  font: 600 12px/1 system-ui, sans-serif; padding: 6px 8px; border-radius: 6px;
+  background: #222; color: #fff;
+}
 
 /* „Ziel bearbeiten“ on cards and tiles (TargetEdit, $b->targetEdit(); from KLXM Studio): top right in the card, visible on pointer/focus, always on touch devices. Reset + doubled class against the kits' link rules. */
 :where(:has(>.cms-target-edit)){position:relative}

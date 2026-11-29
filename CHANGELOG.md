@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.44 – 2026-11-30
+
+Was ein Modul im Backend kann, geht jetzt auch auf der Website:
+
+- **Online/offline** auch für normale Module (Schalter in der Leiste; offline markiert wie bei Elementen).
+- **Kopieren, ausschneiden, duplizieren und einfügen** über das Menü ⋯ – auch zwischen Modulen und Elementen.
+- **Module mit eigenem `input()` einfügen:** Die Auswahl zeigt sie jetzt auch; das Formular des Cores erscheint in der Seitenleiste, das Modul landet an der gewählten Stelle.
+
 ## 1.0.0-beta.43 – 2026-11-29
 
 - **Normale Module wie Elemente:** Gewöhnliche REDAXO-Module bekommen auf der Website die Leiste der Elemente – **Bearbeiten** (öffnet ihr Formular), **verschieben** (↑ ↓), **löschen** und das runde **+** zum Einfügen danach. Ohne Online-Schalter und ohne Kopieren, das bleibt Elementen vorbehalten. Der Knopf „✎ … bearbeiten“ am Modul entfällt. Die API erlaubt Verschieben und Löschen auch für Module (mit Modulrecht).

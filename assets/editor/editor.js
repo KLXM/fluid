@@ -1709,6 +1709,31 @@
     modForm(res.html);
     modNew = { key: item.dataset.key, after };
   }
+  // ordinary module with an own input(): the core's „add“ form in the frame. The core inserts before slice_id
+  // (-1 = at the end), so the slot is the next top-level block after the chosen one.
+  async function modOpenNewFrame(item) {
+    if (!panel.hidden) await cancelPanel();
+    const top = [...main.querySelectorAll('[data-block]')].filter((x) => !x.parentElement.closest('[data-block]'));
+    const from = insertAfter ? (insertAfter.closest('[data-block]:not([data-lay-col] *)') || insertAfter) : null;
+    const next = from ? top[top.indexOf(from) + 1] : top[0];
+    modId = 0;
+    modLoads = 0;
+    modMode = 'frame';
+    $('[data-panel-title]').textContent = item.querySelector('strong')?.textContent || t('module');
+    $('[data-panel-vis]').hidden = true;
+    const u = new URL(unamp(cfg.backendUrl), location.href);
+    u.searchParams.delete('mode');
+    u.searchParams.set('function', 'add');
+    u.searchParams.set('module', item.dataset.key);
+    u.searchParams.set('slice_id', String(next ? +next.dataset.block : -1));
+    u.searchParams.set('content_section_id', String((next || from)?.dataset.section || '1'));
+    u.searchParams.set('fluid_frame', '1');
+    form.hidden = true;
+    modFrame.hidden = false;
+    modFrame.src = u.href;
+    panel.hidden = false;
+    document.documentElement.classList.add('blocks-panel-open');
+  }
   async function refreshSlice(id) {
     try {
       const res = await fetch(location.href, { credentials: 'same-origin' });
@@ -1755,6 +1780,12 @@
     document.documentElement.classList.add('blocks-panel-open');
     el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
+  /** Output of an ordinary module (wrapper with data-fluid-slice) from the current page, null if missing */
+  async function plainFromPage(id) {
+    const page = new DOMParser().parseFromString(await (await fetch(location.href, { credentials: 'same-origin' })).text(), 'text/html');
+    const el = page.querySelector(`[data-fluid-slice="${id}"]`);
+    return el ? document.adoptNode(el) : null;
+  }
   // „Übernehmen“ of the sidebar: submit the core's form („Block speichern“)
   async function modApply() {
     if ('native' === modMode && modNew) {
@@ -1808,6 +1839,7 @@
     }
     // Required field or similar: the form comes back with a message – the sidebar stays open
     if (formEl) return;
+    if (!modId) { location.reload(); return; }
     await refreshSlice(modId);
     closePanel();
     say(t('module_saved'));
@@ -2164,10 +2196,6 @@
       : ro ? t('lock_hint') : t('lock_hint_allowed');
     $('[data-bb-edit]').toggleAttribute('data-noperm', !!ro);
     $('[data-bb-delete]').toggleAttribute('data-noperm', !!ro);
-    // ordinary module: edit, move, insert after and delete – no online switch, no copy menu
-    const plain = sec.hasAttribute('data-plain');
-    st.hidden = plain;
-    $('[data-bb-more]').hidden = plain;
     if (ro) st.setAttribute('data-noperm', '');
     const sib = siblings(sec);
     const i = sib.indexOf(sec);
@@ -2221,7 +2249,12 @@
     if (!sec) return;
     try {
       const res = await api('status', { slice: sec.dataset.block });
-      apply(res, sec);
+      if (res.plain) {
+        sec.toggleAttribute('data-offline', !res.online);   // ordinary module: same output, only the marking
+        place();
+      } else {
+        apply(res, sec);
+      }
       say(res.online ? t('block_online') : t('block_offline'));
     } catch (err) {
       say(err.message, true);
@@ -2270,7 +2303,7 @@
     const favs = mods.length > 8 ? (used.length >= 3 ? used : [...used, ...basics.filter((k) => !used.includes(k))]).slice(0, 6) : [];
     const ORDER = cfg.groupOrder || [];   // block groups in the editor's language (Toolbar)
     const rank = (g) => (ORDER.indexOf(g) + 1) || 99;
-    const item = (m, fav = false) => `<button type="button" role="option" class="picker__item${fav ? ' picker__item--fav' : ''}"${m.native ? ' data-native' : ''} data-key="${esc(m.key)}" data-q="${esc((m.label + ' ' + m.help).toLowerCase())}"><strong>${esc(m.label)}</strong>${m.help ? `<span>${esc(m.help)}</span>` : ''}</button>`;
+    const item = (m, fav = false) => `<button type="button" role="option" class="picker__item${fav ? ' picker__item--fav' : ''}"${m.native ? ' data-native' : ''}${m.frame ? ' data-frame' : ''} data-key="${esc(m.key)}" data-q="${esc((m.label + ' ' + m.help).toLowerCase())}"><strong>${esc(m.label)}</strong>${m.help ? `<span>${esc(m.help)}</span>` : ''}</button>`;
     list.innerHTML = (favs.length ? `<p class="picker__group picker__group--fav">${et('frequently_used')}</p>` + favs.map((k) => item(mods.find((m) => m.key === k), true)).join('') : '')
       + Object.entries(groups).sort(([a], [b]) => rank(a) - rank(b)).map(([g, ms]) => `<p class="picker__group">${esc(g)}</p>` + ms.map((m) => item(m)).join('')).join('');
     picker.hidden = false;
@@ -2315,7 +2348,7 @@
     closePicker();
     if (item.hasAttribute('data-native')) {
       try { await saveAll(); } catch (err) { say(err.message, true); return; }
-      modOpenNew(item);
+      item.hasAttribute('data-frame') ? modOpenNewFrame(item) : modOpenNew(item);
       return;
     }
     try {
@@ -2892,8 +2925,11 @@
         localStorage.setItem(CLIP, JSON.stringify(c));
         if (here) { location.reload(); return; }
       }
-      const el = h(res.html);
+      // ordinary module: no block HTML from the API – take its output from the page (like after „Übernehmen“)
+      const el = res.html ? h(res.html) : await plainFromPage(res.slice);
+      if (!el) { location.reload(); return; }
       top.after(el);
+      initModules(el.parentElement);
       initEditables(el);
       initColumns(el);
       initHandles(el);

@@ -83,12 +83,13 @@ final class Toolbar
             ];
         }
 
-        // ordinary REDAXO modules whose fields the form of fluid shows completely: also in the block library (form first)
+        // ordinary REDAXO modules in the block library: fluid's form, or – with an own input() – the core's form in a frame
         foreach (Module::getAll() as $key => $class) {
-            if ($guest || !ModuleForm::addable($key, $article) || !$perm instanceof ModulePermission || !$perm->hasPerm($key)) {
+            if ($guest || !ModuleForm::insertable($key, $article) || !$perm instanceof ModulePermission || !$perm->hasPerm($key)) {
                 continue;
             }
-            $modules[] = ['key' => $key, 'label' => $class::name(), 'group' => I18n::rawMsg('fluid_toolbar_group_modules'), 'help' => I18n::rawMsg('fluid_toolbar_module_help'), 'nestable' => false, 'drags' => [], 'native' => true];
+            $modules[] = ['key' => $key, 'label' => $class::name(), 'group' => I18n::rawMsg('fluid_toolbar_group_modules'), 'help' => I18n::rawMsg('fluid_toolbar_module_help'), 'nestable' => false, 'drags' => [], 'native' => true,
+                'frame' => !ModuleForm::addable($key, $article)];
         }
 
         $config = [

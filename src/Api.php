@@ -429,9 +429,13 @@ final class Api
 
     private static function status(Article $article, User $user): array
     {
-        [$slice, $module] = self::slice($article);
+        $slice = self::anySlice($article);
         Lock::assert($user, $slice);
         ContentHandler::changeSliceStatus($slice->id, 1 === $slice->status ? 0 : 1);
+        // ordinary module: the editor only switches the marking, its output stays
+        if (null === BlockModule::classFor($slice->moduleKey)) {
+            return ['online' => 1 !== $slice->status, 'plain' => true];
+        }
 
         return ['online' => 1 !== $slice->status] + self::render($article, $slice->id, false);
     }

@@ -301,7 +301,8 @@ final class FluidAddon extends Addon
             $label = null !== $class ? (string) $class::name() : $ep->slice->moduleKey;
 
             // data-block + data-plain: the bar of the editor (edit, move, insert after, delete) also for ordinary modules
-            return '<div class="fluid-mod" data-block="' . $ep->slice->id . '" data-plain data-fluid-slice="' . $ep->slice->id . '" data-section="' . $ep->slice->contentSectionId . '" data-label="' . \Redaxo\Core\View\escape($label) . '">' . $html . '</div>';
+            return '<div class="fluid-mod" data-block="' . $ep->slice->id . '" data-plain data-fluid-slice="' . $ep->slice->id . '" data-section="' . $ep->slice->contentSectionId . '" data-label="' . \Redaxo\Core\View\escape($label) . '"'
+                . (1 !== $ep->slice->status ? ' data-offline' : '') . '>' . $html . '</div>';
         });
 
         // In edit mode also show offline blocks (marked) so they can be switched on again
