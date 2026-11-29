@@ -4,6 +4,8 @@ namespace Klxm\Fluid\Legal;
 
 use Klxm\Fluid\Settings;
 use Redaxo\Core\Content\Article;
+use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Language\Language;
 
 use function function_exists;
@@ -80,6 +82,7 @@ final class Legal
             }
         }
 
-        return $out;
+        // other addons add links (e.g. consent_kit: „Datenschutz-Einstellungen“) – list of ['type', 'label', 'href']
+        return (array) Extension::dispatch(new ExtensionPoint('FLUID_LEGAL_LINKS', $out));
     }
 }

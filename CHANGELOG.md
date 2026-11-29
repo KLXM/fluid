@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Neuer Extension Point `FLUID_LEGAL_LINKS`: AddOns ergänzen die Links unter „Rechtliches“ (z. B. consent_kit „Datenschutz-Einstellungen“).
+
 ## 1.0.0-beta.38 – 2026-11-29
 
 - **Anweisungen für KI-Assistenten:** `AGENTS.md` (Regeln für Menschen und KI), `CLAUDE.md` und Skills für Entwickler unter `.claude/skills/`: `fluid-block` (eigenes Element als Klasse) und `fluid-kit` (eigenes Kit).
