@@ -690,6 +690,8 @@ fluid_welcome_blank = Create an empty home page
 fluid_welcome_demo = Start with sample pages
 fluid_welcome_help = Both then open edit mode. The sample pages (start, technology, contact …) can be deleted individually later. Alternatively in the console: <code>php bin/console fluid:demo --set=redaxo6</code>
 fluid_welcome_log = Home page created
+fluid_welcome_help_core = The empty start page uses this project's default template; you edit the project's modules. Sample pages and ready-made elements come with the addon fluid_plus – fluid does not need it.
+fluid_welcome_no_template = This project has no template yet. Create one (a class with #[AsTemplate]) or install fluid_plus.
 fluid_welcome_demo_failed = Sample pages could not be created.
 fluid_form_variant = Display
 fluid_form_col_none = Not in a layout

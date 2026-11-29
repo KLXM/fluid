@@ -690,6 +690,8 @@ fluid_welcome_blank = Leere Startseite anlegen
 fluid_welcome_demo = Mit Beispielseiten starten
 fluid_welcome_help = Beides öffnet danach den Bearbeiten-Modus. Die Beispielseiten (Start, Technik, Kontakt …) lassen sich später einzeln löschen. Alternativ in der Konsole: <code>php bin/console fluid:demo --set=redaxo6</code>
 fluid_welcome_log = Startseite angelegt
+fluid_welcome_help_core = Die leere Startseite nutzt das Standard-Template dieses Projekts; bearbeitet werden die Module des Projekts. Beispielseiten und fertige Elemente bringt das AddOn fluid_plus mit – es ist für fluid nicht nötig.
+fluid_welcome_no_template = Dieses Projekt hat noch kein Template. Lege eines an (Klasse mit #[AsTemplate]) oder installiere fluid_plus.
 fluid_welcome_demo_failed = Beispielseiten konnten nicht angelegt werden.
 fluid_form_variant = Darstellung
 fluid_form_col_none = Nicht in einem Layout

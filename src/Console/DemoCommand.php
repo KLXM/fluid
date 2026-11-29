@@ -179,6 +179,12 @@ final class DemoCommand extends AbstractCommand
 
         $kit = Kit::active();
         $kit->definition();
+        // demo pages come with a kit (fluid_plus: kit "NativeCSS") – fluid alone has none
+        if (!self::available($set)) {
+            $io->error('No demo content: the active kit brings no ' . basename(self::demoFile($set)) . '. Demo pages come with a kit, e.g. "NativeCSS" from klxm/fluid_plus.');
+
+            return Command::FAILURE;
+        }
         /** @var array{pages: list<array<string, mixed>>} $demo */
         $demo = require self::demoFile($set);
         $lang = Language::getStartId();
@@ -554,6 +560,12 @@ final class DemoCommand extends AbstractCommand
         $io->success(sprintf('%s: %d pages with %d blocks translated.%s', $language->name, $pagesDone, $count, $notes ? ' Records: ' . implode(', ', $notes) . '.' : ''));
 
         return Command::SUCCESS;
+    }
+
+    /** Whether the active kit (or the default kit) brings demo content – false with fluid alone (no kit) */
+    public static function available(string $set = 'redaxo6'): bool
+    {
+        return is_file(self::demoFile($set));
     }
 
     private static function demoFile(string $set): string

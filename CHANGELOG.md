@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.41 – 2026-11-29
+
+- **fluid ohne fluid_plus:** Keine Stelle verlangt mehr fluid_plus. „Erste Schritte“ zeigt „Mit Beispielseiten starten“ nur, wenn ein Kit Demo-Inhalte mitbringt, sonst einen Hinweis; „Leere Startseite“ nutzt das Template „fluid“ nur, wenn es da ist, sonst das Standard-Template des Projekts (bisher entstand ohne fluid_plus eine Seite mit fehlendem Template). `fluid:demo` meldet ohne Demo-Inhalte klar, woher sie kommen.
+- **Installationsskript:** `install-dev.sh` nimmt fluid_plus mit (die Demo-Inhalte stecken im Kit „NativeCSS“ – bisher scheiterte die Demo); neu `--core` installiert nur fluid, ohne Demo. Mit einer frischen Installation geprüft.
+- **README:** neu gegliedert – zuerst, was fluid allein kann, dann, was fluid_plus dazu bringt, dazu die allgemeinen AddOns, die auch ohne fluid laufen. Die Suche (Loupe) ist ausdrücklich Teil von fluid_plus.
+
 ## 1.0.0-beta.40 – 2026-11-29
 
 - **Seiteneinstellungen aufgeräumt:** Die SEO-Felder stehen in aufklappbaren Gruppen wie im Backend – „Suchmaschinen“ (Adresse, Titel, Beschreibung, Art der Seite), „Soziale Netzwerke“ (Bild), „Sichtbarkeit“, „Kanonisch & Weiterleitung“. Gruppen mit Inhalt sind offen; ein ungültiges Feld in einer zugeklappten Gruppe klappt sie beim Speichern auf.

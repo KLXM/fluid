@@ -6,6 +6,7 @@ use Klxm\Routes\Router;
 use Klxm\Routes\Routes;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleHandler;
+use Redaxo\Core\Content\Template;
 use Redaxo\Core\Core;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
@@ -56,7 +57,7 @@ final class Welcome
                 $msg = I18n::rawMsg('fluid_welcome_session');
             } else {
                 try {
-                    'demo' === Request::post('start', 'string', '') ? self::demo() : self::blank();
+                    'demo' === Request::post('start', 'string', '') && Console\DemoCommand::available() ? self::demo() : self::blank();
                     while (ob_get_level()) {
                         ob_end_clean();
                     }
@@ -77,14 +78,15 @@ final class Welcome
             header('Retry-After: 3600');
         }
         $name = escape(Settings::name() ?: 'REDAXO');
+        $demo = Console\DemoCommand::available();
         $backend = escape(Url::backendController());
         $body = $admin
             ? '<h1>' . I18n::msg('fluid_welcome_title') . '</h1><p>' . I18n::msg('fluid_welcome_intro') . '</p>'
                 . ('' !== $msg ? '<p class="err">' . escape($msg) . '</p>' : '')
                 . '<form method="post">' . CsrfToken::factory(self::CSRF)->getHiddenField()
                 . '<button name="start" value="blank" class="primary">' . I18n::msg('fluid_welcome_blank') . '</button>'
-                . '<button name="start" value="demo">' . I18n::msg('fluid_welcome_demo') . '</button></form>'
-                . '<p class="small">' . I18n::msg('fluid_welcome_help') . '</p>'
+                . ($demo ? '<button name="start" value="demo">' . I18n::msg('fluid_welcome_demo') . '</button>' : '') . '</form>'
+                . '<p class="small">' . I18n::msg($demo ? 'fluid_welcome_help' : 'fluid_welcome_help_core') . '</p>'
             : '<h1>' . $name . '</h1><p>Diese Website wird gerade eingerichtet.</p>'
                 . '<p class="small"><a href="' . $backend . '">Anmelden</a></p>';
         echo '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
@@ -102,8 +104,12 @@ final class Welcome
     private static function blank(): void
     {
         Core::setConfig('article_work_version', true);
-        // Template „fluid“ (FluidTemplate) – styled by the selected kit
-        $id = ArticleHandler::add(['category_id' => null, 'priority' => 1, 'name' => I18n::rawMsg('fluid_page_home'), 'template' => 'fluid'])->id;
+        // Template „fluid“ of a kit (fluid_plus: FluidTemplate, styled by the kit); fluid alone: the project's default template
+        $template = Template::exists('fluid') ? 'fluid' : Template::getDefaultKey();
+        if (null === $template) {
+            throw new RuntimeException(I18n::rawMsg('fluid_welcome_no_template'));
+        }
+        $id = ArticleHandler::add(['category_id' => null, 'priority' => 1, 'name' => I18n::rawMsg('fluid_page_home'), 'template' => $template])->id;
         foreach (Language::getAll() as $l) {
             ArticleHandler::changeStatus($id, $l->id, 1);
         }

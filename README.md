@@ -1,29 +1,32 @@
 # fluid – Bearbeiten direkt auf der Website für REDAXO 6
 
-**fluid** ist ein REDAXO-6-Projekt für komplette Websites, die du direkt auf der Seite bearbeitest. Du klickst auf
-einen Text und tippst, fügst Blöcke ein, verschiebst sie und änderst das Design, genau dort, wo Besucher die Seite sehen.
-Unter der Haube bleibt alles REDAXO: Jeder Block ist ein echter Slice, mit Arbeitsversion, Rechten und Historie des Cores.
+**fluid** ist ein AddOn für REDAXO 6, mit dem du Websites direkt auf der Seite bearbeitest. Du klickst auf einen Text
+und tippst, fügst Elemente ein, verschiebst sie und änderst das Design, genau dort, wo Besucher die Seite sehen.
+Unter der Haube bleibt alles REDAXO: Jedes Element ist ein echter Slice, mit Arbeitsversion, Rechten und Historie des Cores.
 
-**Möglichst ohne weitere AddOns:** fluid bringt fast alles selbst mit. Das einzige externe AddOn ist derzeit
-**[YForm](https://github.com/yakamara/yform)**, für Formulare, Datenlisten und das Postfach. Auch ohne YForm läuft fluid,
-dann fehlen nur diese Teile. Alles andere ist eingebaut:
+**Zwei Pakete:** fluid ist der Kern – das Bearbeiten auf der Website, für alle, die ihre eigenen Module und
+Templates behalten. [fluid_plus](https://github.com/KLXM/fluid_plus) setzt darauf auf und bringt alles für komplette
+Websites ohne eigene Module mit.
 
-| Eingebaut in fluid | statt eines eigenen AddOns für |
-|---|---|
-| Schöne Adressen, mehrere Websites und Domains (auch je Sprache), Weiterleitungen, Sitemap, robots.txt, llms.txt, schema.org, Hinweise „SEO & KI“ – über [klxm/routes](https://github.com/KLXM/routes) | URL-Verwaltung, Kurzlinks, SEO und GEO |
-| Suche mit Tippfehler-Toleranz ([Loupe](https://github.com/loupe-php/loupe), per Composer) | Volltextsuche |
-| News mit Schlagworten und RSS (fluid_plus) | News und Blog |
-| Design-Vorlagen, Farben, Schriften (selbst gehostet) | Theme-Verwaltung |
-| Karten ohne Einwilligung (Proxy), Videos mit Vorschaubild und Untertiteln | Karten und Medien |
-| Mehrsprachigkeit für Inhalte und Website-Texte | Sprach-Werkzeuge |
-| Entwurf, Versionen mit Vorschau und Vergleich, Aktivität | Versionierung |
-| Formulare in Schritten, Datenlisten, Postfach (auf Basis von YForm) | Formulare |
-| MCP-Server für KI-Werkzeuge (fluid_plus) | Schnittstellen |
+| Paket | Für wen | Was drin ist |
+|---|---|---|
+| **`klxm/fluid`** | Projekte mit eigenen Modulen und Templates | Bearbeiten auf der Website: Texte, Elemente, Layout, Entwurf und Versionen, Seitenbaum, Rollen, Design-Editor, Mehrsprachigkeit, Adressen über routes – [mehr](#fluid-allein) |
+| **`klxm/fluid_plus`** (zieht fluid mit) | komplette Websites aus fertigen Elementen | Kit „NativeCSS“ mit rund 30 Elementen und Design-Vorlagen, Formulare und Datenlisten (YForm), News, Suche, Diagramme, MCP-Server, Glossar – [mehr](#was-fluid_plus-dazu-bringt) |
 
-Optional dazu gibt es [image_editor](https://github.com/KLXM/image_editor), ebenfalls von KLXM,
-zum Zuschneiden und Drehen von Bildern direkt auf der Website, mit Fokuspunkt und eigenem Ausschnitt je Bildformat.
-Für Videos gibt es [video_editor](https://github.com/KLXM/video_editor): Web-Fassungen, Poster und Standbild, Untertitel
-(auch SRT) und Text zum Video. fluid läuft auch ohne beide.
+fluid kennt fluid_plus nicht; fluid_plus dockt über die [Erweiterungs-API](docs/erweiterungs-api.md) an.
+
+**Allgemeine AddOns:** Sie laufen auch ohne fluid und sind für jedes REDAXO-6-Projekt nutzbar.
+
+| AddOn | Wofür | bei fluid |
+|---|---|---|
+| [routes](https://github.com/KLXM/routes) | schöne Adressen, mehrere Websites und Domains, Weiterleitungen, Kurzlinks, Sitemap, SEO und GEO | derzeit Pflicht |
+| [tiptap](https://github.com/KLXM/tiptap) | Text-Editor | Pflicht |
+| navigation_array, meta_extras | Menü, Alternativtexte und weitere Metadaten | Pflicht |
+| [YForm](https://github.com/yakamara/yform) (Yakamara) | Tabellen und Formulare | optional, für die YForm-Funktionen von fluid_plus |
+| [image_editor](https://github.com/KLXM/image_editor) | Bilder zuschneiden und drehen, Fokuspunkt, Ausschnitt je Format | optional |
+| [video_editor](https://github.com/KLXM/video_editor) | Web-Fassungen, Poster, Untertitel (auch SRT), Text zum Video | optional |
+| [glossary](https://github.com/KLXM/glossary) | Fachbegriffe erklären, Übersicht A–Z | optional, Anbindung in fluid_plus |
+| [consent_kit](https://github.com/KLXM/consent_kit) | Cookie-Einwilligung, 2-Klick-Platzhalter | optional |
 
 ![Die Demo-Website mit fluid](docs/bilder/website.jpg)
 
@@ -33,12 +36,9 @@ Für Videos gibt es [video_editor](https://github.com/KLXM/video_editor): Web-Fa
 ---
 
 
-> **Seit 1.0.0-beta.26:** fluid ist der Kern. Das Kit „NativeCSS“ mit allen Elementen liegt in
-> [fluid_plus](https://github.com/KLXM/fluid_plus) (Namensraum `Klxm\FluidPlus\Kit\Native`); das frühere Kit „fluid“ ist darin aufgegangen. Ohne fluid_plus bearbeitet
-> fluid die Module und Templates des Projekts.
 ## Inhalt
 
-1. [Was fluid kann](#was-fluid-kann)
+1. [Was fluid kann](#was-fluid-kann) – [fluid allein](#fluid-allein) · [was fluid_plus dazu bringt](#was-fluid_plus-dazu-bringt)
 2. [Schnellstart: in fünf Minuten zur eigenen Demo-Website](#schnellstart)
 3. [Erste Schritte auf der Website](#erste-schritte-auf-der-website)
 4. [Was in der Demo steckt](#was-in-der-demo-steckt)
@@ -54,68 +54,73 @@ Für Videos gibt es [video_editor](https://github.com/KLXM/video_editor): Web-Fa
 
 ## Was fluid kann
 
-**Für Redakteure** – alles auf der Website, über eine Leiste oben:
+### fluid allein
 
-- **Texte direkt auf der Seite** ändern – formatierter Text mit [TipTap](https://github.com/KLXM/tiptap) (kommt mit fluid,
-  eigenes Profil `tiptap.fluid` als Klasse): Klick in den Text, eine schlanke Leiste schwebt darüber, seltene Werkzeuge
-  hinter „⋯“; alle Felder eines Blocks in der Seitenleiste
-- **Textformate aus dem Kit:** Absatz- und Überschriftenstile, Farben, Listen und Links als Button – genau die, die das
-  Kit gestaltet, in seiner echten Optik. Alles andere verwirft der Editor, auch beim Einfügen aus Word
-- **Blöcke** einfügen, verschieben (ziehen oder ↑ ↓), verdoppeln, kopieren, online/offline – 30 Blöcke im Kit,
-  vom Einstieg über Text + Bild, Zahlen, Fragen & Antworten, Preise und Karten bis zu Video & Audio, Vorher/Nachher und
-  **Interaktives Bild** (Markierungen als Punkt, Kreis, Rechteck oder Fläche – im Bild setzen, ziehen, mit Pfeiltasten schieben)
-- **Layout und Greifer:** Spalten, Abstände, Textbreite und Aufteilung Bild/Text mit der Maus ziehen
-- **Entwurf und Veröffentlichen:** Änderungen erst im Entwurf, dann „Veröffentlichen“; ältere Stände wiederherstellen
+Mit `klxm/fluid` bearbeitest du die **Module und Templates deines Projekts** direkt auf der Website. Ein Kit ist
+nicht nötig; eigene Elemente sind Module mit Feld-Attributen (siehe [Für Entwickler](#für-entwickler)). Alles über eine
+Leiste oben auf der Seite:
+
+- **Texte direkt auf der Seite** ändern – formatierter Text mit [TipTap](https://github.com/KLXM/tiptap) (Profil
+  `tiptap.fluid` als Klasse): Klick in den Text, eine schlanke Leiste schwebt darüber, seltene Werkzeuge hinter „⋯“;
+  alle Felder eines Elements in der Seitenleiste
+- **Textformate:** Absatz- und Überschriftenstile, Farben, Listen und Links als Button – nur die, die das Kit oder das
+  Projekt festlegt, in ihrer echten Optik. Alles andere verwirft der Editor, auch beim Einfügen aus Word
+- **Elemente** einfügen, verschieben (ziehen oder ↑ ↓), verdoppeln, kopieren, online/offline
+- **Layout und Greifer:** Spalten, Abstände und Breiten mit der Maus ziehen
+- **Entwurf und Veröffentlichen:** Änderungen erst im Entwurf, dann „Veröffentlichen“; **Versionen** mit Vorschau,
+  Vergleich und Wiederherstellen
 - **Wer arbeitet gerade wo:** In der Leiste und im Seitenbaum steht, wer eine Seite gerade bearbeitet. Hat jemand
   anderes inzwischen gespeichert, fragt fluid vor dem Speichern nach.
-- **Seiten:** Seitenbaum mit Ziehen, neue Seiten (leer, als Kopie, aus einer Vorlage), Adresse und SEO-Angaben
-- **Adressen und Kurzlinks:** Endung wählen (ohne, `/`, `.html`, gemischt, eigene) unter Website → Adressen; je Seite eine
-  eigene Adresse ohne Elternseiten oder den Menüpunkt in den Adressen der Unterseiten ausblenden; Kurzlinks für Druck und
-  soziale Medien (Wunschadresse oder Code, Klicks, Ablaufdatum) – alte Adressen leiten immer weiter. Erweiterbar über
-  Extension Points wie im Core (Entwickler-Referenz).
-- **Bild an dieser Stelle:** je Verwendung Effekt, Darstellung (Rahmen füllen, ganzes Bild mit unscharfem Hintergrund,
-  Akzent- oder eigener Farbe, Originalgröße) und Ausschnitt mit Zoom – das Bild im Medienpool bleibt unverändert.
-- **Design:** fertige Design-Vorlagen (u. a. „REDAXO · Blau“) oder Farben, Schriften und Formen einzeln – mit
-  Kontrastprüfung, live auf der Seite
-- **Kits:** mit fluid_plus das Kit „NativeCSS“ (auf Basis von [NativeCSS](https://github.com/skerbis/nativecss)); weitere
-  Kits sind umschaltbar unter Website → Kit, die Inhalte bleiben. Eigene Kits erben von „NativeCSS“ (`parent: 'native'`,
-  Entwickler-Referenz). Im Kit „NativeCSS“: Video- und Audio-Player mit Kapiteln und Playlist, Kennzahlen, die hochzählen, und je
-  Abschnitt ein **Einblend-Effekt** (Keiner · Sanft einblenden · Von unten · Kreis · Vorhang) – NativeCSS lädt nur, was
-  die Seite braucht; aktualisieren mit `fluid:kit:ncss-update` (danach `php bin/console migrate`). Stand: NativeCSS 1.5.0. Außerdem:
-  „Text + Bild“ mit der Darstellung **Morphing beim Scrollen** (das Bild startet groß und rückt zur Seite, der Text
-  erscheint daneben; bei „Bewegung reduzieren“ statisch) – ebenso „Video & Audio“ mit stummem Video in Schleife und
-  Pause-Schalter. Karten lassen sich **hervorheben** (Rahmen und Hinweis wie „Empfohlen“) und **nach
-  Kategorie filtern** (ebenso die Datenliste); Datenlisten als Tabelle sind **sortierbar**, Pakete gibt es auch als
-  **Preisliste (Speisekarte)**. Im Kit „NativeCSS“ erscheinen Preistabelle, Zeitleiste und Kundenstimmen im Stil von
-  NativeCSS.
-- **Darstellung für Besucher** (beide Kits, Website → Kopf, Fuß & Hinweis → „Darstellungs-Knopf für Besucher anzeigen“,
-  Standard aus): ein Knopf „Darstellung“ im Kopf, mit dem Besucher Farbschema, Kontrast, Bewegung, Schriftgröße, eine
-  Lese-Schrift (Atkinson Hyperlegible, Lexend, OpenDyslexic – abschaltbar), Textabstände, unterstrichene Links und einen
-  kräftigeren Fokus-Rahmen wählen. Gespeichert im Browser, ohne Wahl gilt das Gerät; Deutsch/Englisch nach Sprache
-  der Seite. Kein „Barrierefreiheits-Overlay“: ergänzt eine barrierearme Website, ersetzt sie nicht.
+- **Seiten:** Seitenbaum mit Ziehen, neue Seiten (leer, als Kopie, aus einer Vorlage), Seiteneinstellungen
+- **Adressen, Kurzlinks und SEO** über [routes](https://github.com/KLXM/routes): Endung wählen, eigene Adresse je Seite,
+  Menüpunkt in den Adressen der Unterseiten ausblenden, Kurzlinks mit Klicks und Ablaufdatum, alte Adressen leiten
+  weiter; Bereich „SEO & KI“ in den Seiteneinstellungen
+- **Bild an dieser Stelle:** je Verwendung Effekt, Darstellung und Ausschnitt mit Zoom – das Bild im Medienpool bleibt
+  unverändert; mit [image_editor](https://github.com/KLXM/image_editor) auch Zuschneiden und Drehen auf der Website
+- **Design-Editor:** Farben, Schriften (selbst gehostet) und Formen mit Kontrastprüfung, live auf der Seite; auch ein
+  **eigener Stil je Seite oder Hauptkategorie** (mit eigenem Logo)
 - **Mehrsprachig:** Sprachwahl in der Leiste, Inhalte einer Sprache übernehmen und übersetzen, Sprachwahl für Besucher
-- **News** (fluid_plus) mit Schlagworten, RSS und „Neuer Beitrag“ direkt in der Übersicht, sortiert nach Datum
-- **Formulare** zum Zusammenklicken – auch mehrstufig, speichern und/oder per E-Mail (im Stil der Website), mit Bestätigung (YForm);
-  Prüfregeln (Länge, Zahlen- und Datumsbereich) und Datei-Upload als Mailanhang; ein Mailfehler verwirft keine Eingabe
-- **Daten aus YForm** als Karten oder Liste mit eigener Adresse je Eintrag, auf Wunsch mit Suchfeld für Besucher (YForm-Suche) – und Blöcke auch in Datensätzen; Termine mit
-  „In den Kalender“ (.ics) in der Detailansicht; **Listen-Vorlagen**: Darstellungen je Tabelle speichern und per Kachel wählen
-- **Einträge im Menü:** Datensätze mit Detailseite als Unterpunkte ihrer Übersicht (eine oder zwei Ebenen)
-- **Glossar:** Fachbegriffe automatisch erklären (Hinweisfenster beim ersten Vorkommen, Standard aus), Übersicht A–Z mit
-  Detailseiten, Quick-Glossar im Editor (Alt+G)
-- **Wissensbereich:** Handbuch oder Satzung als YForm-Tabelle der Art „Wissen“ – Inhaltsverzeichnis, Kapitelnavigation mit Suche,
-  Nummern, Schlagworten, verwandten Kapiteln und Begriffen; Stil „Magazin“ oder „Sachlich“
-- **Rollen:** erlaubte Blöcke über die Modulrechte von REDAXO, **gesperrte Blöcke** (sichtbar und verschiebbar, nicht änderbar) und
-  Gestaltung in zwei Stufen als Optionen der Rolle
-- **Fußbereich:** eigener Handlungsaufruf (Website → Kopf, Fuß & Hinweis), Dichte „Kompakt“ (Design) – auf dem Telefon etwa
-  halbe Höhe; der haftende Kopf gleitet am Seitenende mit dem Fuß weg
-- **Video-Links in der Lightbox** (Website → Kopf, Fuß & Hinweis, Standard aus): Links und Buttons auf YouTube oder Vimeo
-  öffnen nach Einwilligung (AddOn consent_kit oder „Videos künftig direkt laden“) den Player auf der Seite – ohne Einwilligung
-  bleibt es ein normaler Link
-- **Demo zum Ausprobieren** (eigenes AddOn [`fluid_demo`](https://github.com/KLXM/fluid_demo), getrennt zu installieren): Besucher starten per Knopf eine
-  Demo und bearbeiten die Website – gespeichert wird nichts
-- **Videos und Audio** mit automatischem Vorschaubild, Untertiteln, Kapiteln und Transkript, **Vorher/Nachher** mit
-  Regler, **Karten** ohne Einwilligung, **Suche** mit Tippfehler-Toleranz und Treffern beim Tippen – findet nur, was
-  öffentlich auf der Website steht
+- **Rollen:** erlaubte Elemente über die Modulrechte von REDAXO, **gesperrte Elemente** (sichtbar und verschiebbar,
+  nicht änderbar) und Gestaltung in zwei Stufen als Optionen der Rolle
+- **Video-Links in der Lightbox** (Standard aus): Links auf YouTube oder Vimeo öffnen nach Einwilligung (AddOn
+  consent_kit oder „Videos künftig direkt laden“) den Player auf der Seite
+- **Kits:** fluid bringt das Kit-System mit – ein Kit liefert Elemente, Ansichten und Design. Das Kit „NativeCSS“
+  kommt mit fluid_plus; eigene Kits erben davon (`fluid:kit:create`, [Entwickler-Referenz](docs/entwickler.md))
+
+### Was fluid_plus dazu bringt
+
+Mit `klxm/fluid_plus` entsteht eine **komplette Website ohne eigene Module** – so wie die Demo auf
+[fluid.klxm.de](https://fluid.klxm.de):
+
+- **Kit „NativeCSS“** (auf Basis von [NativeCSS](https://github.com/skerbis/nativecss), Stand 1.5.2) mit rund 30
+  Elementen: vom Einstieg über Text + Bild, Zahlen, Fragen & Antworten, Preise, Zeitleiste, Kundenstimmen und Karten bis
+  zu **Video & Audio** (Player mit Kapiteln, Untertiteln, Playlist und Transkript), **Vorher/Nachher** und
+  **Interaktives Bild** (Markierungen als Punkt, Kreis, Rechteck oder Fläche). Je Abschnitt ein **Einblend-Effekt**,
+  „Text + Bild“ mit **Morphing beim Scrollen**, Karten zum **Hervorheben** und **Filtern**, sortierbare Tabellen,
+  Pakete als **Preisliste (Speisekarte)**. NativeCSS lädt nur, was die Seite braucht
+- **Design-Vorlagen** (u. a. „REDAXO · Blau“) und die Textformate des Kits
+- **Kopf und Fuß:** eigener Handlungsaufruf, Dichte „Kompakt“, haftender Kopf; ein Knopf **„Darstellung“** für
+  Besucher (Farbschema, Kontrast, Bewegung, Schriftgröße, Lese-Schrift, Textabstände, Fokus-Rahmen – kein
+  „Barrierefreiheits-Overlay“, sondern Ergänzung einer barrierearmen Website)
+- **Funktionen auf Basis von YForm** (YForm ist optional – ohne fehlen nur diese):
+  - **Formulare** zum Zusammenklicken – auch in Schritten, speichern und/oder per E-Mail, mit Bestätigung, Prüfregeln
+    und Datei-Upload; ein Mailfehler verwirft keine Eingabe; **Postfach** für Anfragen
+  - **Datenlisten** als Karten, Liste oder sortierbare Tabelle mit eigener Adresse je Eintrag, Suchfeld für Besucher,
+    **Listen-Vorlagen**, Termine mit „In den Kalender“ (.ics), Einträge als Unterpunkte im Menü
+  - **Elemente in Datensätzen:** Datensätze, deren Inhalt aus Elementen besteht, direkt auf der Website bearbeiten
+  - **Wissensbereich:** Handbuch oder Satzung mit Inhaltsverzeichnis, Kapitelnavigation und Suche
+- **News** als Seiten oder als Datensätze, mit Schlagworten, RSS und „Neuer Beitrag“ direkt in der Übersicht
+- **Suche** mit Tippfehler-Toleranz ([Loupe](https://github.com/loupe-php/loupe)) und Treffern beim Tippen – findet nur,
+  was öffentlich auf der Website steht. Sie liest die Elemente von fluid und ist deshalb Teil von fluid_plus, kein
+  eigenes AddOn
+- **Diagramme** (ECharts) und der **MCP-Server** für KI-Werkzeuge
+- **Glossar** auf der Website mit dem AddOn [glossary](https://github.com/KLXM/glossary): Quick-Glossar im Editor
+  (Alt+G), Hinweise im Text
+- **Demo zum Ausprobieren** (AddOn [`fluid_demo`](https://github.com/KLXM/fluid_demo), getrennt zu installieren): Besucher
+  starten per Knopf eine Demo und bearbeiten die Website – gespeichert wird nichts
+
+> Die YForm-Anbindung, Hotspots und Karten liegen technisch noch im Kern und ziehen schrittweise nach fluid_plus um
+> ([Plan](docs/umbau.md)); nutzbar sind sie über die Elemente von fluid_plus.
 
 **Für Besucher:** schnelle, barrierearme Seiten, Blättern, Filtern und Suchen ohne Seitenwechsel, schöne Adressen, Sitemap, strukturierte Daten, keine Cookies für Karten.
 

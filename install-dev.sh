@@ -7,6 +7,8 @@
 #
 # Optionen:
 #   --demo | --empty        mit Demo-Inhalten (Standard) bzw. leer
+#   --core                  nur der Kern klxm/fluid, ohne fluid_plus (Kit „NativeCSS“, Elemente, News, Suche …);
+#                           ohne Demo-Inhalte – fluid bearbeitet dann die Module und Templates des Projekts
 #   --db URL                Datenbank, z. B. mysql://root:geheim@127.0.0.1:3306/fluid_demo
 #                           (Standard: mysql://root@127.0.0.1:3306/<ordner>; auch per Umgebungsvariable DATABASE_URL)
 #   --port N                Port des eingebauten PHP-Servers (Standard 8000)
@@ -17,7 +19,8 @@
 # MariaDB 10.11, git. Composer 2.9+ wird bei Bedarf automatisch geladen. NUR für die Entwicklung – nicht auf Servern.
 #
 # Lokale Quellen statt GitHub (für die Arbeit an fluid selbst):
-#   FLUID_SOURCE=/pfad/zu/fluid  IMAGE_EDITOR_SOURCE=/pfad/zu/image_editor  YFORM_SOURCE=/pfad/zu/yform
+#   FLUID_SOURCE=/pfad/zu/fluid  FLUID_PLUS_SOURCE=/pfad/zu/fluid_plus  IMAGE_EDITOR_SOURCE=/pfad/zu/image_editor
+#   YFORM_SOURCE=/pfad/zu/yform
 
 set -euo pipefail
 
@@ -27,10 +30,12 @@ DB_URL="${DATABASE_URL:-}"
 PORT=8000
 ADMIN="admin"
 START=1
+PLUS=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --demo) MODE="demo" ;;
     --empty) MODE="empty" ;;
+    --core) PLUS=0; MODE="empty" ;;
     --db) DB_URL="$2"; shift ;;
     --port) PORT="$2"; shift ;;
     --admin) ADMIN="$2"; shift ;;
@@ -43,6 +48,7 @@ while [ $# -gt 0 ]; do
 done
 
 FLUID_REPO="https://github.com/KLXM/fluid"
+FLUID_PLUS_REPO="https://github.com/KLXM/fluid_plus"
 IMAGE_EDITOR_REPO="https://github.com/KLXM/image_editor"
 YFORM_REPO="https://github.com/yakamara/yform"
 NAVIGATION_ARRAY_REPO="https://github.com/KLXM/navigation_array"
@@ -108,7 +114,7 @@ ok "REDAXO 6 in ./$DIR"
 
 # ------------------------------------------------------------------ 3. YForm 6, fluid, image_editor
 
-b "3/7 YForm 6 und fluid hinzufügen (image_editor, falls verfügbar)"
+b "3/7 YForm 6, fluid und fluid_plus hinzufügen (image_editor, falls verfügbar)"
 repo() {   # Name, lokale Quelle (optional), GitHub-Adresse
   if [ -n "$2" ]; then
     $COMPOSER config "repositories.$1" "{\"type\": \"path\", \"url\": \"$2\", \"options\": {\"symlink\": false}}"
@@ -122,6 +128,11 @@ repo yform "${YFORM_SOURCE:-}" "$YFORM_REPO"
 repo navigation_array "${NAVIGATION_ARRAY_SOURCE:-}" "$NAVIGATION_ARRAY_REPO"
 repo fluid "${FLUID_SOURCE:-}" "$FLUID_REPO"
 PACKAGES="yakamara/yform:6.x-dev@dev klxm/fluid:*@dev"
+# fluid_plus: Kit „NativeCSS“ mit den Elementen und den Demo-Inhalten (fluid:demo liest sie aus dem Kit)
+if [ "$PLUS" = 1 ]; then
+  repo fluid_plus "${FLUID_PLUS_SOURCE:-}" "$FLUID_PLUS_REPO"
+  PACKAGES="$PACKAGES klxm/fluid_plus:*@dev"
+fi
 if [ -n "${IMAGE_EDITOR_SOURCE:-}" ] || git ls-remote "$IMAGE_EDITOR_REPO" >/dev/null 2>&1; then
   repo image_editor "${IMAGE_EDITOR_SOURCE:-}" "$IMAGE_EDITOR_REPO"
   PACKAGES="$PACKAGES klxm/image_editor:*@dev"
