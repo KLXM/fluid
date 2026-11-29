@@ -249,6 +249,10 @@ textarea.form-control, textarea.rex-input { resize: vertical; }
 .dcolor input[type=color] { width: 40px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
 .dcolor code { font-size: 12px; color: var(--muted); min-width: 64px; }
 .dcolor__dark { font-size: 12px; color: var(--muted); }
+.dscope { padding-top: 0; }
+.dscope > .btn { margin-top: 4px; }
+.dlogo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dlogo code { font-size: 12px; color: var(--muted); flex: 1 1 8em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drange { display: flex; align-items: center; gap: 10px; }
 .drange input { flex: 1; }
 .drange output { min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; }

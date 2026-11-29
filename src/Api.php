@@ -784,7 +784,7 @@ final class Api
 
     /**
      * Style editor: preview (CSS, classes, fonts, option stylesheets for the given values) or save.
-     * Administration only – the design applies to the whole website.
+     * Administration only – for the whole website or as own style of this page or its main category ({@see Area}).
      */
     private static function design(Article $article, User $user, bool $save): array
     {
@@ -803,11 +803,33 @@ final class Api
         if (!$kit) {
             self::fail(I18n::rawMsg('fluid_api_design_no_kit'));
         }
+        Area::use($article);
         $design = $kit->design();
         $raw = json_decode(Request::post('values', 'string', ''), true);
         $values = $design->normalize(is_array($raw) ? $raw : $design->values());
+        $message = '';
         if ($save) {
-            $design->save($values);
+            // scope: site (whole website) · page (this page alone) · area (main category with all its pages) · remove: own style off
+            $scope = Request::post('scope', 'string', 'site');
+            $scopes = Area::scopes($article);
+            if ('site' === $scope) {
+                $design->save($values);
+                $message = I18n::rawMsg('fluid_api_design_saved');
+            } elseif (isset($scopes[$scope])) {
+                $id = $scopes[$scope]['id'];
+                $sub = 'area' === $scope;
+                if (Request::post('remove', 'bool', false)) {
+                    Area::remove($id);
+                    $message = I18n::rawMsg('fluid_api_design_area_removed', $scopes[$scope]['label']);
+                } else {
+                    $design->saveArea($id, Request::post('own', 'bool', true) ? $values : [], $sub, Request::post('logo', 'string', ''), Request::post('logo_dark', 'string', ''));
+                    $message = I18n::rawMsg($sub ? 'fluid_api_design_area_saved' : 'fluid_api_design_page_saved', $scopes[$scope]['label']);
+                }
+            } else {
+                self::fail(I18n::rawMsg('fluid_api_design_scope'));
+            }
+            // what this page shows now (its own style beats the website's)
+            $values = $design->values();
         }
 
         return [
@@ -816,7 +838,10 @@ final class Api
             'fonts' => $design->fontLinks($values),
             'opt' => $kit->designCss($values),
             'checks' => array_values(array_filter($design->checks($values), static fn (array $c) => !$c['ok'])),
-            'message' => $save ? I18n::rawMsg('fluid_api_design_saved') : '',
+            'message' => $message,
+            'values' => $save ? $values : null,
+            'scopes' => $save ? $design->scopes($article) : null,
+            'scope' => $save ? $design->schema($article)['scope'] : null,
         ];
     }
 

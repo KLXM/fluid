@@ -542,6 +542,11 @@
     const initial = keepOnly && window.fluidDesignInitial && typeof window.fluidDesignInitial === 'object' ? window.fluidDesignInitial : null;
     let saved = { ...D.values, ...(initial || {}) };
     let values = { ...saved };
+    // Where „Speichern“ applies: site · page (this page alone) · area (main category with all its pages) – Klxm\Fluid\Area
+    let scopes = D.scopes || [];
+    let scope = D.scope || 'site';
+    const scopeOf = (k) => scopes.find((x) => x.key === k) || { key: 'site', values: null, logo: '', logo_dark: '' };
+    let logos = { logo: scopeOf(scope).logo || '', logo_dark: scopeOf(scope).logo_dark || '' };
     let timer = 0;
     let seq = 0;
     const body = $('[data-design-body]');
@@ -571,10 +576,62 @@
       const presets = Object.entries(D.presets).map(([k, p]) => `<button type="button" class="dpreset" data-preset="${esc(k)}" title="${esc(p.description)}">
           <span class="dpreset__sw">${sw(p.values.accent || '#000')}${sw(p.values.highlight || '#fff')}${sw(p.values.ink || '#000')}${sw(p.values.background || '#fff')}</span>
           <span class="dpreset__label">${esc(p.label)}</span></button>`).join('');
-      body.innerHTML = `<details class="dgroup" open><summary>${et('design_presets')}</summary><div class="dpresets">${presets}</div></details>`
+      body.innerHTML = scopeBox() + `<details class="dgroup" open><summary>${et('design_presets')}</summary><div class="dpresets">${presets}</div></details>`
         + D.groups.map((g, i) => `<details class="dgroup"${i === 0 ? ' open' : ''}><summary>${esc(g.label)}</summary>${g.tokens.map(control).join('')}</details>`).join('')
         + '<div class="dchecks" data-design-checks aria-live="polite"></div>';
     };
+
+    // „Gilt für“: website, this page or its main category; logo of the page/area (empty = website logo)
+    const scopeBox = () => {
+      if (keepOnly || scopes.length < 2) return '';
+      const label = (x) => x.key === 'site' ? t('design_scope_site') : t(x.key === 'page' ? 'design_scope_page' : 'design_scope_area', x.label);
+      const cur = scopeOf(scope);
+      const own = cur.key !== 'site' && (cur.values || cur.logo || cur.logo_dark);
+      const logo = (k) => `<div class="dfield"><span class="control-label">${et(k === 'logo' ? 'design_logo' : 'design_logo_dark')}</span>
+          <span class="dlogo"><code>${logos[k] ? esc(logos[k]) : et('design_logo_site')}</code>
+          <button type="button" class="btn" data-logo-pick="${k}">${et('design_logo_pick')}</button>${logos[k] ? `<button type="button" class="btn btn--icon" data-logo-clear="${k}" aria-label="${et('design_logo_clear')}" title="${et('design_logo_clear')}">✕</button>` : ''}</span></div>`;
+      return `<div class="dgroup dscope"><div class="dfield"><label class="control-label" for="fd-scope">${et('design_scope')}</label>
+          <select class="form-control" id="fd-scope" data-scope>${scopes.map((x) => `<option value="${esc(x.key)}"${x.key === scope ? ' selected' : ''}>${esc(label(x))}</option>`).join('')}</select>
+          <p class="help-block">${et(scope === 'site' ? 'design_scope_site_help' : scope === 'page' ? 'design_scope_page_help' : 'design_scope_area_help')}</p></div>`
+        + (scope !== 'site' ? logo('logo') + logo('logo_dark') + (own ? `<button type="button" class="btn" data-scope-remove>${et('design_scope_remove')}</button>` : '') : '')
+        + '</div>';
+    };
+    const redraw = () => {
+      const open = [...body.querySelectorAll('details')].map((d) => d.open);
+      draw();
+      body.querySelectorAll('details').forEach((d, i) => (d.open = open[i] ?? d.open));
+    };
+    body.addEventListener('change', (e) => {
+      if (!e.target.matches('[data-scope]')) return;
+      scope = e.target.value;
+      const cur = scopeOf(scope);
+      // own values of the scope, otherwise start from what the page shows now
+      values = { ...(cur.values || (scope === 'site' ? D.values : values)) };
+      logos = { logo: cur.logo || '', logo_dark: cur.logo_dark || '' };
+      redraw();
+      preview();
+    });
+    body.addEventListener('click', async (e) => {
+      const pick = e.target.closest('[data-logo-pick]');
+      const clear = e.target.closest('[data-logo-clear]');
+      if (clear) { logos[clear.dataset.logoClear] = ''; redraw(); return; }
+      if (pick && window.FrontendPicker) {
+        try {
+          const [m] = await window.FrontendPicker.pick('media', { types: ['svg', 'png', 'jpg', 'jpeg', 'webp', 'avif'], value: logos[pick.dataset.logoPick] });
+          if (m) { logos[pick.dataset.logoPick] = m.value; redraw(); }
+        } catch (err) { say(err.message, true); }
+        return;
+      }
+      if (e.target.closest('[data-scope-remove]')) {
+        const cur = scopeOf(scope);
+        if (!confirm(t('design_scope_remove_confirm', cur.label))) return;
+        try {
+          const res = await api('design_save', { values: JSON.stringify(values), scope, remove: 1 });
+          say(res.message);
+          location.reload();
+        } catch (err) { say(err.message, true); }
+      }
+    });
 
     const applyPreview = (res) => {
       const html = document.documentElement;
@@ -650,8 +707,10 @@
       openBtn.setAttribute('aria-expanded', 'true');
       document.documentElement.classList.add('blocks-panel-open');
     });
-    $('[data-design-close]').addEventListener('click', () => { values = { ...saved }; preview(); close(); });
-    $('[data-design-cancel]').addEventListener('click', () => { values = { ...saved }; preview(); close(); });
+    // back to what the page shows: its scope, values and logos
+    const revert = () => { scope = D.scope || 'site'; logos = { logo: scopeOf(scope).logo || '', logo_dark: scopeOf(scope).logo_dark || '' }; values = { ...saved }; preview(); close(); };
+    $('[data-design-close]').addEventListener('click', revert);
+    $('[data-design-cancel]').addEventListener('click', revert);
     $('[data-design-reset]').addEventListener('click', () => { values = { ...D.defaults }; draw(); preview(); });
     if (keepOnly) {
       $('[data-design-save]').textContent = t('design_keep');
@@ -667,11 +726,17 @@
         return;
       }
       try {
-        const res = await api('design_save', { values: JSON.stringify(values) });
-        saved = { ...values };
+        const before = scopeOf(scope);
+        const logoChanged = scope !== 'site' && (logos.logo !== (before.logo || '') || logos.logo_dark !== (before.logo_dark || ''));
+        const res = await api('design_save', { values: JSON.stringify(values), scope, logo: logos.logo, logo_dark: logos.logo_dark });
+        if (res.scopes) { scopes = res.scopes; scope = D.scope = res.scope || scope; }
+        saved = { ...(res.values || values) };
+        values = { ...saved };
         applyPreview(res);
         say(res.message);
         close();
+        // the logo sits in the page frame – show it with a reload
+        if (logoChanged) setTimeout(() => location.reload(), 600);
       } catch (err) { say(err.message, true); }
     });
   }

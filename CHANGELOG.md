@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-beta.36 – 2026-11-29
+
+- **Eigener Stil je Seite oder Bereich** (`Area`): Im Design-Panel wählt „Gilt für“ zwischen ganzer Website, nur dieser Seite und der Hauptkategorie mit allen Seiten darin (z. B. „plus“ in eigenem Look). Ein Bereich hat eigene Farben, Schriften, Kopf- und Fuß-Varianten und auf Wunsch ein eigenes Logo (hell und dunkel). „Eigenen Stil entfernen“ führt zum Design der Website zurück.
+  - Gespeichert in der Konfiguration `areas`. Es gilt der nächste Eintrag: die Seite selbst, dann ihre Kategorien aufwärts, die für Unterseiten gelten.
+  - Eigene CSS-Datei je Bereich (`design-{kit}~a{id}-{hash}.css`). `Design::values()` liefert auf der Seite die Werte ihres Bereichs, `Design::siteValues()` die der Website.
+  - Kits zeigen das Logo des Bereichs über `Area::logo()`.
+
 ## 1.0.0-beta.35 – 2026-11-29
 
 - **Datensätze für jede YForm-Tabelle redaktionsfähig** (allgemeine Bausteine, fertige Lösungen in fluid_plus):

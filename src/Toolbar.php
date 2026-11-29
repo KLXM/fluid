@@ -223,7 +223,7 @@ final class Toolbar
     {
         foreach (BlockModule::all() as $key => $m) {
             if (Template::checkModuleAllowed((string) $article->templateKey, 1, $key)) {
-                return $m::kit()->design()->schema();
+                return $m::kit()->design()->schema($article);
             }
         }
 

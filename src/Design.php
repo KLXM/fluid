@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid;
 
+use Redaxo\Core\Content\Article;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
@@ -21,6 +22,8 @@ use function Redaxo\Core\View\escape;
  * Fonts with 'fontsource' => id are self-hosted under assets/fonts/{id}/font.css (OFL, see LICENSE.txt per font).
  *
  * Stored in the addon's configuration ("design.{kit}"), output as file assets/fluid-design/design-{kit}-{hash}.css.
+ * A page or category can have its own values ({@see Area}) – they replace the website's values there
+ * (file design-{kit}~a{id}-{hash}.css).
  */
 final class Design
 {
@@ -80,7 +83,30 @@ final class Design
      */
     public function values(): array
     {
+        $area = Area::design($this->kit->key());
+        if (null !== $area) {
+            return self::$values[$this->kit->key() . '~a' . $area['id']] ??= $this->normalize($area['values']);
+        }
+
+        return $this->siteValues();
+    }
+
+    /** Values of the whole website (without the area of the current page) @return array<string, mixed> */
+    public function siteValues(): array
+    {
         return self::$values[$this->kit->key()] ??= $this->normalize($this->stored());
+    }
+
+    /** Id of the area whose values apply to the current page (null = website) */
+    public function areaId(): ?int
+    {
+        return Area::design($this->kit->key())['id'] ?? null;
+    }
+
+    /** @internal clear the cache after a change of the areas */
+    public static function forget(): void
+    {
+        self::$values = [];
     }
 
     /** @return array<string, mixed> */
@@ -234,10 +260,12 @@ final class Design
         // Always a file: the base CSS of a kit carries other defaults than its design (NativeCSS: token bridge) –
         // $force stays for callers that want to be sure (dark values with data-theme="dark")
         $css = $this->css();
-        $name = 'design-' . $this->kit->key() . '-' . substr(sha1($css), 0, 10) . '.css';
+        $area = $this->areaId();
+        $base = 'design-' . $this->kit->key() . (null !== $area ? '~a' . $area : '');
+        $name = $base . '-' . substr(sha1($css), 0, 10) . '.css';
         $file = Path::assets('fluid-design/' . $name);
         if (!is_file($file)) {
-            foreach (glob(Path::assets('fluid-design/design-' . $this->kit->key() . '-*.css')) ?: [] as $old) {
+            foreach (glob(Path::assets('fluid-design/' . $base . '-*.css')) ?: [] as $old) {
                 @unlink($old);
             }
             File::put($file, "/* Design-Werte (Style-Editor) – automatisch erzeugt */\n" . $css);
@@ -266,10 +294,42 @@ final class Design
         self::$values[$this->kit->key()] = $clean;
     }
 
+    /**
+     * Own values for a page or category ({@see Area}); $values = null keeps them (e.g. only the logo changes).
+     *
+     * @param array<string, mixed>|null $values
+     */
+    public function saveArea(int $id, ?array $values, bool $sub, ?string $logo = null, ?string $logoDark = null): void
+    {
+        Area::save($id, $this->kit->key(), null === $values ? null : $this->normalize($values), $sub, $logo, $logoDark);
+    }
+
+    /**
+     * Where the editor can save: website, this page, its main category – with the values stored there
+     * (null = nothing own yet) and the logo.
+     *
+     * @return list<array{key: string, id: int, label: string, sub: bool, values: array<string, mixed>|null, logo: string, logo_dark: string}>
+     */
+    public function scopes(Article $article): array
+    {
+        $out = [['key' => 'site', 'id' => 0, 'label' => '', 'sub' => true, 'values' => $this->siteValues(), 'logo' => '', 'logo_dark' => '']];
+        foreach (Area::scopes($article) as $key => $s) {
+            $a = Area::get($s['id']);
+            // page and main category can be the same id (start article of the main category): one entry, 'sub' decides
+            $own = null !== $a && ('area' === $key ? $a['sub'] : ($s['id'] !== (Area::scopes($article)['area']['id'] ?? 0) || !$a['sub']));
+            $v = $own && isset($a['design'][$this->kit->key()]) ? $this->normalize($a['design'][$this->kit->key()]) : null;
+            $out[] = ['key' => $key, 'id' => $s['id'], 'label' => $s['label'], 'sub' => 'area' === $key,
+                'values' => $v, 'logo' => $own ? $a['logo'] : '', 'logo_dark' => $own ? $a['logo_dark'] : ''];
+        }
+
+        return $out;
+    }
+
     /** Definition for the editor (groups, fonts, presets) – JSON-ready */
-    public function schema(): array
+    public function schema(?Article $article = null): array
     {
         $def = $this->def();
+        $article ??= Area::article();
 
         return [
             'groups' => array_values(array_map(static fn ($g) => ['id' => (string) ($g['id'] ?? ''), 'label' => (string) ($g['label'] ?? ''),
@@ -278,7 +338,21 @@ final class Design
             'presets' => array_map(static fn ($p) => ['label' => (string) ($p['label'] ?? ''), 'description' => (string) ($p['description'] ?? ''), 'values' => (array) ($p['values'] ?? [])], (array) ($def['presets'] ?? [])),
             'values' => $this->values(),
             'defaults' => $this->defaults(),
+            'scopes' => null !== $article ? $this->scopes($article) : [],
+            'scope' => $this->scopeOf($article),
         ];
+    }
+
+    /** Key of the scope whose values the page shows: 'site', 'page' or 'area' */
+    private function scopeOf(?Article $article): string
+    {
+        $id = null !== $article ? Area::design($this->kit->key(), $article)['id'] ?? null : null;
+        if (null === $id) {
+            return 'site';
+        }
+        $a = Area::get($id);
+
+        return $id === $article->id && !(($a['sub'] ?? false) && $id === (Area::scopes($article)['area']['id'] ?? 0)) ? 'page' : 'area';
     }
 
     /**
