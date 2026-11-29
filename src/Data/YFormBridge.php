@@ -202,7 +202,7 @@ final class YFormBridge
      */
     public static function rows(Table $table, array $o): array
     {
-        $q = self::search(self::inLanguage($table, $table::query(), $o['language'] ?? null), $table, (string) ($o['search'] ?? ''));
+        $q = self::search(self::published($table, self::inLanguage($table, $table::query(), $o['language'] ?? null), Editing::active() && self::canPreview($table)), $table, (string) ($o['search'] ?? ''));
         if (($f = $o['filter'] ?? null) && '' !== ($o['value'] ?? '')) {
             $q->where($f->name, $f instanceof Checkbox ? (bool) $o['value'] : $o['value']);
         }
@@ -244,7 +244,7 @@ final class YFormBridge
     /** Wie rows(), aber seitenweise (YForm Query::paginate): ['rows' => …, 'total' => …, 'page' => …, 'pages' => …] */
     public static function page(Table $table, array $o, int $page, int $perPage): array
     {
-        $q = self::search(self::inLanguage($table, $table::query(), $o['language'] ?? null), $table, (string) ($o['search'] ?? ''));
+        $q = self::search(self::published($table, self::inLanguage($table, $table::query(), $o['language'] ?? null), Editing::active() && self::canPreview($table)), $table, (string) ($o['search'] ?? ''));
         if (($f = $o['filter'] ?? null) && '' !== ($o['value'] ?? '')) {
             $q->where($f->name, $f instanceof Checkbox ? (bool) $o['value'] : $o['value']);
         }
@@ -259,12 +259,36 @@ final class YFormBridge
     /** Entry for the detail view – only if it meets the list's condition */
     public static function row(Table $table, int $id, ?Field $filter, string $value, ?int $languageId = null): ?Record
     {
-        $q = self::inLanguage($table, $table::query()->where('id', $id), $languageId);
+        $q = self::published($table, self::inLanguage($table, $table::query()->where('id', $id), $languageId), self::canPreview($table));
         if ($filter && '' !== $value) {
             $q->where($filter->name, $filter instanceof Checkbox ? (bool) $value : $value);
         }
 
         return $q->first();
+    }
+
+    /**
+     * With field „Status“ (FluidStatus): only online entries whose date has come – unless $preview (editors).
+     */
+    public static function published(Table $table, Query $q, bool $preview = false): Query
+    {
+        $f = FluidStatus::of($table);
+
+        return null === $f || $preview ? $q : $f->visible($q);
+    }
+
+    /** May the current person see drafts of the table? (logged in, not a guest, permission on the table) */
+    public static function canPreview(Table $table): bool
+    {
+        $user = Editing::user();
+
+        return null !== $user && !Editing::isGuest() && RecordBlocks::canEdit($user, $table);
+    }
+
+    /** draft | scheduled | online – empty for tables without status field */
+    public static function state(Table $table, Record $record): string
+    {
+        return FluidStatus::of($table)?->state($record) ?? '';
     }
 
     /**

@@ -2242,3 +2242,17 @@ fluid_native_video_morph = Video with morphing on scroll
 fluid_native_video_morph_help = Own video file, muted in a loop (like a background video, with pause toggle): starts large and moves aside while scrolling, the text next to it appears. With “Reduce motion” only the still image next to the text. While editing like “Video with text beside it”.
 fluid_tiptap_profile_desc = Texts in fluid – sidebar and directly on the page.
 fluid_kit_none = No kit (own modules and templates)
+
+# Records on the website: status, versions, create (Data\FluidStatus, Data\RecordApi, Data\RecordVersions)
+fluid_status = Status
+fluid_status_draft = Draft
+fluid_status_online = Online
+fluid_record_scheduled = Scheduled from {0}
+fluid_record_publish = Publish
+fluid_record_unpublish = Back to draft
+fluid_record_versions = Versions ({0})
+fluid_record_restore = Restore
+fluid_record_created = Entry created.
+fluid_record_version_missing = This state no longer exists.
+fluid_record_unknown_op = Unknown action.
+fluid_js_new_entry = New entry

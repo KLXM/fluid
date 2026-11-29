@@ -65,7 +65,7 @@ final class Knowledge
     public static function chapters(Table $t, ?array $cfg = null, ?int $languageId = null): array
     {
         $filter = null !== $cfg ? YFormBridge::field($t, (string) ($cfg['filter_field'] ?? '')) : null;
-        $q = YFormBridge::inLanguage($t, $t::query(), $languageId ?? ($cfg['_language'] ?? null));
+        $q = YFormBridge::published($t, YFormBridge::inLanguage($t, $t::query(), $languageId ?? ($cfg['_language'] ?? null)), Editing::active() && YFormBridge::canPreview($t));
         if ($t->hasField('online')) {
             $q->where('online', true);
         }

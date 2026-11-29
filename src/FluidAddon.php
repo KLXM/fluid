@@ -79,6 +79,16 @@ final class FluidAddon extends Addon
             ->ensure();
         // List templates of the data list (Data\ListTemplates)
         Data\ListTemplates::install();
+        // Versions of records (Data\RecordVersions) – also without YForm, so the schema stays the same
+        Table::get('rex_fluid_record_version')
+            ->ensurePrimaryIdColumn()
+            ->ensureColumn(new Column('table_name', 'varchar(191)'))
+            ->ensureColumn(new Column('record_id', 'int(10) unsigned'))
+            ->ensureColumn(new Column('data', 'longtext'))
+            ->ensureColumn(new Column('user', 'varchar(191)', true))
+            ->ensureColumn(new Column('created', 'datetime', true))
+            ->ensureIndex(new Index('record', ['table_name', 'record_id']))
+            ->ensure();
         ArticleSliceHistory::checkTables();
         // Kit assets from the project and Composer packages to assets/fluid-kits/ (the core ships the kit fluid)
         Kit::publishAll();
@@ -96,7 +106,7 @@ final class FluidAddon extends Addon
     #[Override]
     public function getOwnedSchema(): OwnedSchema
     {
-        return new OwnedSchema(tables: [PageSettings::TABLE, ...self::LEGACY_ROUTING_TABLES, Activity::TABLE, Data\Inbox::TABLE, Data\ListTemplates::TABLE]);
+        return new OwnedSchema(tables: [PageSettings::TABLE, ...self::LEGACY_ROUTING_TABLES, Activity::TABLE, Data\Inbox::TABLE, Data\ListTemplates::TABLE, 'rex_fluid_record_version']);
     }
 
     /** Backend: AddOns → fluid (status, help) – admins only */
@@ -187,6 +197,9 @@ final class FluidAddon extends Addon
         Maps\Maps::boot();
         Data\Detail::boot();
         Data\Knowledge::boot();      // Wissensbereich: schema.org
+        if (class_exists(\Yakamara\YForm\Table\Table::class)) {
+            Data\RecordVersions::boot();   // versions of records with blocks or status
+        }
         Welcome::boot();
         // fluid core: editor parameters, „nicht indexieren“, custom robots.txt text
         Router::keep(Api::PARAM, Editing::PARAM);

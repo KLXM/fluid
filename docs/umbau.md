@@ -11,8 +11,12 @@ Stand 28.11.2026 · Umbau läuft (Phase 0 fertig, Phase 1 begonnen). Zielbild se
 2. **Eigene AddOns nur, wenn sie der Allgemeinheit nützen:** tiptap, image_editor, video_editor, vector_maps, routes,
    navigation_array, meta_extras. Sie funktionieren auch ohne fluid. Alles andere kommt in fluid_plus.
 3. **Möglichst wenige AddOns.**
-4. **Die YForm-Funktionen** (Formulare in Schritten, Listen, Postfach, Bearbeiten von Datensätzen auf der Website)
-   kommen in fluid_plus.
+4. **YForm: allgemein im Kern, fertige Lösungen in fluid_plus** (Entscheidung Thomas 29.11.: „in fluid muss es
+   allgemein sein für alle YForm-Tabellen, in plus können wir fertige Lösungen liefern“). Im Kern bleiben, optional mit
+   YForm: Feld „Fluid-Blöcke“, Blöcke und Felder eines Datensatzes auf der Website (`RecordBlocks`, `RecordInline`),
+   Feld „Status“ mit Planung, Versionen, neuer Eintrag, Detailansicht (`Detail`, EP `FLUID_DETAIL_CONFIG`), `YFormBridge`.
+   Nach fluid_plus ziehen die fertigen Lösungen: Formular-Baukasten, Datenliste, Postfach, Wissensbereich, News als
+   Datensätze.
 5. **Adressen sind austauschbar:** fluid läuft ohne Adress-AddOn, mit routes und später mit yrewrite oder einem
    URL-AddOn, ohne Konflikt.
 6. **fluid ist erweiterbar,** etwa durch Dialoge wie beim Bild- und Video-Editor, durch Elemente, Felder, Panels und

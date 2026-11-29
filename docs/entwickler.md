@@ -7,7 +7,7 @@ Technische Doku zu fluid für REDAXO 6. Einstieg und Installation: [README](../R
 - [Ein eigener Block](#ein-eigener-block) · [Eigenes Template](#eigenes-template) · [Text-Editor (TipTap)](#text-editor-tiptap) · [Eigene Kits](#eigene-kits)
 - [Extension Points](#extension-points)
 - [YForm: Formulare und Datenlisten](#yform-formulare-und-datenlisten) · [Listen-Vorlagen](#listen-vorlagen) · [Einträge im Menü](#einträge-im-menü) · [Glossar](#glossar) · [Wissensbereich](#wissensbereich)
-- [Blöcke in YForm-Tabellen](#blöcke-in-yform-tabellen-feld-fluid-blöcke)
+- [Blöcke in YForm-Tabellen](#blöcke-in-yform-tabellen-feld-fluid-blöcke) · [Datensätze auf der Website: Status, Versionen, neu anlegen](#datensätze-auf-der-website-status-versionen-neu-anlegen)
 - [Adressen, Domains, SEO](#adressen-domains-seo)
 - [Geänderte Standardwerte](#geänderte-standardwerte) · [Interaktives Bild](#interaktives-bild) · [Video-Links in der Lightbox](#video-links-in-der-lightbox) · [Termine (.ics)](#termine-ics) · [Fußbereich](#fußbereich)
 - [Sprachen](#sprachen) · [Videos](#videos) · [Blog](#blog) · [Karten](#karten) · [Diagramme](#diagramme) · [Rechtstexte](#rechtstexte)
@@ -663,6 +663,49 @@ setzt den Seitenkopf aus einem Block heraus (z. B. eigene Detailansichten).
 
 Vorlagen: `examples/yform/` (`TerminTable`, `NewsTable`, `ProjectTable`, `AnfrageTable`, `AnfrageForm`, `HandbuchTable`) – nach `src/` kopieren, `console migrate`.
 
+## Datensätze auf der Website: Status, Versionen, neu anlegen
+
+Allgemeine Bausteine für **jede** YForm-Tabelle (nur mit YForm, abgesichert wie alle YForm-Klassen). Fertige Lösungen darauf
+– etwa News als Datensätze – liefert fluid_plus.
+
+**Feld „Status“** (`Data\FluidStatus`): Entwurf oder Online, optional geplant über ein Datumsfeld.
+
+```php
+use Klxm\Fluid\Data\FluidStatus;
+
+yield FluidStatus::new('status');                        // Entwurf | Online
+yield FluidStatus::new('status')->scheduledBy('date');   // … und erst ab dem Datum im Feld „date“
+```
+
+- Wie das Feld „Sprache“ wirkt es von selbst: Alles, was über `YFormBridge` liest (Datenliste, Detailansicht, Sitemap,
+  Wissensbereich), zeigt Besuchern nur Einträge, die online sind und deren Datum erreicht ist. Entwürfe und geplante
+  Einträge der Detailansicht antworten mit 404.
+- Die Redaktion (angemeldet, Recht „Tabelle bearbeiten“, kein Gast) sieht im Bearbeiten-Modus auch Entwürfe; die
+  Vorschau einer Detailansicht geht auch außerhalb des Bearbeiten-Modus.
+- Für eigene Abfragen: `YFormBridge::published($table, $query, $preview)`, `YFormBridge::canPreview($table)`,
+  `YFormBridge::state($table, $record)` (`draft`, `scheduled`, `online`).
+
+**Versionen** (`Data\RecordVersions`, Tabelle `rex_fluid_record_version`): Jede Tabelle mit einem Feld „Fluid-Blöcke“ oder
+„Status“ hält bei jedem Speichern den Stand des Datensatzes fest (Website, Backend, MCP – über die YForm-Ereignisse
+`YFORM_RECORD_SAVE`/`YFORM_RECORD_SAVED`). Beim ersten Speichern eines älteren Datensatzes kommt der Stand davor dazu.
+Speichern derselben Person innerhalb von 2 Minuten wird ein Stand, es bleiben 40 je Datensatz. `RecordVersions::list()`,
+`RecordVersions::restore($table, $id, $version)` (schreibt über die Record-API zurück – Prüfungen und Hooks gelten, der
+jetzige Stand bleibt als Version erhalten).
+
+**Auf der Website** (`Data\RecordApi`, Editor-API `record`):
+
+- `RecordApi::bar($table, $record)` gibt in der Detailansicht die Leiste der Redaktion aus: Status mit „Veröffentlichen“ /
+  „Zurück in den Entwurf“, „Geplant ab …“, Versionen mit „Wiederherstellen“. Für Besucher leer.
+- „+ Neuer Eintrag“: ein Knopf mit `data-fluid-new-record="{tabelle}"` (optional `data-field="title"` für das Titelfeld,
+  `data-label` für die Überschrift des Dialogs). fluid fragt den Titel ab, legt den Datensatz an (Sprache der Seite bei einem
+  Feld „Sprache“) und öffnet seine Detailansicht im Bearbeiten-Modus, wenn die Seite die Tabelle mit Detailansicht zeigt.
+- Rechte: wie bei den Blöcken eines Datensatzes (YForm „Tabelle bearbeiten“), nie für Gäste.
+
+**Detailansicht für eigene Elemente:** Die Detailansicht (`/seite/titel-ID`, Seitenkopf, Sitemap, Werkzeugleiste) findet
+neben der Datenliste auch andere Elemente über den Extension Point `FLUID_DETAIL_CONFIG`
+(Parameter `article_id`, `language_id`; Rückgabe `['table' => …, 'title_field' => 'tabelle.feld', 'text_field' => …,
+'image_field' => …]` oder `null`).
+
 ## Adressen, Domains, SEO
 
 Adressen, Websites und Domains, Weiterleitungen, Sitemap, robots.txt, llms.txt, Seitenkopf und SEO der Seiten kommen
@@ -1012,6 +1055,29 @@ Beschreibung.
 - Seitenbaum: Kategorien, deren Seiten Einträge sind, melden das über `FLUID_TREE_ENTRIES` (Beiträge eingeklappt,
   „+ Neuer Beitrag“).
 - Daten aus fluid ≤ 1.0.0-beta.32 (`rex_fluid_page`) übernimmt fluid_plus beim ersten Start.
+
+### News als Datensätze (fluid_plus)
+
+Parallel zu den Seiten: Beiträge als Einträge einer YForm-Tabelle der Art „News“ (`Klxm\FluidPlus\News\Records\NewsTable`).
+fluid_plus bringt die Tabelle `rex_fluid_news` („News“) mit; weitere Blogs sind weitere Tabellen im Projekt:
+
+```php
+#[AsTable('rex_yf_presse', label: 'Presse', icon: 'fa-newspaper')]
+final class PresseTable extends \Klxm\FluidPlus\News\Records\NewsTable {}
+```
+
+- Felder: Titel, Datum (Reihenfolge, späteres Datum = geplant), Autor (neu: Name der Redakteurin), Schlagworte, Kurztext,
+  Bild, Inhalt (Fluid-Blöcke, Auswahl über `contentBlocks()`), Status (`FluidStatus`), Sprache. Eigene Felder:
+  `fields()` überschreiben, `yield from parent::fields();`.
+- Ausgabe: Element „Beiträge“, Quelle = die Tabelle (Wert `table:{name}`). Liste und Detailansicht `/seite/titel-ID` auf
+  derselben Seite, RSS `/seite/feed.xml`, schema.org `Blog`/`BlogPosting`, Sitemap.
+- Bearbeiten auf der Website mit den allgemeinen Bausteinen (Abschnitt „Datensätze auf der Website“): neuer Beitrag,
+  Felder direkt auf der Seite, Blöcke, Status, Versionen.
+- Eigene Ausgaben: `RecordNews::posts($table, ['limit' => 3, 'tag' => …])` liefert `RecordPost`-Objekte (`title`, `date`,
+  `author`, `tags`, `image`, `excerpt`, `url`, `state`, `record`), `RecordNews::post()`, `neighbors()`, `tags()`.
+
+Wann welcher Weg? Seiten: Arbeitsversion bis „Veröffentlichen“, Sprachen des Cores, Spalten, Rechte je Kategorie.
+Datensätze: außerhalb der Struktur, echte Spalten für Datum und Schlagworte, Import und API, Versionen bei jedem Speichern.
 
 ## Karten
 

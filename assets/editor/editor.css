@@ -109,6 +109,20 @@ html.blocks-editing section[data-block].fluid-dragging { opacity: .45; }
 .fbr-note { margin: 0; padding: 6px 12px; font: 600 12px/1.4 system-ui, sans-serif; color: #3730a3; background: #eef2ff; }
 .fbr-empty { padding: 32px 16px; text-align: center; font: 14px/1.5 system-ui, sans-serif; color: #4b5563; }
 .fbr-empty p { margin: 0 0 12px; }
+/* Record bar in the detail view (Data\RecordApi::bar): status, publish/unpublish, versions */
+.fluid-record-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; padding: 8px 12px; border-radius: 8px;
+  font: 13px/1.4 system-ui, sans-serif; color: #1d2230; background: #eef2ff; }
+.fluid-record-bar .btn { font: 600 12px/1 system-ui, sans-serif; padding: 6px 10px; border-radius: 6px; border: 1px solid #c7cdf5; background: #fff; color: #1d2230; cursor: pointer; }
+.fluid-record-bar .btn--primary { background: var(--blocks-accent); border-color: var(--blocks-accent); color: #fff; }
+.frb-state { font-weight: 700; }
+.frb-state--draft { color: #8a4b00; }
+.frb-state--scheduled { color: #3730a3; }
+.frb-state--online { color: #166534; }
+.frb-versions summary { cursor: pointer; font-weight: 600; }
+.frb-versions ol { margin: 8px 0 0; padding-left: 20px; max-height: 240px; overflow: auto; }
+.frb-versions li { margin: 4px 0; }
+.fluid-record-badge { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 4px; font: 700 11px/1.3 system-ui, sans-serif; color: #8a4b00; background: #fff4e0; }
+.fluid-record-badge--scheduled { color: #3730a3; background: #eef2ff; }
 
 /* Editing: handles, guides and hints must never make the page wider than the screen (otherwise iOS
    shrinks the whole page) */

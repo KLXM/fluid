@@ -11,12 +11,15 @@ use Klxm\Routes\Sitemap;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Database\Sql;
+use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Language\Language;
 use Yakamara\YForm\Field\Media;
 use Yakamara\YForm\Field\Text;
 use Yakamara\YForm\Field\Textarea;
 
 use function array_key_exists;
+use function is_array;
 
 /**
  * Detail view of the data list with a pretty address: /{seite}/{titel}-{id} instead of ?eintrag={id}.
@@ -92,6 +95,13 @@ final class Detail
                 if (!empty($d['detail']) && '' !== (string) ($d['table'] ?? '')) {
                     $cache[$key] = $d + ['_language' => $languageId];   // Language of the page (field „Sprache“ of the table)
                     break;
+                }
+            }
+            // other elements with a detail view of records (e.g. posts from a table): table, title, text and image field
+            if (null === $cache[$key]) {
+                $other = Extension::dispatch(new ExtensionPoint('FLUID_DETAIL_CONFIG', null, ['article_id' => $articleId, 'language_id' => $languageId]));
+                if (is_array($other) && '' !== (string) ($other['table'] ?? '')) {
+                    $cache[$key] = $other + ['detail' => true, '_language' => $languageId];
                 }
             }
         }

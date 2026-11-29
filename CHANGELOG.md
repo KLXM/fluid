@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.35 – 2026-11-29
+
+- **Datensätze für jede YForm-Tabelle redaktionsfähig** (allgemeine Bausteine, fertige Lösungen in fluid_plus):
+  - Feld **„Status“** (`Data\FluidStatus`): Entwurf oder Online, mit `scheduledBy('date')` geplant ab einem Datum. Datenliste, Detailansicht, Sitemap und Wissensbereich zeigen Besuchern nur veröffentlichte Einträge; die Redaktion sieht Entwürfe markiert.
+  - **Versionen** (`Data\RecordVersions`, Tabelle `rex_fluid_record_version`) für Tabellen mit „Fluid-Blöcke“ oder „Status“: bei jedem Speichern, 40 je Datensatz, Wiederherstellen über die Record-API.
+  - **Auf der Website:** „+ Neuer Eintrag“ (`data-fluid-new-record`), Leiste der Detailansicht mit Status, „Geplant ab …“ und Versionen (`RecordApi::bar()`, Editor-API `record`).
+- Neuer Extension Point `FLUID_DETAIL_CONFIG`: Detailansicht mit eigener Adresse auch für andere Elemente als die Datenliste.
+
 ## 1.0.0-beta.34 – 2026-11-28
 
 - **Standard-Kit ist NativeCSS** (`Kit::DEFAULT = 'native'`): vorausgewählt und Ersatz für ein unbekanntes Kit.

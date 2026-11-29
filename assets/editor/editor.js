@@ -861,6 +861,41 @@
       e.preventDefault();
       openPicker(rb);
     });
+    // Dialog „Neu“ for records: only the title (no kind, content, location)
+    const recordMode = (on) => {
+      if (!on) delete nform.dataset.record;
+      nform.querySelector('[data-new-from]')?.closest('label')?.toggleAttribute('hidden', on);
+      nform.querySelector('.newpage__hint')?.toggleAttribute('hidden', on);
+    };
+    // Any YForm table: „+ Neuer Eintrag“ on the website (data-fluid-new-record = table, data-field = title field)
+    main.addEventListener('click', (e) => {
+      const nb = e.target.closest('[data-fluid-new-record]');
+      if (!nb) return;
+      e.preventDefault();
+      nform.reset();
+      delete nform.dataset.parent;
+      nform.dataset.record = JSON.stringify({ table: nb.dataset.fluidNewRecord, field: nb.dataset.field || '' });
+      recordMode(true);
+      newdlg.querySelector('#fluid-new-t').textContent = nb.dataset.label || t('new_entry');
+      newdlg.querySelector('[data-new-where]')?.setAttribute('hidden', '');
+      newdlg.querySelector('input[name=kind]')?.closest('fieldset')?.setAttribute('hidden', '');
+      newdlg.hidden = false;
+      newdlg.dispatchEvent(new Event('fluid:open'));
+      nform.name.focus();
+    });
+    // Record bar: switch status, restore a version
+    main.addEventListener('click', async (e) => {
+      const sb = e.target.closest('[data-fluid-record-status]');
+      const rb = e.target.closest('[data-fluid-record-restore]');
+      const b = sb || rb;
+      if (!b) return;
+      e.preventDefault();
+      if (rb && !(await ask({ title: t('restore_ask'), body: t('versions_ask_entry'), ok: t('restore') }))) return;
+      try {
+        await api('record', sb ? { op: 'status', table: b.dataset.table, id: b.dataset.id, value: sb.dataset.fluidRecordStatus }
+          : { op: 'restore', table: b.dataset.table, id: b.dataset.id, version: rb.dataset.fluidRecordRestore });
+      } catch (err) { say(err.message, true); }
+    });
     // Block „Beiträge“: „+ Neuer Beitrag“ – page without menu entry in the news area
     main.addEventListener('click', (e) => {
       const nb = e.target.closest('[data-fluid-new-post]');
@@ -868,6 +903,7 @@
       e.preventDefault();
       if (!may('addArticle')) return say(t('no_perm_add_article'), true);
       nform.reset();
+      recordMode(false);
       nform.dataset.parent = nb.dataset.fluidNewPost;
       const page = nform.querySelector('input[name=kind][value=page]');
       if (page) page.checked = true;
@@ -881,6 +917,7 @@
     $('[data-page-add]')?.addEventListener('click', () => {
       menu.hidden = true;
       nform.reset();
+      recordMode(false);
       newdlg.querySelector('#fluid-new-t').textContent = t('new_page');
       newdlg.querySelector('input[name=kind]')?.closest('fieldset')?.removeAttribute('hidden');
       delete nform.dataset.parent;
@@ -895,6 +932,15 @@
       e.preventDefault();
       if (!nform.reportValidity()) return;
       if (dirty?.size && !(await ask({ title: t('unsaved_changes'), body: t('unsaved_lost_body'), ok: t('continue'), danger: true }))) return;
+      if (nform.dataset.record) {
+        try {
+          const rec = JSON.parse(nform.dataset.record);
+          const res = await api('record', { op: 'create', table: rec.table, field: rec.field, name: nform.name.value });
+          dirty?.clear();
+          location.href = unamp(res.url);
+        } catch (err) { say(err.message, true); }
+        return;
+      }
       try {
         const fd = new FormData(nform);
         if (nform.dataset.parent !== undefined && nform.dataset.parent !== '') fd.append('parent', nform.dataset.parent);
