@@ -168,7 +168,7 @@
   const blockbar = h(`
     <div class="bb" hidden>
       <button type="button" class="bb__parent" data-bb-parent hidden title="${et('bb_parent_hint')}">${et('bb_parent')} ›</button>
-      <span class="bb__label" data-bb-label draggable="true" title="${et('drag_move')}"></span>
+      <span class="bb__kind" data-bb-kind hidden>${et('module')}</span><span class="bb__label" data-bb-label draggable="true" title="${et('drag_move')}"></span>
       <span class="bb__lock" data-bb-lock hidden><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5Zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2Z"/></svg><span data-bb-lock-text>${et('locked')}</span></span>
       <button type="button" data-bb-edit class="bb__main">${et('edit')}</button>
       <button type="button" data-bb-up title="${et('move_up')}" aria-label="${et('move_up')}">↑</button>
@@ -2178,6 +2178,8 @@
     const parentSec = col?.parentElement?.closest('[data-block]') || null;
     const cols = col ? col.parentElement.querySelectorAll(':scope > [data-lay-col]').length : 0;
     $('[data-bb-label]').textContent = (col ? t('column_x', col.dataset.layCol, cols) + ' · ' : '') + (sec.dataset.label || sec.dataset.type);
+    // ordinary REDAXO module: pill „Modul“ in front of the name (elements have none)
+    $('[data-bb-kind]').hidden = !sec.hasAttribute('data-plain');
     const pb = $('[data-bb-parent]');
     pb.hidden = !parentSec;
     pb.onclick = parentSec ? () => { select(parentSec); parentSec.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } : null;

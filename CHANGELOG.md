@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.45 – 2026-11-30
+
+- **Module erkennbar:** Die Leiste eines normalen REDAXO-Moduls trägt vor dem Namen das Kennzeichen „Modul“ (Bernstein) – Elemente haben keins.
+
 ## 1.0.0-beta.44 – 2026-11-30
 
 Was ein Modul im Backend kann, geht jetzt auch auf der Website:

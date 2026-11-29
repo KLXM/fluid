@@ -120,6 +120,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .bb button:hover:not(:disabled) { background: rgb(255 255 255 / .14); }
 .bb button:disabled { opacity: .35; cursor: default; }
+.bb__kind { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #f5b83d; color: #1f1600; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.bb__kind[hidden] { display: none; }
 .bb__label { padding: 0 8px; font-size: 12px; opacity: .75; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb__main { background: var(--accent) !important; color: var(--accent-ink) !important; }
 .bb .is-off { color: #ffb4a8; }
