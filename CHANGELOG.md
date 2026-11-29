@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.37 – 2026-11-29
+
+- Links im Fließtext: Ein eingetippter Pfad der Website (`/news`) führt auf einer englischen Seite zur englischen Fassung (mit klxm/routes ≥ 1.0.0-beta.8). Seitenverweise (`redaxo://ID`) folgen der Sprache wie bisher.
+
 ## 1.0.0-beta.36 – 2026-11-29
 
 - **Eigener Stil je Seite oder Bereich** (`Area`): Im Design-Panel wählt „Gilt für“ zwischen ganzer Website, nur dieser Seite und der Hauptkategorie mit allen Seiten darin (z. B. „plus“ in eigenem Look). Ein Bereich hat eigene Farben, Schriften, Kopf- und Fuß-Varianten und auf Wunsch ein eigenes Logo (hell und dunkel). „Eigenen Stil entfernen“ führt zum Design der Website zurück.
