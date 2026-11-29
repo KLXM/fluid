@@ -43,6 +43,7 @@
 .blocks-pick__thumb img { display: block; width: 36px; height: 36px; object-fit: cover; }
 .blocks-pick__name { display: block; margin-top: 4px; color: var(--rex-color-text-muted); font-size: var(--rex-font-size-small); }
 .blocks-pick__name:empty { display: none; }
+.blocks-pick__modes { margin-bottom: 6px; }
 
 /* Rich text: the editor replaces the textarea */
 textarea[data-blocks-rte] { display: none !important; }

@@ -484,15 +484,7 @@ final class Api
             . self::routeFields($article, $f)
             . $f(I18n::rawMsg('fluid_page_title'), '<input class="form-control" type="text" name="name" value="' . escape($article->name) . '" required maxlength="191">', $article->isStartArticle() && $article->categoryId ? I18n::rawMsg('fluid_page_title_help') : '')
             . '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="online" value="1"' . ($article->isOnline() ? ' checked' : '') . '> ' . I18n::msg('fluid_page_online') . '</label></div>'
-            . (Article::getSiteStartArticleId() === $article->id
-                ? $f(I18n::rawMsg('fluid_address'), '<p class="blocks-form__static"><code>/</code> – ' . I18n::msg('fluid_page_home') . '</p>')
-                : self::addressField($article, $f))
-            . $f(I18n::rawMsg('fluid_page_seo_title'), '<input class="form-control" type="text" name="seo_title" value="' . escape($s['title']) . '" maxlength="191" data-count="60" placeholder="' . escape(PageSettings::title($article, Core::getProject()->instanceName)) . '">',
-                I18n::rawMsg('fluid_page_seo_title_help'))
-            . $f(I18n::rawMsg('fluid_page_description'), '<textarea class="form-control" name="description" rows="3" maxlength="300" data-count="160">' . escape($s['description']) . '</textarea>', I18n::rawMsg('fluid_page_description_help'))
-            . $f(I18n::rawMsg('fluid_page_image'), Form\Picker::media('page_image', 'image', $s['image'], true, false), I18n::rawMsg('fluid_page_image_help'))
-            . '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="noindex" value="1"' . ($s['noindex'] ? ' checked' : '') . '> ' . I18n::msg('fluid_page_noindex') . '</label></div>'
-            . self::seoFields($article, $f)
+            . self::seoGroups($article, $s, $f)
             // meta schemas of the core for articles and categories (other addons, project) – Extension\Panels
             . Panels::render($article, Editing::user())
             . self::shortlinkField($article)
@@ -501,30 +493,48 @@ final class Api
         return ['html' => $html, 'label' => I18n::rawMsg('fluid_page_settings')];
     }
 
-    /** Page settings: advanced SEO of klxm/routes (right routes[seo]) – canonical, page as redirect, sitemap, page type */
-    private static function seoFields(Article $article, callable $f): string
+    /**
+     * Page settings: SEO in accordions like the backend sidebar of klxm/routes – search engines (address, title,
+     * description, page type), social networks (image), visibility, canonical & redirect. A group is open when it holds
+     * a value; the advanced settings need the right routes[seo].
+     *
+     * @param array{title: string, description: string, image: string, noindex: bool} $s
+     */
+    private static function seoGroups(Article $article, array $s, callable $f): string
     {
-        if (!\Klxm\Routes\Perm::has(Core::getUser() ?? BackendLogin::createUser(), \Klxm\Routes\Perm::SEO)) {
-            return '';
-        }
-        $s = Pages::get($article->id, $article->languageId);
-        $codes = '';
+        $advanced = \Klxm\Routes\Perm::has(Core::getUser() ?? BackendLogin::createUser(), \Klxm\Routes\Perm::SEO);
+        $r = Pages::get($article->id, $article->languageId);
+        $group = static fn (string $title, string $body, bool $open): string => '<details class="blocks-form__sec"' . ($open ? ' open' : '') . '><summary>' . $title . '</summary>'
+            . '<div class="blocks-form__sec-body">' . $body . '</div></details>';
+        $check = static fn (string $name, bool $on, string $label): string => '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="' . $name . '" value="1"' . ($on ? ' checked' : '') . '> ' . $label . '</label></div>';
+
+        $types = $codes = '';
         foreach ([301 => '301 – ' . I18n::msg('fluid_redirect_permanent'), 308 => '308 – ' . I18n::msg('fluid_redirect_permanent'), 302 => '302 – ' . I18n::msg('fluid_redirect_temporary'), 307 => '307 – ' . I18n::msg('fluid_redirect_temporary')] as $c => $l) {
-            $codes .= '<option value="' . $c . '"' . ($s->redirectCode === $c ? ' selected' : '') . '>' . $l . '</option>';
+            $codes .= '<option value="' . $c . '"' . ($r->redirectCode === $c ? ' selected' : '') . '>' . $l . '</option>';
         }
-        $types = '';
         foreach (['WebPage' => 'webpage', 'AboutPage' => 'aboutpage', 'ContactPage' => 'contactpage', 'FAQPage' => 'faqpage', 'CollectionPage' => 'collectionpage', 'ProfilePage' => 'profilepage', 'ItemPage' => 'itempage'] as $t => $l) {
-            $types .= '<option value="' . $t . '"' . ($s->type === $t ? ' selected' : '') . '>' . I18n::msg('fluid_page_type_' . $l) . '</option>';
+            $types .= '<option value="' . $t . '"' . ($r->type === $t ? ' selected' : '') . '>' . I18n::msg('fluid_page_type_' . $l) . '</option>';
         }
 
-        return '<details class="blocks-form__more"' . ('' !== $s->canonical || '' !== $s->redirect || $s->nofollow || !$s->sitemap ? ' open' : '') . '><summary>' . I18n::msg('fluid_page_seo_advanced') . '</summary>'
-            . '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="seo[nofollow]" value="1"' . ($s->nofollow ? ' checked' : '') . '> ' . I18n::msg('fluid_page_nofollow') . '</label></div>'
-            . '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="seo[no_sitemap]" value="1"' . (!$s->sitemap ? ' checked' : '') . '> ' . I18n::msg('fluid_page_no_sitemap') . '</label></div>'
-            . $f(I18n::rawMsg('fluid_page_canonical'), Form\Picker::link('seo_canonical', 'seo[canonical]', $s->canonical, false), I18n::rawMsg('fluid_page_canonical_help'))
-            . $f(I18n::rawMsg('fluid_page_redirect'), Form\Picker::link('seo_redirect', 'seo[redirect]', $s->redirect, false), I18n::rawMsg('fluid_page_redirect_help'))
-            . $f(I18n::rawMsg('fluid_page_redirect_code'), '<select class="form-control" name="seo[redirectCode]">' . $codes . '</select>')
-            . $f(I18n::rawMsg('fluid_page_type'), '<select class="form-control" name="seo[type]">' . $types . '</select>', I18n::rawMsg('fluid_page_type_help'))
-            . '</details>';
+        $search = (Article::getSiteStartArticleId() === $article->id
+                ? $f(I18n::rawMsg('fluid_address'), '<p class="blocks-form__static"><code>/</code> – ' . I18n::msg('fluid_page_home') . '</p>')
+                : self::addressField($article, $f))
+            . $f(I18n::rawMsg('fluid_page_seo_title'), '<input class="form-control" type="text" name="seo_title" value="' . escape($s['title']) . '" maxlength="191" data-count="60" placeholder="' . escape(PageSettings::title($article, Core::getProject()->instanceName)) . '">',
+                I18n::rawMsg('fluid_page_seo_title_help'))
+            . $f(I18n::rawMsg('fluid_page_description'), '<textarea class="form-control" name="description" rows="3" maxlength="300" data-count="160">' . escape($s['description']) . '</textarea>', I18n::rawMsg('fluid_page_description_help'))
+            . ($advanced ? $f(I18n::rawMsg('fluid_page_type'), '<select class="form-control" name="seo[type]">' . $types . '</select>', I18n::rawMsg('fluid_page_type_help')) : '');
+        $social = $f(I18n::rawMsg('fluid_page_image'), Form\Picker::media('page_image', 'image', $s['image'], true, false), I18n::rawMsg('fluid_page_image_help'));
+        $visibility = $check('noindex', $s['noindex'], I18n::msg('fluid_page_noindex'))
+            . ($advanced ? $check('seo[nofollow]', $r->nofollow, I18n::msg('fluid_page_nofollow')) . $check('seo[no_sitemap]', !$r->sitemap, I18n::msg('fluid_page_no_sitemap')) : '');
+
+        return $group(I18n::msg('fluid_page_group_search'), $search, true)
+            . $group(I18n::msg('fluid_page_group_social'), $social, '' !== $s['image'])
+            . $group(I18n::msg('fluid_page_group_visibility'), $visibility, $s['noindex'] || $advanced && ($r->nofollow || !$r->sitemap))
+            . ($advanced ? $group(I18n::msg('fluid_page_group_links'),
+                $f(I18n::rawMsg('fluid_page_canonical'), Form\Picker::link('seo_canonical', 'seo[canonical]', $r->canonical, false), I18n::rawMsg('fluid_page_canonical_help'))
+                . $f(I18n::rawMsg('fluid_page_redirect'), Form\Picker::link('seo_redirect', 'seo[redirect]', $r->redirect, false), I18n::rawMsg('fluid_page_redirect_help'))
+                . $f(I18n::rawMsg('fluid_page_redirect_code'), '<select class="form-control" name="seo[redirectCode]">' . $codes . '</select>'),
+                '' !== $r->canonical || '' !== $r->redirect) : '');
     }
 
     /**

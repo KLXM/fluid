@@ -48,14 +48,27 @@ final class Picker
             . '</div></div>';
     }
 
+    /**
+     * Link field with the switch „Page | Address“ (assets/form.js): page = selection of the website (linkmap in the
+     * backend, FrontendPicker on the website), address = free input (/path, https://…, mailto:, tel:, #anchor). One
+     * value under `$name`: `redaxo://ID` or the address; the position follows from the value. Without JavaScript only
+     * the free input shows.
+     */
     public static function link(string $id, string $name, string $value, bool $backend): string
     {
         $art = preg_match('~^redaxo://(\d+)~', $value, $m) ? Article::get((int) $m[1]) : null;
         $category = $art->categoryId ?? Category::getCurrent()->id ?? 0;
+        $mode = '' === $value || 1 === preg_match('~^redaxo://\d+$~', $value) ? 'page' : 'url';
+        $hidden = ' hidden' . ($backend ? ' class="rex-u-hidden"' : '');
+        $switch = static fn (string $key, string $label): string => '<button type="button" class="' . ($backend ? 'rex-button' : 'blocks-seg__btn') . '" data-blocks-pick-mode="' . $key . '" aria-pressed="' . ($key === $mode ? 'true' : 'false') . '">' . $label . '</button>';
+        // shown in „Page“ instead of the free input: name of the page (no name attribute, nothing is submitted)
+        $label = '<input class="rex-input" type="text" readonly tabindex="-1" data-blocks-pick-label value="' . escape($art ? $art->name . ' [' . $art->id . ']' : '') . '" placeholder="' . I18n::msg('fluid_picker_link_none') . '" aria-label="' . I18n::msg('fluid_picker_link_page') . '"' . $hidden . '>';
 
-        return '<div class="blocks-pick blocks-pick--link" data-blocks-pick="link" data-category="' . $category . '" data-language="' . Language::getCurrentId() . '">'
+        return '<div class="blocks-pick blocks-pick--link" data-blocks-pick="link" data-mode="' . $mode . '" data-category="' . $category . '" data-language="' . Language::getCurrentId() . '">'
+            . '<div class="blocks-pick__modes" data-blocks-pick-modes' . $hidden . '><span class="' . ($backend ? 'rex-button-group" data-size="sm' : 'blocks-seg') . '" role="group" aria-label="' . I18n::msg('fluid_picker_link_kind') . '">'
+            . $switch('page', I18n::msg('fluid_picker_link_page')) . $switch('url', I18n::msg('fluid_picker_link_address')) . '</span></div>'
             . '<div class="blocks-pick__row">'
-            . self::group($backend, '<input class="rex-input" type="text" id="' . escape($id) . '" name="' . escape($name) . '" value="' . escape($value) . '" placeholder="' . I18n::msg('fluid_picker_link_placeholder') . '">', I18n::rawMsg('fluid_picker_link_title'), 'rex-icon-open-linkmap', I18n::rawMsg('fluid_picker_link_btn'))
+            . self::group($backend, $label . '<input class="rex-input" type="text" id="' . escape($id) . '" name="' . escape($name) . '" value="' . escape($value) . '" placeholder="' . I18n::msg('fluid_picker_link_placeholder') . '" spellcheck="false">', I18n::rawMsg('fluid_picker_link_title'), 'rex-icon-open-linkmap', I18n::rawMsg('fluid_picker_link_btn'))
             . '</div>'
             . '<span class="blocks-pick__name" data-blocks-pick-name>' . escape($art ? $art->name . ' [' . $art->id . ']' : '') . '</span>'
             . '</div>';

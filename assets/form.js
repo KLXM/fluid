@@ -236,7 +236,7 @@
     scope.querySelectorAll('[data-blocks-pick]').forEach((box) => {
       if (box.dataset.blocksReady) return;
       box.dataset.blocksReady = '1';
-      const input = box.querySelector('input');
+      const input = box.querySelector('input:not([data-blocks-pick-label])');
       const thumb = box.querySelector('[data-blocks-pick-thumb]');
       const label = box.querySelector('[data-blocks-pick-name]');
       // edit/adjust/remove only with a selected file
@@ -259,10 +259,42 @@
           thumb.innerHTML = value && img ? `<img src="${box.dataset.preview.replace(/&amp;/g, '&').replace('__FILE__', encodeURIComponent(value))}" alt="">` : '';
         }
         if (label) label.textContent = /^redaxo:\/\//.test(value) ? name : '';
+        if (pageLabel) pageLabel.value = /^redaxo:\/\/\d+$/.test(value) ? name : '';
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
         changed();
       };
+      // Link fields: switch „Page | Address“ – page: name of the chosen page and „choose“, address: free input
+      const pageLabel = box.querySelector('[data-blocks-pick-label]');
+      const modes = box.querySelector('[data-blocks-pick-modes]');
+      const show = (el, on) => { if (el) { el.hidden = !on; el.classList.toggle('rex-u-hidden', !on); } };
+      let address = /^redaxo:\/\/\d+$/.test(input.value) ? '' : input.value;   // typed address, kept while „Page“ is shown
+      const mode = (m) => {
+        box.dataset.mode = m;
+        modes.querySelectorAll('[data-blocks-pick-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.blocksPickMode === m)));
+        show(pageLabel, m === 'page');
+        show(input, m === 'url');
+        show(box.querySelector('[data-blocks-pick-open]'), m === 'page');
+        show(label, m === 'url');
+      };
+      if (modes && pageLabel) {
+        show(modes, true);
+        mode(box.dataset.mode || 'url');
+        modes.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-blocks-pick-mode]');
+          if (!b || b.dataset.blocksPickMode === box.dataset.mode) return;
+          if (b.dataset.blocksPickMode === 'page') {
+            // the submitted value is the chosen page (or nothing yet)
+            if (!/^redaxo:\/\/\d+$/.test(input.value)) { address = input.value; input.value = ''; pageLabel.value = ''; }
+          } else if (!input.value || /^redaxo:\/\/\d+$/.test(input.value) && address) {
+            input.value = address;
+          }
+          mode(b.dataset.blocksPickMode);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+          changed();
+        });
+      }
       box.querySelector('[data-blocks-pick-open]')?.addEventListener('click', async () => {
         const res = await pick(box.dataset.blocksPick === 'media' ? 'media' : 'link', {
           types: (box.dataset.types || '').split(',').filter(Boolean),

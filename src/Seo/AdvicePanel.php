@@ -35,7 +35,13 @@ final class AdvicePanel
     private static function page(Article $article): string
     {
         $a = Advice::page($article);
-        $h = self::score($a['score']) . '<p class="site-intro">' . I18n::msg('fluid_seo_intro') . '</p>';
+        $count = static fn (string $level): int => count(array_filter($a['hints'], static fn (array $x): bool => $x['level'] === $level));
+        $todo = $count('todo');
+        $tip = $count('tip');
+        // head: score with bar and a short summary; hints grouped and collapsible (open: what is still to do)
+        $h = self::score($a['score'])
+            . '<p class="advice__summary">' . (0 === $todo + $tip ? I18n::msg('fluid_seo_summary_none') : I18n::msg('fluid_seo_summary', $todo, $tip)) . '</p>'
+            . '<p class="site-intro">' . I18n::msg('fluid_seo_intro') . '</p>';
         $groups = ['todo' => I18n::msg('fluid_seo_todo'), 'tip' => I18n::msg('fluid_seo_tips'), 'ok' => I18n::msg('fluid_seo_ok')];
         foreach ($groups as $level => $label) {
             $items = array_values(array_filter($a['hints'], static fn (array $x): bool => $x['level'] === $level));
@@ -46,12 +52,10 @@ final class AdvicePanel
             foreach ($items as $x) {
                 $list .= '<li class="advice__item is-' . $level . '"><b>' . escape($x['topic']) . '</b> ' . escape($x['text']) . '</li>';
             }
-            $list .= '</ul>';
-            $h .= 'ok' === $level ? '<details class="site-more"><summary>' . $label . ' (' . count($items) . ')</summary>' . $list . '</details>'
-                : '<h3 class="site-h">' . $label . ' (' . count($items) . ')</h3>' . $list;
+            $h .= '<details class="advice__group"' . ('todo' === $level ? ' open' : '') . '><summary>' . $label . ' (' . count($items) . ')</summary>' . $list . '</ul></details>';
         }
 
-        return $h . '<p class="help-block">' . I18n::msg('fluid_seo_page_help') . '</p>';
+        return $h . '<p class="advice__actions"><button type="button" class="btn" data-seo-settings>' . I18n::msg('fluid_seo_page_settings') . '</button></p>';
     }
 
     private static function site(Article $article): string
@@ -74,7 +78,10 @@ final class AdvicePanel
     {
         $word = I18n::rawMsg($score >= 85 ? 'fluid_seo_score_great' : ($score >= 65 ? 'fluid_seo_score_good' : 'fluid_seo_score_poor'));
 
-        return '<div class="advice__score" data-level="' . ($score >= 85 ? 'ok' : ($score >= 65 ? 'tip' : 'todo')) . '"><span>' . $score . '</span><small>' . I18n::msg('fluid_seo_score', $word) . '</small></div>';
+        $level = $score >= 85 ? 'ok' : ($score >= 65 ? 'tip' : 'todo');
+
+        return '<div class="advice__score" data-level="' . $level . '"><span>' . $score . '</span><small>' . I18n::msg('fluid_seo_score', $word) . '</small></div>'
+            . '<progress class="advice__bar" data-level="' . $level . '" max="100" value="' . $score . '">' . $score . '/100</progress>';
     }
 
     private static function badge(int $score): string

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht
+
+- **Seiteneinstellungen aufgeräumt:** Die SEO-Felder stehen in aufklappbaren Gruppen wie im Backend – „Suchmaschinen“ (Adresse, Titel, Beschreibung, Art der Seite), „Soziale Netzwerke“ (Bild), „Sichtbarkeit“, „Kanonisch & Weiterleitung“. Gruppen mit Inhalt sind offen; ein ungültiges Feld in einer zugeklappten Gruppe klappt sie beim Speichern auf.
+- **Panel „SEO & KI“:** Punktzahl mit Balken und kurzer Zusammenfassung; „Offen“ aufgeklappt, „Tipps“ und „Gut“ zugeklappt. Der Knopf „Seiteneinstellungen öffnen“ führt direkt zu den Feldern.
+- **Link-Felder mit Umschalter „Seite | Adresse“** (`Form\Picker::link`, überall: Seiteneinstellungen, Website-Einstellungen, Weiterleitungen, Felder vom Typ Link in Elementen und Markierungen): „Seite“ zeigt den Namen der gewählten Seite und „Seite wählen“, „Adresse“ das freie Feld für `/pfad`, `https://…`, `mailto:`, `tel:` oder `#anker`. Die Stellung ergibt sich aus dem Wert; ohne JavaScript bleibt das freie Feld.
+- Link- und Medienfelder nehmen in schmalen Leisten immer die volle Breite ein.
+
 ## 1.0.0-beta.39 – 2026-11-29
 
 - Neuer Extension Point `FLUID_LEGAL_LINKS`: AddOns ergänzen die Links unter „Rechtliches“ (z. B. consent_kit „Datenschutz-Einstellungen“).

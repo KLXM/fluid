@@ -821,6 +821,8 @@
     $('[data-page-cancel]').addEventListener('click', cancel);
     const saveBtn = $('[data-page-save]');
     saveBtn.addEventListener('click', async () => {
+      // invalid fields in a closed group: open it, so the browser can show the message
+      pform.querySelectorAll('details:not([open])').forEach((d) => { if (d.querySelector(':invalid')) d.open = true; });
       if (!pform.reportValidity()) return;
       saveBtn.disabled = true;
       try {
@@ -1324,6 +1326,13 @@
     });
     $('[data-seo-close]').addEventListener('click', () => { qpanel.hidden = true; document.documentElement.classList.remove('blocks-panel-open'); });
     qpanel.addEventListener('click', (e) => {
+      // „Open page settings“: the fields of the hints live there
+      if (e.target.closest('[data-seo-settings]')) {
+        qpanel.hidden = true;
+        document.documentElement.classList.remove('blocks-panel-open');
+        $('[data-page-settings]')?.click();
+        return;
+      }
       const m = e.target.closest('[data-seo-mode]');
       if (!m) return;
       qpanel.querySelectorAll('[data-seo-mode]').forEach((b) => b.setAttribute('aria-selected', String(b === m)));
