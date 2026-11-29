@@ -168,7 +168,7 @@
   const blockbar = h(`
     <div class="bb" hidden>
       <button type="button" class="bb__parent" data-bb-parent hidden title="${et('bb_parent_hint')}">${et('bb_parent')} ›</button>
-      <span class="bb__kind" data-bb-kind hidden>${et('module')}</span><span class="bb__label" data-bb-label draggable="true" title="${et('drag_move')}"></span>
+      <span class="bb__kind" data-bb-kind hidden title="${et('module_pill_hint')}" aria-label="${et('module')}">${et('module_pill')}</span><span class="bb__label" data-bb-label draggable="true" title="${et('drag_move')}"></span>
       <span class="bb__lock" data-bb-lock hidden><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5Zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2Z"/></svg><span data-bb-lock-text>${et('locked')}</span></span>
       <button type="button" data-bb-edit class="bb__main">${et('edit')}</button>
       <button type="button" data-bb-up title="${et('move_up')}" aria-label="${et('move_up')}">↑</button>
@@ -2157,6 +2157,10 @@
   main.addEventListener('mouseover', (e) => {
     if (!panel.hidden) return;
     const sec = e.target.closest('[data-block]');
+    if (sec && sec !== current && !addbtn.hidden) {
+      const a = addbtn.getBoundingClientRect();
+      if (Math.hypot(e.clientX - (a.left + a.width / 2), e.clientY - (a.top + a.height / 2)) < 56) return;
+    }
     if (sec && sec !== current) {
       current = sec;
       place();
@@ -2305,7 +2309,7 @@
     const favs = mods.length > 8 ? (used.length >= 3 ? used : [...used, ...basics.filter((k) => !used.includes(k))]).slice(0, 6) : [];
     const ORDER = cfg.groupOrder || [];   // block groups in the editor's language (Toolbar)
     const rank = (g) => (ORDER.indexOf(g) + 1) || 99;
-    const item = (m, fav = false) => `<button type="button" role="option" class="picker__item${fav ? ' picker__item--fav' : ''}"${m.native ? ' data-native' : ''}${m.frame ? ' data-frame' : ''} data-key="${esc(m.key)}" data-q="${esc((m.label + ' ' + m.help).toLowerCase())}"><strong>${esc(m.label)}</strong>${m.help ? `<span>${esc(m.help)}</span>` : ''}</button>`;
+    const item = (m, fav = false) => `<button type="button" role="option" class="picker__item${fav ? ' picker__item--fav' : ''}"${m.native ? ' data-native' : ''}${m.frame ? ' data-frame' : ''} data-key="${esc(m.key)}" data-q="${esc((m.label + ' ' + m.help).toLowerCase())}"><strong>${esc(m.label)}${m.native ? ` <span class="picker__kind" title="${et('module_pill_hint')}" aria-label="${et('module')}">${et('module_pill')}</span>` : ''}</strong>${m.help ? `<span>${esc(m.help)}</span>` : ''}</button>`;
     list.innerHTML = (favs.length ? `<p class="picker__group picker__group--fav">${et('frequently_used')}</p>` + favs.map((k) => item(mods.find((m) => m.key === k), true)).join('') : '')
       + Object.entries(groups).sort(([a], [b]) => rank(a) - rank(b)).map(([g, ms]) => `<p class="picker__group">${esc(g)}</p>` + ms.map((m) => item(m)).join('')).join('');
     picker.hidden = false;
@@ -3124,7 +3128,12 @@
         return p || values.find((v) => v !== 'normal' && sec.classList.contains(pre + v)) || 'normal';
       };
       const label = side === 'top' ? t('space_top') : t('space_bottom');
-      const sr = handleHost(sec, `position:absolute;left:${side === 'top' ? 116 : 28}px;${side}:-12px;width:72px;height:24px;z-index:30`,
+      // a mask (section dividers of the kit) clips everything outside the section – then the grips go inside,
+      // at the top below the divider (it is pulled up by a negative margin)
+      const cs = getComputedStyle(sec);
+      const masked = (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none';
+      const off = !masked ? -12 : side === 'top' ? Math.max(0, -parseFloat(cs.marginTop) || 0) + 4 : 4;
+      const sr = handleHost(sec, `position:absolute;left:${side === 'top' ? 116 : 28}px;${side}:${off}px;width:72px;height:24px;z-index:30`,
         `<button type="button" class="h h--y" role="slider" aria-orientation="vertical"><span class="g" aria-hidden="true">${ICON_Y}</span><span class="t"></span></button>`);
       const h = sr.querySelector('.h'), tip = sr.querySelector('.t');
       const show = (v) => {

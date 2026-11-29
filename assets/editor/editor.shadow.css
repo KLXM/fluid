@@ -120,7 +120,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .bb button:hover:not(:disabled) { background: rgb(255 255 255 / .14); }
 .bb button:disabled { opacity: .35; cursor: default; }
-.bb__kind { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #f5b83d; color: #1f1600; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.bb__kind, .picker__kind { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #f5b83d; color: #1f1600; font-size: 11px; font-weight: 800; line-height: 1; cursor: help; vertical-align: middle; }
+.bb__kind { margin-left: 6px; }
+.picker__kind { margin-left: 6px; }
 .bb__kind[hidden] { display: none; }
 .bb__label { padding: 0 8px; font-size: 12px; opacity: .75; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb__main { background: var(--accent) !important; color: var(--accent-ink) !important; }
@@ -132,6 +134,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: fixed; z-index: 2147482900; width: 36px; height: 36px; border-radius: 50%;
   border: 2px solid var(--bg); background: var(--accent); color: var(--accent-ink); font-size: 22px; line-height: 1; cursor: pointer;
   box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* the bar and „+“ sit on the page, not in the editor's panels – keep them dark and strong like in light mode */
+  .bb { background: #1c1f27; color: #eceef3; box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 6px 20px rgb(0 0 0 / .35); }
+  .bb__main { background: #4b5bd6 !important; color: #fff !important; }
+  .addbtn { background: #4b5bd6; color: #fff; border-color: #fff; }
 }
 
 /* ------------------------------------------------------------ Sidebar */

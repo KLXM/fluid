@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-beta.46 – 2026-11-30
+
+- **Module erkennbar, kompakter:** Statt „Modul“ trägt die Leiste eines normalen REDAXO-Moduls nur noch ein gelbes „M“; der Tooltip erklärt den Unterschied zu Elementen. Dasselbe „M“ steht in der Auswahl bei den REDAXO-Modulen.
+- **Abschnitte mit Wellen- oder Schrägkante:** Die Greifer für „Abstand oben/unten“ wurden von der Kante (CSS-Maske des Kits) abgeschnitten – sie sitzen bei solchen Abschnitten jetzt innen.
+- **„+“ erreichbar:** Überlappt der nächste Abschnitt den unteren Rand (Wellenkante), sprang die Auswahl auf dem Weg zum „+“ auf den nächsten Block. Nahe am „+“ bleibt die Auswahl jetzt stehen.
+- **Dunkelmodus:** Blockleiste und „+“ bleiben dunkel bzw. kräftig blau statt hell und blass – sie liegen auf der Seite, nicht in den Panels des Editors.
+
 ## 1.0.0-beta.45 – 2026-11-30
 
 - **Module erkennbar:** Die Leiste eines normalen REDAXO-Moduls trägt vor dem Namen das Kennzeichen „Modul“ (Bernstein) – Elemente haben keins.
