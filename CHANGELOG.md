@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta.40 – 2026-11-29
 
 - **Seiteneinstellungen aufgeräumt:** Die SEO-Felder stehen in aufklappbaren Gruppen wie im Backend – „Suchmaschinen“ (Adresse, Titel, Beschreibung, Art der Seite), „Soziale Netzwerke“ (Bild), „Sichtbarkeit“, „Kanonisch & Weiterleitung“. Gruppen mit Inhalt sind offen; ein ungültiges Feld in einer zugeklappten Gruppe klappt sie beim Speichern auf.
 - **Panel „SEO & KI“:** Punktzahl mit Balken und kurzer Zusammenfassung; „Offen“ aufgeklappt, „Tipps“ und „Gut“ zugeklappt. Der Knopf „Seiteneinstellungen öffnen“ führt direkt zu den Feldern.
