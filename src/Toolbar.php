@@ -223,7 +223,10 @@ final class Toolbar
     {
         foreach (BlockModule::all() as $key => $m) {
             if (Template::checkModuleAllowed((string) $article->templateKey, 1, $key)) {
-                return $m::kit()->design()->schema($article);
+                // nothing to style (no kit, or a kit without design tokens): no „Design“ button
+                $design = $m::kit()->design();
+
+                return [] !== $design->tokens() ? $design->schema($article) : null;
             }
         }
 

@@ -1,0 +1,34 @@
+/* Gärtnerei Musterstadt – the whole design of the small website */
+:root { --ink: #1f2a1f; --text: #3d4a3d; --paper: #f4f1ea; --surface: #fff; --accent: #2f6b3b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--text); font: 17px/1.65 system-ui, sans-serif; }
+a { color: var(--accent); }
+h1, h2, h3 { color: var(--ink); line-height: 1.2; }
+
+.site-head, main, .site-foot { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem; }
+.site-head { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; }
+.site-name { margin-right: auto; color: var(--ink); font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+.site-head nav { display: flex; gap: 1.25rem; }
+.site-head nav a { text-decoration: none; }
+.site-foot { color: #6b746b; font-size: .9rem; }
+
+/* module „Text“ */
+.text { background: var(--surface); padding: 1.5rem 1.75rem; border-radius: var(--radius, 14px); margin-block: 1.25rem; }
+
+/* element „Text & Bild“ */
+.text-bild { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; margin-block: 2rem; }
+.text-bild > * { flex: 1 1 18rem; }
+.text-bild img { width: 100%; height: auto; border-radius: var(--radius, 14px); }
+.text-bild--rechts { flex-direction: row-reverse; }
+
+/* element „Aufruf“ */
+.aufruf { background: var(--accent); color: #fff; padding: 2rem; border-radius: var(--radius, 14px); margin-block: 2rem; text-align: center; }
+.aufruf h2 { color: #fff; margin-top: 0; }
+.aufruf a { display: inline-block; padding: .6rem 1.4rem; border-radius: 999px; background: #fff; color: var(--accent); font-weight: 650; text-decoration: none; }
+
+/* columns of the layout element (fluid writes .lay-grid / .lay-col; without a kit the design is ours) */
+.lay-grid { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-block: 1.5rem; }
+.lay-grid > .lay-col { flex: var(--lay-w, 1) 1 16rem; min-width: 0; }
+.lay-col--w1 { --lay-w: 1; } .lay-col--w2 { --lay-w: 2; } .lay-col--w3 { --lay-w: 3; } .lay-col--w4 { --lay-w: 4; }
+.lay-col--w5 { --lay-w: 5; } .lay-col--w6 { --lay-w: 6; } .lay-col--w7 { --lay-w: 7; } .lay-col--w8 { --lay-w: 8; }
+.lay-col--w9 { --lay-w: 9; } .lay-col--w10 { --lay-w: 10; }

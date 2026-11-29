@@ -576,7 +576,8 @@
       const presets = Object.entries(D.presets).map(([k, p]) => `<button type="button" class="dpreset" data-preset="${esc(k)}" title="${esc(p.description)}">
           <span class="dpreset__sw">${sw(p.values.accent || '#000')}${sw(p.values.highlight || '#fff')}${sw(p.values.ink || '#000')}${sw(p.values.background || '#fff')}</span>
           <span class="dpreset__label">${esc(p.label)}</span></button>`).join('');
-      body.innerHTML = scopeBox() + `<details class="dgroup" open><summary>${et('design_presets')}</summary><div class="dpresets">${presets}</div></details>`
+      // presets only when the kit has some (an own kit may bring just its values)
+      body.innerHTML = scopeBox() + (presets ? `<details class="dgroup" open><summary>${et('design_presets')}</summary><div class="dpresets">${presets}</div></details>` : '')
         + D.groups.map((g, i) => `<details class="dgroup"${i === 0 ? ' open' : ''}><summary>${esc(g.label)}</summary>${g.tokens.map(control).join('')}</details>`).join('')
         + '<div class="dchecks" data-design-checks aria-live="polite"></div>';
     };
@@ -1769,6 +1770,7 @@
           const node = document.adoptNode(el);
           placeNew(node);
           initModules(node.parentElement);
+          emptyHint();
           node.scrollIntoView({ block: 'center', behavior: 'smooth' });
         } else {
           location.reload();
@@ -2170,10 +2172,16 @@
     // on the right of the block like the slice bar in the REDAXO backend – only now, the width depends on label and buttons
     const bw = blockbar.offsetWidth;
     blockbar.style.left = `${Math.max(8, Math.min(innerWidth - bw - 8, r.right - bw - 8))}px`;
-    // „+“ at the bottom edge of the block – for tall blocks at the bottom of the window while the block is visible
+    // Layout: bar above the block when there is room – inside it would cover „+ Block in diese Spalte“ of the last column
+    const isLayout = !!sec.querySelector(':scope > .lay-grid, :scope > .wrap > .lay-grid, .lay-grid[data-lay-w]');
+    if (isLayout && r.top - blockbar.offsetHeight - 6 >= barH + 8) {
+      blockbar.style.top = `${r.top - blockbar.offsetHeight - 6}px`;
+    }
+    // „+“ at the bottom edge of the block – for tall blocks at the bottom of the window while the block is visible;
+    // in a layout at the left edge: the width grips between the columns sit in the middle
     addbtn.hidden = !panel.hidden || r.bottom < barH || r.top > innerHeight;
     addbtn.style.top = `${Math.min(r.bottom - 18, innerHeight - 52)}px`;
-    addbtn.style.left = `${r.left + r.width / 2 - 18}px`;
+    addbtn.style.left = `${isLayout ? r.left + 12 : r.left + r.width / 2 - 18}px`;
   }
   window.addEventListener('scroll', place, { passive: true });
   window.addEventListener('resize', place);
@@ -2306,7 +2314,7 @@
     }
     try {
       await saveAll();
-      const res = await api('add', { module: item.dataset.key, after: insertAfter?.dataset.block || insertAfter?.dataset.recordAdd || 0, col: insertCol });
+      const res = await api('add', { module: item.dataset.key, after: insertAfter?.dataset.block || insertAfter?.dataset.fluidSlice || insertAfter?.dataset.recordAdd || 0, col: insertCol });
       const el = h(res.html);
       placeNew(el);
       initEditables(el);
@@ -2325,6 +2333,21 @@
       hint?.remove();
       return;
     }
+    // only ordinary modules (fluid without elements): not „empty“ – an insert button after the last module
+    const mods = [...main.querySelectorAll('[data-fluid-slice]')];
+    if (mods.length) {
+      if (hint && !('blocksEmptyMods' in hint.dataset)) hint.remove(), hint = null;
+      if (!hint) {
+        hint = document.createElement('div');
+        hint.dataset.blocksEmpty = '';
+        hint.dataset.blocksEmptyMods = '';
+        hint.innerHTML = `<button type="button" data-first>+ ${et('insert_element')}</button>`;
+      }
+      hint.querySelector('[data-first]').onclick = () => openPicker(mods[mods.length - 1]);
+      mods[mods.length - 1].after(hint);
+      return;
+    }
+    if (hint && 'blocksEmptyMods' in hint.dataset) hint.remove(), hint = null;
     if (!hint) {
       hint = document.createElement('div');
       hint.dataset.blocksEmpty = '';

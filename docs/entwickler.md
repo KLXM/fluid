@@ -241,6 +241,33 @@ return static function (ArticleContent $content): void { ?>
 - Kopf, Menü und Fuß des Kits gibt es nur im Seitenrahmen des Kits; im eigenen Template baut man sie selbst (Menü z. B. mit
   navigation_array, siehe README).
 
+## Ohne fluid plus: eigenes Design im Design-Editor
+
+Ohne Kit (`BareKit`) gibt es nichts zu gestalten – der Knopf „Design“ fehlt dann. Damit der Design-Editor die Farben und
+Formen des **eigenen** Templates ändert, genügt ein Kit ohne Ansichten: eine Klasse mit `#[AsFluidKit]` und daneben eine
+`kit.php` mit `design` → `groups` → `tokens`. Jeder Wert wird eine CSS-Variable (`var`), die das eigene Stylesheet nutzt.
+Das Kit ist ohne fluid plus automatisch aktiv (es ist das einzige). Eigene Elemente geben in `kit()` `Kit::active()` zurück
+– ohne Kit ist das `BareKit`.
+
+```php
+#[AsFluidKit('gaertnerei', 'Gärtnerei')]
+final class GaertnereiKit extends Kit {}
+```
+
+```php
+// kit.php neben der Klasse
+return ['design' => ['groups' => [
+    ['id' => 'farben', 'label' => 'Farben', 'tokens' => [
+        ['name' => 'accent', 'label' => 'Akzent', 'type' => 'color', 'var' => '--accent', 'default' => '#2f6b3b'],
+    ]],
+]]];
+```
+
+Das Stylesheet steht im Template **vor** `KitHead::render()`, damit die Werte des Design-Editors gewinnen. Den
+Design-Bereich ganz abschalten: `FLUID_EDITOR_CONFIG` mit `design` = `null`
+(`Extension::register('FLUID_EDITOR_CONFIG', static fn (ExtensionPoint $ep): array => ['design' => null] + (array) $ep->subject);`).
+Vollständiges Beispiel: `examples/ohne-kit/`.
+
 ## Eigene Kits
 
 Ein Kit bestimmt die Gestaltung der ganzen Website: Seitenrahmen, CSS, Ausgabe der Blöcke, Design-Optionen. fluid selbst

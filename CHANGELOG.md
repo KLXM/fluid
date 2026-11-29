@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0-beta.42 – 2026-11-29
+
+Gefunden beim Nachbauen einer kleinen Website nur mit fluid (ohne fluid plus):
+
+- **Seiten mit normalen Modulen:** Statt „Diese Seite hat noch keine Blöcke“ steht unter dem letzten Modul „+ Element oder Modul einfügen“ – normale Module zählten bisher nicht als Inhalt.
+- **Einfügen nach einem Modul:** Ein fluid-Element, das nach einem normalen Modul eingefügt wird, landet jetzt dort – bisher ganz oben.
+- **Spalten:** Die Leiste eines Layouts steht über dem Layout, wenn oben Platz ist, und das runde „+“ links – sie verdeckten „+ Block in diese Spalte“ bzw. den Griff zwischen den Spalten.
+- **Design:** Der Knopf „Design“ erscheint nur, wenn das aktive Kit Design-Werte hat (ohne Kit öffnete er eine leere Seitenleiste); „Vorlagen“ nur, wenn es welche gibt. Neu in der Entwickler-Referenz: eigenes Kit nur mit Design-Werten für das eigene Template, Design-Bereich abschalten über `FLUID_EDITOR_CONFIG`.
+- **Selbsttest:** „List templates“ prüft nur, wenn es das Element „Datenliste“ gibt (fluid plus) – ohne fluid plus schlug der Selbsttest fehl.
+- **Beispiel `examples/ohne-kit/`:** die Dateien der Anleitung „fluid ohne fluid plus“ – Template, Stylesheet, Modul, Elemente, Spalten und ein Kit nur für den Design-Editor.
+
 ## 1.0.0-beta.41 – 2026-11-29
 
 - **fluid ohne fluid_plus:** Keine Stelle verlangt mehr fluid_plus. „Erste Schritte“ zeigt „Mit Beispielseiten starten“ nur, wenn ein Kit Demo-Inhalte mitbringt, sonst einen Hinweis; „Leere Startseite“ nutzt das Template „fluid“ nur, wenn es da ist, sonst das Standard-Template des Projekts (bisher entstand ohne fluid_plus eine Seite mit fehlendem Template). `fluid:demo` meldet ohne Demo-Inhalte klar, woher sie kommen.

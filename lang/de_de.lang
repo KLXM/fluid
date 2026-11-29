@@ -1197,6 +1197,7 @@ fluid_js_block_delete_draft = Der Block wird aus dem Entwurf entfernt.
 fluid_js_frequently_used = Häufig verwendet
 fluid_js_no_blocks = Diese Seite hat noch keine Blöcke.
 fluid_js_insert_first_block = Ersten Block einfügen
+fluid_js_insert_element = Element oder Modul einfügen
 fluid_js_copy_content_from = Inhalt aus {0} übernehmen
 fluid_js_ie_place_hint = Nur an dieser Stelle: Effekt, Darstellung im Rahmen, Ausschnitt
 fluid_js_ie_place = Hier anpassen
