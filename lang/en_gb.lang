@@ -1197,7 +1197,6 @@ fluid_js_block_delete_draft = The block will be removed from the draft.
 fluid_js_frequently_used = Frequently used
 fluid_js_no_blocks = This page has no blocks yet.
 fluid_js_insert_first_block = Insert first block
-fluid_js_insert_element = Insert element or module
 fluid_js_copy_content_from = Copy content from {0}
 fluid_js_ie_place_hint = Only here: effect, fit in frame, crop
 fluid_js_ie_place = Adjust here

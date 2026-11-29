@@ -2164,6 +2164,10 @@
       : ro ? t('lock_hint') : t('lock_hint_allowed');
     $('[data-bb-edit]').toggleAttribute('data-noperm', !!ro);
     $('[data-bb-delete]').toggleAttribute('data-noperm', !!ro);
+    // ordinary module: edit, move, insert after and delete – no online switch, no copy menu
+    const plain = sec.hasAttribute('data-plain');
+    st.hidden = plain;
+    $('[data-bb-more]').hidden = plain;
     if (ro) st.setAttribute('data-noperm', '');
     const sib = siblings(sec);
     const i = sib.indexOf(sec);
@@ -2188,7 +2192,9 @@
 
   const target = () => (panel.hidden ? current : panelBlock);
 
-  $('[data-bb-edit]').addEventListener('click', () => target() && openPanel(target()));
+  // ordinary module: its own form (button „✎ … bearbeiten“), fluid block: the sidebar of fluid
+  const editBlock = (sec) => (sec.hasAttribute('data-plain') ? sec.querySelector(':scope > .fluid-mod__btn')?.click() : openPanel(sec));
+  $('[data-bb-edit]').addEventListener('click', () => target() && editBlock(target()));
 
   async function move(dir) {
     const sec = target();
@@ -2321,7 +2327,7 @@
       emptyHint();
       el.scrollIntoView({ block: 'center', behavior: 'smooth' });
       select(el);
-      if (!el.dataset.readonly) openPanel(el);
+      if (!el.dataset.readonly) editBlock(el);
     } catch (err) {
       say(err.message, true);
     }
@@ -2333,21 +2339,6 @@
       hint?.remove();
       return;
     }
-    // only ordinary modules (fluid without elements): not „empty“ – an insert button after the last module
-    const mods = [...main.querySelectorAll('[data-fluid-slice]')];
-    if (mods.length) {
-      if (hint && !('blocksEmptyMods' in hint.dataset)) hint.remove(), hint = null;
-      if (!hint) {
-        hint = document.createElement('div');
-        hint.dataset.blocksEmpty = '';
-        hint.dataset.blocksEmptyMods = '';
-        hint.innerHTML = `<button type="button" data-first>+ ${et('insert_element')}</button>`;
-      }
-      hint.querySelector('[data-first]').onclick = () => openPicker(mods[mods.length - 1]);
-      mods[mods.length - 1].after(hint);
-      return;
-    }
-    if (hint && 'blocksEmptyMods' in hint.dataset) hint.remove(), hint = null;
     if (!hint) {
       hint = document.createElement('div');
       hint.dataset.blocksEmpty = '';

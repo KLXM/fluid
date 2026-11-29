@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.43 – 2026-11-29
+
+- **Normale Module wie Elemente:** Gewöhnliche REDAXO-Module bekommen auf der Website die Leiste der Elemente – **Bearbeiten** (öffnet ihr Formular), **verschieben** (↑ ↓), **löschen** und das runde **+** zum Einfügen danach. Ohne Online-Schalter und ohne Kopieren, das bleibt Elementen vorbehalten. Der Knopf „✎ … bearbeiten“ am Modul entfällt. Die API erlaubt Verschieben und Löschen auch für Module (mit Modulrecht).
+- Der Hinweis „Element oder Modul einfügen“ aus beta.42 entfällt dadurch wieder: Seiten mit Modulen haben das „+“ der Leiste.
+
 ## 1.0.0-beta.42 – 2026-11-29
 
 Gefunden beim Nachbauen einer kleinen Website nur mit fluid (ohne fluid plus):

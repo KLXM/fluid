@@ -141,6 +141,9 @@ html.blocks-editing .fluid-mod:hover, html.blocks-editing .fluid-mod.is-editing 
 html.blocks-editing .fluid-mod__btn { position: absolute; z-index: 5; top: 3rem; right: .5rem; padding: .3em .8em; border: 0; border-radius: 999px; background: var(--blocks-accent); color: #fff; font: 600 13px/1.4 system-ui, sans-serif; cursor: pointer; opacity: 0; transition: opacity .15s; }
 html.blocks-editing .fluid-mod:hover > .fluid-mod__btn, html.blocks-editing .fluid-mod.is-editing > .fluid-mod__btn, html.blocks-editing .fluid-mod__btn:focus-visible { opacity: 1; }
 html:not(.blocks-editing) .fluid-mod__btn { display: none; }
+/* ordinary modules use the bar of the blocks (data-block + data-plain): „Bearbeiten“ there triggers this button */
+html.blocks-editing .fluid-mod[data-plain] > .fluid-mod__btn { display: none; }
+html.blocks-editing .fluid-mod[data-blocks-selected], html.blocks-editing .fluid-mod.is-editing { outline: 2px solid var(--blocks-accent); }
 
 /* „Ziel bearbeiten“ on cards and tiles (TargetEdit, $b->targetEdit(); from KLXM Studio): top right in the card, visible on pointer/focus, always on touch devices. Reset + doubled class against the kits' link rules. */
 :where(:has(>.cms-target-edit)){position:relative}

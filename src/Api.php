@@ -367,7 +367,7 @@ final class Api
      */
     private static function move(Article $article): array
     {
-        [$slice] = self::slice($article);
+        $slice = self::anySlice($article);
         $up = 'up' === Request::post('dir', 'string');
         $rows = Sql::factory()->getArray(
             'SELECT id, data FROM rex_article_slice WHERE article_id = ? AND language_id = ? AND content_section_id = ? AND revision = ? ORDER BY priority',
@@ -438,7 +438,7 @@ final class Api
 
     private static function delete(Article $article, User $user): array
     {
-        [$slice] = self::slice($article);
+        $slice = self::anySlice($article);
         Lock::assert($user, $slice);   // module permission and lock
         $layout = Layout::isLayout($slice);
         ContentHandler::deleteSlice($slice->id);   // column blocks of a layout: FluidAddon (SliceDeleting)
@@ -951,6 +951,12 @@ final class Api
         }
 
         return [$slice, BlockModule::of($slice)];
+    }
+
+    /** Slice of a fluid block or of an ordinary module (move, delete) */
+    private static function anySlice(Article $article): ArticleSlice
+    {
+        return self::reload($article, Request::post('slice', 'int', 0));
     }
 
     private static function reload(Article $article, int $id): ArticleSlice
