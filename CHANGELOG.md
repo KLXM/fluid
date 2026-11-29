@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.38 – 2026-11-29
+
+- **Anweisungen für KI-Assistenten:** `AGENTS.md` (Regeln für Menschen und KI), `CLAUDE.md` und Skills für Entwickler unter `.claude/skills/`: `fluid-block` (eigenes Element als Klasse) und `fluid-kit` (eigenes Kit).
+- Doku auf aktuellem Stand: Das Kit liegt in fluid_plus (`native`, „NativeCSS“ 1.5.0), eigene Kits erben mit `parent: 'native'`; der MCP-Server gehört zu fluid_plus. `fluid:kit:create` nennt `native` als Standard.
+- CI: Der Schritt `check-views` lief ins Leere (Skript liegt mit dem Kit in fluid_plus) und ist entfernt.
+
 ## 1.0.0-beta.37 – 2026-11-29
 
 - Links im Fließtext: Ein eingetippter Pfad der Website (`/news`) führt auf einer englischen Seite zur englischen Fassung (mit klxm/routes ≥ 1.0.0-beta.8). Seitenverweise (`redaxo://ID`) folgen der Sprache wie bisher.

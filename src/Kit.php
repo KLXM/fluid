@@ -32,7 +32,7 @@ use function str_contains;
  *   template.view.php page frame (optional, otherwise the parent kit's)
  *   assets/           CSS, JS, images – fluid publishes them to `assets/fluid-kits/{kit}/`
  *
- * Kits are registered with {@see AsFluidKit} and inherit from a parent kit (default: `fluid`). Whatever a kit does not
+ * Kits are registered with {@see AsFluidKit} and inherit from a parent kit (default: `native`, the kit „NativeCSS“ of fluid_plus). Whatever a kit does not
  * provide itself – kit.php entries, views, template, assets, helper functions – comes from the parent kit. In kit.php
  * its definition is available as `$parent`. Which kit the website uses is set in the website settings
  * ({@see active()}); all block modules appear in the chosen kit, content is kept when switching.

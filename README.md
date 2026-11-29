@@ -18,7 +18,7 @@ dann fehlen nur diese Teile. Alles andere ist eingebaut:
 | Mehrsprachigkeit für Inhalte und Website-Texte | Sprach-Werkzeuge |
 | Entwurf, Versionen mit Vorschau und Vergleich, Aktivität | Versionierung |
 | Formulare in Schritten, Datenlisten, Postfach (auf Basis von YForm) | Formulare |
-| MCP-Server für KI-Werkzeuge | Schnittstellen |
+| MCP-Server für KI-Werkzeuge (fluid_plus) | Schnittstellen |
 
 Optional dazu gibt es [image_editor](https://github.com/KLXM/image_editor), ebenfalls von KLXM,
 zum Zuschneiden und Drehen von Bildern direkt auf der Website, mit Fokuspunkt und eigenem Ausschnitt je Bildformat.
@@ -33,8 +33,8 @@ Für Videos gibt es [video_editor](https://github.com/KLXM/video_editor): Web-Fa
 ---
 
 
-> **Seit 1.0.0-beta.26:** fluid ist der Kern. Die Kits „fluid“ und „NativeCSS“ mit allen Elementen liegen in
-> [fluid_plus](https://github.com/KLXM/fluid_plus) (Namensraum `Klxm\FluidPlus\Kit\…`). Ohne fluid_plus bearbeitet
+> **Seit 1.0.0-beta.26:** fluid ist der Kern. Das Kit „NativeCSS“ mit allen Elementen liegt in
+> [fluid_plus](https://github.com/KLXM/fluid_plus) (Namensraum `Klxm\FluidPlus\Kit\Native`); das frühere Kit „fluid“ ist darin aufgegangen. Ohne fluid_plus bearbeitet
 > fluid die Module und Templates des Projekts.
 ## Inhalt
 
@@ -77,14 +77,14 @@ Für Videos gibt es [video_editor](https://github.com/KLXM/video_editor): Web-Fa
   Akzent- oder eigener Farbe, Originalgröße) und Ausschnitt mit Zoom – das Bild im Medienpool bleibt unverändert.
 - **Design:** fertige Design-Vorlagen (u. a. „REDAXO · Blau“) oder Farben, Schriften und Formen einzeln – mit
   Kontrastprüfung, live auf der Seite
-- **Kits:** zwei Gestaltungen zur Wahl – „Fluid“ und „NativeCSS“ (auf Basis von [NativeCSS](https://github.com/skerbis/nativecss)),
-  umschaltbar unter Website → Kit; die Inhalte bleiben. Eigene Kits erben von „Fluid“ (Entwickler-Referenz).
-  Im Kit „NativeCSS“ zusätzlich: Video- und Audio-Player mit Kapiteln und Playlist, Kennzahlen, die hochzählen, und je
+- **Kits:** mit fluid_plus das Kit „NativeCSS“ (auf Basis von [NativeCSS](https://github.com/skerbis/nativecss)); weitere
+  Kits sind umschaltbar unter Website → Kit, die Inhalte bleiben. Eigene Kits erben von „NativeCSS“ (`parent: 'native'`,
+  Entwickler-Referenz). Im Kit „NativeCSS“: Video- und Audio-Player mit Kapiteln und Playlist, Kennzahlen, die hochzählen, und je
   Abschnitt ein **Einblend-Effekt** (Keiner · Sanft einblenden · Von unten · Kreis · Vorhang) – NativeCSS lädt nur, was
-  die Seite braucht; aktualisieren mit `fluid:kit:ncss-update` (danach `php bin/console migrate`). Stand: NativeCSS 1.4.0. Nur im Kit „NativeCSS“ außerdem:
+  die Seite braucht; aktualisieren mit `fluid:kit:ncss-update` (danach `php bin/console migrate`). Stand: NativeCSS 1.5.0. Außerdem:
   „Text + Bild“ mit der Darstellung **Morphing beim Scrollen** (das Bild startet groß und rückt zur Seite, der Text
   erscheint daneben; bei „Bewegung reduzieren“ statisch) – ebenso „Video & Audio“ mit stummem Video in Schleife und
-  Pause-Schalter. Karten lassen sich in beiden Kits **hervorheben** (Rahmen und Hinweis wie „Empfohlen“) und **nach
+  Pause-Schalter. Karten lassen sich **hervorheben** (Rahmen und Hinweis wie „Empfohlen“) und **nach
   Kategorie filtern** (ebenso die Datenliste); Datenlisten als Tabelle sind **sortierbar**, Pakete gibt es auch als
   **Preisliste (Speisekarte)**. Im Kit „NativeCSS“ erscheinen Preistabelle, Zeitleiste und Kundenstimmen im Stil von
   NativeCSS.
@@ -123,7 +123,7 @@ Für Videos gibt es [video_editor](https://github.com/KLXM/video_editor): Web-Fa
 Stellen, YForm-Tabellen und -Formulare als Klassen, Textformate als kurze Liste in der `kit.php` des Kits, Formate anderer
 AddOns per `#[AsTiptapStyles]` ([Textformate im Kit](docs/entwickler.md#textformate-im-kit)) – mehr in der [Entwickler-Referenz](docs/entwickler.md).
 
-| Textformate im Kit „fluid“ | Listen und Buttons im Kit „NativeCSS“ |
+| Textformate im Kit „NativeCSS“: Blockformate und Hinweise | Listen und Buttons von NativeCSS |
 |---|---|
 | ![Blockformate mit großer Überschrift, Hinweis-Boxen und Dachzeile direkt auf der Seite](docs/bilder/text-formate.jpg) | ![Listenformate Punkte, Striche und Trennlinien von NativeCSS](docs/bilder/text-native.jpg) |
 
@@ -344,41 +344,9 @@ location / {
 
 ## KI-Werkzeuge anbinden (MCP)
 
-fluid bringt einen **MCP-Server** mit (Model Context Protocol). Damit können KI-Werkzeuge wie Claude, ChatGPT oder
-Cursor deine Website lesen und, wenn du es erlaubst, Inhalte bearbeiten. Alles ist zunächst **aus**.
-
-1. Im Backend **AddOns → fluid → MCP** öffnen und **„MCP-Server einschalten“**.
-2. Unter **Zugangsschlüssel** einen Schlüssel erzeugen:
-   - **Handelt als Benutzer:** Dessen Rechte gelten (Struktur, Module, Veröffentlichen). Am besten legst du dafür
-     einen eigenen REDAXO-Benutzer mit passender Rolle an.
-   - **Darf:** „nur lesen“ oder „lesen und ändern“. Änderungen landen immer im **Entwurf**. Live geht erst
-     „Veröffentlichen“, entweder durch dich auf der Website oder durch einen Schlüssel mit **„darf veröffentlichen“**.
-   - Der Schlüssel erscheint nur einmal, zusammen mit dem fertigen Befehl für Claude Code
-     (`claude mcp add --transport http fluid https://…/fluid-mcp --header "Authorization: Bearer …"`) und einer
-     JSON-Vorlage für andere Programme.
-3. **Datentabellen** (YForm) gibst du einzeln frei: kein Zugriff, lesen, oder lesen und ändern.
-4. **Öffentlicher Zugang** (optional, ohne Schlüssel): Du entscheidest, was jeder lesen darf:
-   - veröffentlichte Seiten,
-   - die Suche,
-   - den Blog,
-   - einzelne Tabellen.
-   Entwürfe und Schreiben gibt es dort nie, und je IP sind höchstens 60 Anfragen in 5 Minuten möglich.
-
-Werkzeuge:
-
-| Werkzeug | Was es tut | Wer |
-|---|---|---|
-| `site_overview` | Name, Adresse, Sprachen, Blogs, Tabellen, Rechte des Zugangs | alle |
-| `list_pages` · `get_page` | Seitenbaum · Seite mit Blöcken (Entwurf oder live) | alle (öffentlich: nur online/live) |
-| `search` · `list_posts` | Suche · Blog-Beiträge | alle, wenn freigegeben |
-| `list_block_types` | Blocktypen mit Feldern | Schlüssel |
-| `list_entries` · `get_entry` | Einträge freigegebener Tabellen | Schlüssel, öffentlich nur freigegebene Tabellen |
-| `update_block` · `add_block` · `move_block` · `set_block_online` · `delete_block` | Blöcke bearbeiten (im Entwurf) | Schlüssel „lesen und ändern“ |
-| `create_page` · `save_entry` | Seite anlegen (offline) · Eintrag anlegen/ändern | Schlüssel „lesen und ändern“ |
-| `publish_page` | Entwurf veröffentlichen | Schlüssel mit „darf veröffentlichen“ |
-
-Jede Änderung erscheint im **Verlauf** (Aktivität und Versionen) wie eine Änderung auf der Website. Rich-Text läuft
-durch denselben Filter wie die Ausgabe, Bilder im Fließtext gibt es nicht.
+Der **MCP-Server** (Model Context Protocol, Endpunkt `/fluid-mcp`) gehört seit 1.0.0-beta.27 nicht mehr zu fluid,
+sondern zu [fluid_plus](https://github.com/KLXM/fluid_plus) (`Klxm\FluidPlus\Mcp`). Eingeschaltet und mit
+Zugangsschlüsseln versehen wird er dort im Backend unter **fluid plus → MCP**. Ohne fluid_plus gibt es keinen MCP-Server.
 
 ## Geplant: Anbindung an das API-AddOn
 
@@ -402,7 +370,7 @@ REDAXO.
 - **Blöcke werden gegen das Feldschema von fluid geprüft.** Die Slice-Endpunkte der API kennen die Felder von
   fluid-Blöcken nicht (sie stehen im Kit, nicht als Feld-Attribute des Cores) und schreiben `data` ungeprüft – die
   fluid-Routen prüfen wie der Editor.
-- **MCP darauf aufbauen:** Langfristig nutzt der MCP-Server von fluid dieselben Routen, statt eine zweite
+- **MCP darauf aufbauen:** Langfristig nutzt der MCP-Server (in fluid_plus) dieselben Routen, statt eine zweite
   Schnittstelle zu pflegen.
 
 **Todo**
@@ -420,7 +388,7 @@ REDAXO.
       OpenAPI-Beschreibung beschreiben; Varianten unter `/api/backend/…` mit den Rechten des Benutzers (Struktur,
       Module, „darf veröffentlichen“).
 - [ ] Gewöhnliche REDAXO-Module bleiben bei den Slice-Endpunkten der API (die prüfen wie das Backend).
-- [ ] MCP-Server: Werkzeuge schrittweise auf die API-Routen umstellen; danach prüfen, was vom eigenen Zugang
+- [ ] MCP-Server (fluid_plus): Werkzeuge schrittweise auf die API-Routen umstellen; danach prüfen, was vom eigenen Zugang
       (`/fluid-mcp`, eigene Schlüssel) übrig bleibt.
 - [ ] Doku: Abschnitt „API“ in dieser README und in der Entwickler-Referenz; Changelog.
 
@@ -455,7 +423,7 @@ Alles Technische steht in der **[Entwickler-Referenz](docs/entwickler.md)**:
 
 - eigene Blöcke wie Module des Cores: Feld-Attribute des Cores (`#[Text]`, `#[MediaPicker]`, `#[Collection]` …), dazu
   Felder nur von fluid (`#[RichText]`, `#[Link]` …) und `output()` – alle Felder und Block-Optionen
-- eigene Kits: erben vom Kit fluid und ersetzen nur CSS, Views oder Template (`fluid:kit:create`), Auswahl unter
+- eigene Kits: erben vom Kit „NativeCSS“ (`parent: 'native'`) und ersetzen nur CSS, Views oder Template (`fluid:kit:create`), Auswahl unter
   Website → Kit, Inhalte bleiben beim Wechsel
 - Extension Points (`FLUID_BLOCK_DEFINITION`, `FLUID_BLOCK_VIEW`, `FLUID_SETTINGS_SCHEMA` …)
 - YForm: Formulare in Schritten, Datenliste, YForm-Feld „Fluid-Blöcke“, Postfach
@@ -518,11 +486,11 @@ MIT – siehe [LICENSE](LICENSE).
 - Konzept und Teile des Codes aus [KLXM Studio](https://github.com/KLXM-Opensource/studio) (MIT)
 - [REDAXO](https://redaxo.org) und [YForm](https://github.com/yakamara/yform) von Yakamara und der REDAXO-Community
 - Symbole: [Phosphor Icons](https://phosphoricons.com) (MIT) · Schriften: SIL Open Font License (Lizenzen in `assets/fonts/`)
-- Demo-Medien: Kurzfilm, Untertitel, Kapitel und Musik (`ncss-*` in `kits/fluid/demo/media/` in fluid_plus) aus der Demo von
+- Demo-Medien: Kurzfilm, Untertitel, Kapitel und Musik (`ncss-*` in `kits/native/demo/media/` in fluid_plus) aus der Demo von
   [NativeCSS](https://github.com/skerbis/nativecss) – für NativeCSS erzeugt (gerenderte Szenen, synthetisierte Musik,
   eigene Untertitel), MIT, © Thomas Skerbis / KLXM Crossmedia; Herkunft in `demo/assets/media/README.md` von NativeCSS; Foto Wohnzimmer: Curtis Adams,
   [Pexels](https://www.pexels.com/photo/empty-living-room-6835103/) (Pexels-Lizenz), „Vorher“ für die Demo flau bearbeitet
 - Karten: [MapLibre GL JS](https://maplibre.org) (BSD-3), [OpenFreeMap](https://openfreemap.org), Daten © OpenStreetMap-Mitwirkende (ODbL)
 - Suche: [Loupe](https://github.com/loupe-php/loupe) (MIT)
-- Kit „NativeCSS“: [NativeCSS](https://github.com/skerbis/nativecss) von Thomas Skerbis / KLXM Crossmedia (MIT, unverändert in `kits/native/assets/ncss/`, Stand in `VERSION.txt` – 1.4.0, aktualisieren mit `fluid:kit:ncss-update`; Schriften der Darstellungs-Einstellungen unter SIL Open Font License, `ncss/fonts/*/OFL.txt`)
+- Kit „NativeCSS“: [NativeCSS](https://github.com/skerbis/nativecss) von Thomas Skerbis / KLXM Crossmedia (MIT, in `kits/native/assets/ncss/` von fluid_plus, Stand in `VERSION.txt` – 1.5.0, bis auf eine lokale Änderung an `js/video-player.js` unverändert; aktualisieren mit `fluid:kit:ncss-update`; Schriften der Darstellungs-Einstellungen unter SIL Open Font License, `ncss/fonts/*/OFL.txt`)
 - Das REDAXO-Logo in der Demo gehört dem REDAXO-Projekt; es kommt aus dem Core und wird nur in der Demo verwendet.

@@ -235,28 +235,29 @@ return static function (ArticleContent $content): void { ?>
   (`PageSettings::override()`). Der Kopf darf also vor dem Inhalt stehen. Kein eigenes `<title>`: das schreibt `render()`.
 - `KitHead::htmlAttributes()` – Klassen des Designs an `<html>` (Palette, Kopf, Knöpfe …) und `data-fluid-classes` für die
   Vorschau der Design-Leiste.
-- Was im Kopf steht, bestimmt das aktive Kit: `Kit::head()` (Kit fluid), überschrieben vom Kit „NativeCSS“ (Cascade
-  Layers). Ein eigenes Kit überschreibt `head()` nur, wenn es einen anderen Aufbau braucht; die Helfer `titleTags()`,
-  `stylesheets()` und `script()` stehen bereit. Beide mitgelieferten Seitenrahmen nutzen `KitHead` selbst.
-- Kopf, Menü und Fuß des Kits gibt es nur im Template von fluid; im eigenen Template baut man sie selbst (Menü z. B. mit
+- Was im Kopf steht, bestimmt das aktive Kit: `Kit::head()` (Standard), überschrieben vom Kit „NativeCSS“
+  (`NativeKit::head()`, Cascade Layers). Ein eigenes Kit überschreibt `head()` nur, wenn es einen anderen Aufbau braucht;
+  die Helfer `titleTags()`, `stylesheets()` und `script()` stehen bereit. Der Seitenrahmen des Kits „NativeCSS“ nutzt `KitHead` selbst.
+- Kopf, Menü und Fuß des Kits gibt es nur im Seitenrahmen des Kits; im eigenen Template baut man sie selbst (Menü z. B. mit
   navigation_array, siehe README).
 
 ## Eigene Kits
 
-Ein Kit bestimmt die Gestaltung der ganzen Website: Seitenrahmen, CSS, Ausgabe der Blöcke, Design-Optionen. fluid bringt
-das Kit `fluid` mit. Weitere Kits liegen im Projekt oder kommen als Composer-Paket; welches gilt, wählen Admins unter
-**Website → Kit** (der Reiter erscheint, sobald es mehr als ein Kit gibt).
+Ein Kit bestimmt die Gestaltung der ganzen Website: Seitenrahmen, CSS, Ausgabe der Blöcke, Design-Optionen. fluid selbst
+bringt kein Kit mit; ohne Kit bearbeitet es die Module und Templates des Projekts (`BareKit`). fluid_plus liefert genau ein
+Kit: **`native`** („NativeCSS“, `kits/native/`, Standard `Kit::DEFAULT`). Weitere Kits liegen im Projekt oder kommen als
+Composer-Paket; welches gilt, wählen Admins unter **Website → Kit** (der Reiter erscheint, sobald es mehr als ein Kit gibt).
 
-Mitgeliefert sind zwei Kits: **`fluid`** (Grund-Kit) und **`native`** („NativeCSS“, `kits/native/`). Das zweite ist zugleich
-das Beispiel für ein abgeleitetes Kit: eigener Seitenrahmen und eigene Views für Einstieg, Karten, Text + Bild,
-Handlungsaufruf und FAQ mit den Komponenten von [NativeCSS](https://github.com/skerbis/nativecss); alle übrigen Blöcke
-und seltene Varianten kommen von `fluid`. Die Reihenfolge der Cascade Layers (`tokens, reset, base` von NativeCSS, dann
-das Grund-CSS von fluid als Layer `fluid`, dann `helpers, components`, dann `native`) steht in `kits/native/template.view.php`,
-die Brücke von der Design-Leiste (`--f-…`) zu den Tokens von NativeCSS (`--ncss-…`) in `assets/css/native.css`.
+Das Kit „NativeCSS“ baut auf [NativeCSS](https://github.com/skerbis/nativecss) auf: `src/Module/` (Blockklassen), `views/`,
+`kit.php`, `design.php`, `functions.php`, `lang/`, `demo/media/`. Das frühere Kit „fluid“ ist darin aufgegangen
+(Grund-Definition `base.php`, Views `views/base/`, Grund-CSS `assets/css/site.css`). Die Reihenfolge der Cascade Layers
+(`tokens, reset, base` von NativeCSS, dann das Grund-CSS der Elemente als Layer `fluid`, dann `helpers, components`, dann
+`native`) steht in `NativeKit::head()` (`kits/native/src/NativeKit.php`), die Brücke von der Design-Leiste (`--f-…`) zu den
+Tokens von NativeCSS (`--ncss-…`) in `assets/css/native.css`.
 
 **Inhalte bleiben beim Wechsel.** Die Block-Module (`fluid.hero`, `fluid.cards` …) gehören zu keinem Kit, sie zeigen
-sich im gewählten. Jedes Kit erbt von einem Eltern-Kit (Standard `fluid`) und bringt nur mit, was es ändert – alle
-Blöcke sind also immer da, und Updates von fluid kommen beim abgeleiteten Kit mit an.
+sich im gewählten. Eigene Kits erben vom Kit `native` (`parent: 'native'`) und bringen nur mit, was sie ändern –
+alle Blöcke sind also immer da, und Updates von fluid_plus kommen beim abgeleiteten Kit mit an.
 
 ### Anlegen
 
@@ -268,7 +269,7 @@ Legt `src/Kit/Nature/` im Projekt an:
 
 | Datei | |
 |---|---|
-| `NatureKit.php` | Anmeldung: `#[AsFluidKit('nature', 'Nature', parent: 'fluid')] final class NatureKit extends Kit {}` |
+| `NatureKit.php` | Anmeldung: `#[AsFluidKit('nature', 'Nature', parent: 'native')] final class NatureKit extends Kit {}` |
 | `kit.php` | Definition – nur, was vom Eltern-Kit abweicht (`$parent` steht bereit) |
 | `assets/css/kit.css` | eigenes CSS, geladen nach Grund- und Block-CSS des Eltern-Kits |
 | `views/hero.php` … | mit `--view` kopierte Views zum Anpassen |
@@ -279,8 +280,8 @@ Legt `src/Kit/Nature/` im Projekt an:
 Jede Datei im Kit-Ordner ersetzt die gleichnamige des Eltern-Kits, alles andere gilt von dort:
 
 - `views/{typ}.php` – Ausgabe eines Blocktyps (`$b` = Block, `$d` = Daten, wie beim eigenen Block); die Felder stehen
-  in den Blockklassen (`kits/fluid/src/Module/` in fluid_plus)
-- `template.view.php` – Seitenrahmen (Kopf, Menü, Fuß); Vorlage ist `kits/fluid/src/FluidTemplate.view.php` in fluid_plus
+  in den Blockklassen (`kits/native/src/Module/` in fluid_plus)
+- `template.view.php` – Seitenrahmen (Kopf, Menü, Fuß); Vorlage ist `kits/native/template.view.php` in fluid_plus
 - `head()` in der Kit-Klasse – Inhalt des Seitenkopfs (Styles, Skripte), siehe [Eigenes Template](#eigenes-template)
 - `assets/…` – einzelne Dateien, z. B. `assets/css/b-cards.css` statt der des Eltern-Kits
 - `functions.php` – zusätzliche Hilfsfunktionen (die des Eltern-Kits sind schon geladen)
@@ -325,10 +326,10 @@ die Formate seines Eltern-Kits. Jede Angabe ist `Klasse => Bezeichnung`:
 
 Der Editor bietet genau diese Formate an (Menüs „Blockformat“, „Textformat“, Listenformat und Linkformat), und die Ausgabe
 behält nur diese Klassen (`RichText::html()`, `Klxm\Fluid\TextFormats`). Wechselt die Website das Kit, fallen Klassen des
-anderen Kits bei der Ausgabe weg – der Text bleibt. Bilder gibt es im Text nicht. Kit „fluid“: Absatzstile `t-*`,
-Überschrift „Groß“ `h-display`, Farben `c-accent|secondary|muted|success|warning|danger`, Häkchen-Liste `check`, Buttons
-`btn btn--primary|secondary`. Kit „NativeCSS“ ergänzt Farbverlauf für Überschriften, die Listen `ncss-list--dot|dash|divided|steps`
-und nimmt statt der Buttons von fluid `ncss-btn ncss-btn--primary|secondary|ghost`.
+anderen Kits bei der Ausgabe weg – der Text bleibt. Bilder gibt es im Text nicht. Kit „NativeCSS“: aus der
+Grund-Definition (`base.php`) Absatzstile `t-*`, Überschrift „Groß“ `h-display`, Farben
+`c-accent|secondary|muted|success|warning|danger`, Häkchen-Liste `check`; dazu Farbverlauf für Überschriften, die Listen
+`ncss-list--dot|dash|divided|steps` und statt der Buttons `btn btn--primary|secondary` die Buttons `ncss-btn ncss-btn--primary|secondary|ghost`.
 
 **Wie die Formate in den Editor kommen:** fluid meldet sie bei TipTap an wie jedes andere AddOn, als Klasse
 `Tiptap\KitStyles` mit `#[AsTiptapStyles('fluid.kit', 'fluid-Kit', profiles: ['tiptap.fluid'])]`. Formate anderer AddOns und
@@ -379,21 +380,18 @@ Gespeichert wird `tunes.reveal`; `Block::sectionClass()`/`revealAttrs()` setzen 
 Bearbeiten, nicht beim ersten Block, nicht bei „Dezente Animationen“ aus. „Bewegung reduzieren“ regelt das CSS des Kits.
 
 **Darstellungen nur in diesem Kit.** `kit.php` → `blocks` → `media_text` ergänzt „Morphing beim Scrollen“ (`morph`,
-`.ncss-morph`, CSS `css/ncss-morph.css` über `media_text:@morph`). Im Kit fluid fehlt die Darstellung in der Auswahl;
-ein so gespeicherter Block erscheint dort wie „Bild rechts“.
+`.ncss-morph`, CSS `css/ncss-morph.css` über `media_text:@morph`). Einem Kit, das nicht von `native` erbt, fehlt die
+Darstellung in der Auswahl; ein so gespeicherter Block erscheint dort wie „Bild rechts“.
 
 **Darstellung für Besucher.** Website → Kopf, Fuß & Hinweis → „Darstellungs-Knopf für Besucher anzeigen“ (`visitor_prefs`,
-Standard aus, für beide Kits – im Kit fluid mit `kits/fluid/assets → css/prefs.css` als Brücke, siehe unten; `visitor_prefs_fonts` für die Lese-Schriften) gibt im Seitenrahmen `ncss/js/preferences-early.js` und
+Standard aus; `visitor_prefs_fonts` für die Lese-Schriften) gibt im Seitenrahmen `ncss/js/preferences-early.js` und
 `js/prefs-theme.js` synchron vor den Stylesheets aus, dazu `css/ncss-preferences.css` (+ `-fonts.css`), `preferences.js`
 (defer) und `<ncss-preferences settings="…">` zweimal: in der Kopfleiste (breit) und im Menü (schmal). `theme` fehlt in
 `settings`, wenn das Design kein dunkles Schema erlaubt. Die Attribute am `<html>` (`data-theme`, `data-contrast`,
 `data-motion`, `data-text-scale`, `data-ncss-font` …) wirken über NativeCSS; damit auch die Blöcke von fluid folgen:
 Design-Werte mit `'dark' => ['attr' => 'data-theme']` (dunkle Werte bei `dark`, nicht bei `light`), `js/prefs-theme.js`
 setzt `is-dark` bzw. nimmt `has-dark` (bei „Bewegung: Reduziert“ auch `has-motion`) zurück, `native.css` leitet Kontrast und
-Lese-Schrift auf `--f-…` um. Im **Kit fluid** kommen `preferences.js`, `preferences-early.js` und das Bedienfeld-CSS aus dem
-Kit „NativeCSS“; `assets/kits/fluid/css/prefs.css` liefert die Tokens dafür und die Wirkung der Attribute (Kontrast,
-Schrift, Bewegung, Schriftgröße, Textabstände, Links, Fokus), `Design::head(true)` die dunklen Werte auch bei
-Standard-Design. Platz: in den Werkzeugen der Kopfleiste, sobald die Navigation dort steht, sonst im Menü.
+Lese-Schrift auf `--f-…` um. Platz: in den Werkzeugen der Kopfleiste, sobald die Navigation dort steht, sonst im Menü.
 
 **Kopfleiste.** Marke, Menü und Werkzeuge stehen immer in einer Zeile. Ob das Menü hineinpasst, entscheidet NativeCSS
 (ab 1.3) schon ohne JavaScript per Container Query an der Breite der Kopfzeile (`.ncss-topbar-inner` ist Container
@@ -428,10 +426,10 @@ if (!class_exists(Field::class)) {
 #### NativeCSS aktualisieren
 
 ```bash
-# im Repo von fluid, ohne REDAXO
+# im Repo von fluid_plus, ohne REDAXO
 php tools/ncss-update.php --from=../nativecss --dry-run     # zeigen, was sich ändert
-php tools/ncss-update.php --from=../nativecss --ref=v1.4.0  # genau diesen Git-Stand übernehmen
-php tools/ncss-update.php --tag=v1.4.0                      # Release/Tag/Branch von GitHub (Zip)
+php tools/ncss-update.php --from=../nativecss --ref=v1.5.0  # genau diesen Git-Stand übernehmen
+php tools/ncss-update.php --tag=v1.5.0                      # Release/Tag/Branch von GitHub (Zip)
 
 # in einer Installation (schreibt nach kits/native/assets – unter vendor/ nur zum Ausprobieren, --target für die Arbeitskopie)
 php bin/console fluid:kit:ncss-update --from=/pfad/zu/nativecss [--ref=HEAD] [--tag=…] [--target=…/kits/native/assets] [--dry-run]
@@ -473,7 +471,7 @@ beliebigen Paketen unter `vendor/`. Die Dateien des Kits (`kit.php`, `views/`, `
 
 `src/NatureAddon.php` ist eine leere AddOn-Klasse (`final class NatureAddon extends Addon {}`), `src/NatureKit.php` die
 Kit-Klasse, daneben `src/kit.php`, `src/views/` und `src/assets/`. Nach `composer require` und `console migrate` steht
-das Kit in der Auswahl. Ein Kit kann auch von einem anderen Kit als `fluid` erben (`parent: 'nature'`).
+das Kit in der Auswahl. Ein Kit kann auch von einem anderen Kit als `native` erben (`parent: 'nature'`).
 
 ### Kit je Domain
 
@@ -592,7 +590,7 @@ Löschen) in der Seitenleiste mit `fluid[design_full]`; Vorschläge je Tabelle l
 
 Block „Datenliste“ mit Detailansicht → „Einträge im Menü zeigen“ (`menu_entries`: `''` keine, `top`, `two`) und „Höchstens im Menü“
 (`menu_limit`, 1–50, Standard 12). `Klxm\Fluid\Data\MenuEntries::extend()` hängt in `FluidTemplate::menu()` an jede Seite mit
-eingeschalteter Datenliste ihre Einträge als Kinder an (`entry` = ID des Datensatzes) – damit gelten sie in beiden Kits für Kopf- und
+eingeschalteter Datenliste ihre Einträge als Kinder an (`entry` = ID des Datensatzes) – damit gelten sie im Kit „NativeCSS“ für Kopf- und
 Mobilmenü (der Kopf zeigt eine Ebene darunter, das Mobilmenü alle). Zwei Ebenen nur bei Tabellen der Art „Wissen“ (Kapitelbaum), sonst
 die Sortierung der Datenliste. Auf der Detailseite: Eintrag `current`, Übersicht (und Oberkapitel) `active`. Ohne Einstellung bleibt das
 Menü unverändert. Eigene Kits mit eigenem Menü rufen `MenuEntries::items($articleId, $languageId)`.
@@ -898,7 +896,7 @@ Website-Texte (Claim, Hinweisleiste, Fußtext …) pflegt man in „Website“ j
 Eigene Einstellungen werden mit `'translate' => true` im Schema (EP `FLUID_SETTINGS_SCHEMA`) übersetzbar.
 
 Sprachen sind die des Cores (`LanguageHandler`) – angelegt unter Website → Sprachen oder im Backend. Feste Texte des Kits
-(„Menü“, „Öffnungszeiten“ …) schreibt das Kit mit `lt('Text')`; Übersetzungen liegen in `kits/fluid/lang/site/{code}.php`
+(„Menü“, „Öffnungszeiten“ …) schreibt das Kit mit `lt('Text')`; Übersetzungen liegen in `kits/native/lang/site/{code}.php` (fluid_plus)
 (`['Menü' => 'Menu', …]`). Eigene Sprachen oder Änderungen ohne das Kit anzufassen:
 
 ```php
@@ -1027,11 +1025,9 @@ Serien (wiederkehrende Termine mit einzelnen Vorkommen) kennt fluid nicht – je
 ## Fußbereich
 
 - **Handlungsaufruf im Fuß** (Website → Kopf, Fuß & Hinweis: `footer_cta_label`, `footer_cta_link`), getrennt vom Button im Kopf –
-  `fluid_footer_cta()`. Kit fluid: „Spalten“ → unter Claim/Text (`.ftr__action`), „Schlicht“/„Zentriert“ → in der Zeile,
-  „Großer Schriftzug“ → statt des Kopf-Buttons. Kit NativeCSS: unter dem Text (`.nv-footer__action`).
+  `fluid_footer_cta()`. Kit NativeCSS: unter dem Text (`.nv-footer__action`).
 - **Dichte des Fußbereichs** (Design-Token `footer_density`, Klasse `fd-normal|fd-compact`): „Kompakt“ mit weniger Abstand, Links
-  als Zeilen, Adresse einzeilig (`.ftr__address--line`), Touch-Ziele ≥ 2,75 rem. Kit fluid: `css/opt-footer_density-compact.css`
-  (lädt nur bei „Kompakt“), Kit NativeCSS: in `native.css`, Token unter „Form & Raum“.
+  als Zeilen, Touch-Ziele ≥ 2,75 rem. Kit NativeCSS: in `native.css`, Token unter „Form & Raum“.
 - **Kopf weicht dem Fuß:** Ist der Fuß höher als der Bildschirm, gleitet der haftende Kopf mit dem Anfang des Fußes weg
   (View-Timeline `--f-ftr` bzw. `--nv-ftr`, ohne JavaScript); Browser ohne View-Timelines wie bisher.
 
@@ -1121,14 +1117,14 @@ echo Chart::render([
   anzeigen“, auch ohne JavaScript) und einmal je Seite `assets/css/charts.css` und `assets/js/charts.mjs`. Der Lader
   holt die Engine erst in Sichtweite und zeichnet bei Hell/Dunkel neu.
 - **Farben:** `--chart-1` … `--chart-8` (hell), `--chart-d1` … `--chart-d8` (dunkel), Text und Linien aus der Umgebung;
-  Kits setzen `--chart-c1` … `c6` (das Kit fluid nimmt für Reihe 1 die Akzentfarbe).
+  Kits setzen `--chart-c1` … `c6` (das Kit NativeCSS nimmt für Reihe 1 die Akzentfarbe).
 - **Engine tauschen:** Klasse mit `#[AsFluidChartEngine('name')]`, die `ChartEngine` implementiert (`url()` → ES-Modul mit
   `export function render(el, spec, theme) → {update, resize, dispose, image?}`), gewählt in `Project::configure()`:
   `Chart::$config = new ChartConfig(engine: 'name')`. Vorlage: `resources/js/charts-echarts.mjs` (Quelle des Bundles
   `assets/vendor/echarts/charts-echarts.mjs`, Apache ECharts, Apache-2.0, nur Linie/Balken/Torte, Canvas).
 - **Datenquellen:** statische Methode mit `#[AsFluidChartSource('key', 'Bezeichnung')]`, die `labels` und `series` liefert
   (optional `type`, `format`, `unit`, `description`) – erscheint im Block „Diagramm“ unter „Daten“, Werte bei jedem
-  Aufruf frisch. Beispiel: `kits/fluid/src/ChartSources.php`.
+  Aufruf frisch. Beispiel: `kits/native/src/ChartSources.php` in fluid_plus.
 - **Block „Diagramm“** (`fluid.chart`): Art, Daten (von Hand oder Quelle), Beschriftungen je Zeile, Reihen als
   `Collection` (Werte mit `;` oder Zeilenumbruch, `Chart::number()` liest „1.250“, „12,5“, „3.5“), Zahlen, Einheit,
   Stapeln, Höhe, Tabelle, Satz für Screenreader; Darstellungen „standard“ und „split“.
@@ -1161,33 +1157,10 @@ Sprache und Fassung die letzten 40 (`Versions::KEEP`):
 
 ## MCP-Server
 
-`src/Mcp/` – Model Context Protocol über „Streamable HTTP“, zustandslos, JSON-Antworten (Aufbau wie in KLXM Studio).
-
-- Endpunkt `POST /fluid-mcp`. Ohne schöne Adressen geht `/index.php?fluid_mcp=1`. Der Router reicht die Anfrage an
-  `PACKAGES_INCLUDED` weiter, damit YForm geladen ist.
-- Anmeldung mit `Authorization: Bearer fluid_…` (alternativ `X-Api-Key`).
-  - In `rex_fluid_mcp_token` steht nur der SHA-256-Hash.
-  - Jeder Schlüssel handelt als REDAXO-Benutzer: `Core::setUser()` und `Editing::actAs()`. Dadurch gelten
-    Struktur- und Modulrechte, und Aktivität und Versionen nennen den Benutzer.
-- `Access`: Schlüssel (`read`/`write`, Veröffentlichen nur mit `version[live_version]`) oder öffentlich.
-  - Öffentlich gibt es nur, was der Admin in `fluid` → Config `mcp` freigibt: Seiten, Suche, Blog, Tabellen.
-  - Öffentlich heißt: nur live, ohne Offline-Blöcke, ohne Optionen.
-- `Tools`: Die Liste hängt vom Zugang ab. Werkzeuge ohne Recht erscheinen gar nicht. Fehler der Werkzeuge kommen als
-  `isError` zurück, Ergebnisse als `structuredContent` und als Text.
-- `Content`: Schreiben geht immer in den Entwurf und nutzt dieselben Wege wie der Editor (`BlockOps`, `Versions`,
-  `Activity`, `Api::publish`).
-  - Es werden nur Felder übernommen, die der Blocktyp kennt.
-  - Rich-Text läuft durch `RichText::html`, andere Texte ohne Tags.
-- Grenzen: 300 Anfragen je 5 Minuten und Schlüssel, 60 öffentlich je IP (Dateien im Cache des AddOns).
-  - Der Origin-Header wird geprüft (Schutz vor DNS-Rebinding).
-  - `GET` antwortet mit 405, es gibt keinen SSE-Stream.
-
-Testen ohne KI-Werkzeug:
-
-```bash
-curl -s https://example.org/fluid-mcp -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"site_overview","arguments":{}}}'
-```
+Der MCP-Server liegt in [fluid_plus](https://github.com/KLXM/fluid_plus): `Klxm\FluidPlus\Mcp` (`Server`, `Access`,
+`Tools`, `Content`, `Tokens`), Endpunkt `POST /fluid-mcp` (ohne schöne Adressen `/index.php?fluid_mcp=1`), angemeldet mit
+`#[AsRoutesEndpoint]`, Backend-Seite **fluid plus → MCP**. Der Kern von fluid stellt nur die Wege
+bereit, über die er schreibt (`BlockOps`, `Versions`, `Activity`, `Api::publish`).
 
 ## E-Mail
 
@@ -1435,7 +1408,7 @@ Umbau geht, gelten feste Regeln:
 | Videos und Untertitel | AddOn video_editor (optional) | – | – | ausgelagert |
 | Datenlisten, Formulare, Postfach (YForm) | `src/Data/` | Resolver Detailseiten, Sitemap-Einträge | Routing, Blöcke, YForm | bleibt vorerst im Kern |
 | Blog | `src/Blog/` | Resolver `feed.xml`, RSS im Kopf (`PageMetaResolved`), schema.org | Routing, Seiteneinstellungen | herauslösbar |
-| MCP-Server | `src/Mcp/` | Endpunkt `/fluid-mcp` | Kern (Blöcke, Rechte) | herauslösbar |
+| MCP-Server | fluid_plus `src/Mcp/` | Endpunkt `/fluid-mcp` | Kern (Blöcke, Rechte) | ausgelagert (fluid_plus) |
 | E-Mail (Status, erneut senden, Layout, Aufbewahrung) | `src/Mail/` | Cronjob `fluid_mail_archive_purge` | Core-Mailer, Einstellungen, Kit (Farben) | herauslösbar |
 | Live, Präsenz | `src/Live.php`, `src/PresenceApi.php` | Endpunkte | Kern | bleibt im Kern |
 | Demo | eigenes AddOn [fluid_demo](https://github.com/KLXM/fluid_demo) | Gastzugang | Kern | eigenständig |
@@ -1471,10 +1444,12 @@ Addon-Klasse, `Schema::TABLES` in `getOwnedSchema()`; alles andere hängt schon 
 | `src/` | Namespace `Klxm\Fluid`: Editor-API (`Api`), Blöcke (`BlockModule`, `Block`, `BlockData`), Routing, Blog, Daten (YForm), Medien, Suche |
 | `src/Data/` | YForm-Anbindung: `YFormBridge`, Formular-Baukasten `BuiltForm`, Feld `FluidBlocks`, `RecordBlocks`, `Detail`, Postfach |
 | `src/Field/` | Felder: gleichnamige Unterklassen der Felder des Cores mit Ergänzungen, Felder nur von fluid (`RichText`, `Link` …), `AsFluidBlock`, `BlockSchema` (Schema für fluid aus den Attributen) |
-| `kits/fluid/` | das Grund-Kit: `src/Module/` (Blockklassen mit Feld-Attributen), `views/` (Ausgaben), `kit.php` (Assets, Hintergründe), `design.php` (Design-Tokens, Vorlagen), `functions.php`, `lang/` |
-| `src/Kit.php`, `src/AsFluidKit.php` | Kits: Anmeldung, Auswahl (`Kit::active()`), Vererbung, Assets |
-| `kits/native/` | Kit „NativeCSS“: `template.view.php`, `views/`, `kit.php`, `assets/css/native.css`, NativeCSS in `assets/ncss/`, `src/NcssUpdate.php` (Aktualisierung) |
-| `assets/` | Editor (`editor/`), Formulare (`form.js`), Text-Editor-Plugin für TipTap (`tiptap-fluid.js`), Kit-CSS/JS (`kits/fluid/`), Schriften, MapLibre |
+| `src/Kit.php`, `src/AsFluidKit.php`, `src/BareKit.php` | Kits: Anmeldung, Auswahl (`Kit::active()`, Standard `Kit::DEFAULT` = `native`), Vererbung, Assets; Betrieb ohne Kit |
+| `assets/` | Editor (`editor/`), Formulare (`form.js`), Text-Editor-Plugin für TipTap (`tiptap-fluid.js`), CSS für Karten und Rechtstexte (`css/`), Schriften, MapLibre |
+
+fluid selbst hat keine Kits. Das Kit „NativeCSS“ liegt in fluid_plus unter `kits/native/`: `src/Module/` (Blockklassen mit
+Feld-Attributen), `views/` (Ausgaben), `kit.php` (Assets, Hintergründe), `design.php` (Design-Tokens, Vorlagen), `functions.php`,
+`lang/`, `demo/media/`, `template.view.php`, NativeCSS in `assets/ncss/`, `src/NcssUpdate.php` (Aktualisierung).
 | `examples/` | Vorlagen für eigene Blöcke und YForm-Tabellen |
 | `pages/` | Backend-Seite AddOns → fluid |
 | `tools/video/` | Aufnahme von Demo-Video und Trailer (Playwright + ffmpeg) |
@@ -1498,9 +1473,9 @@ neues. Darin stehen die Commits mit Links. Wer benachrichtigt werden will, beoba
 Repo-Variable `UPSTREAM_NOTIFY` ein (GitHub-Namen, mit Leerzeichen getrennt). Ein Issue schließen heißt: gelesen. Starten
 lässt sich der Wächter auch von Hand (Actions → Upstream-Wächter → Run workflow).
 
-- PHPStan (Stufe 5): mit der PHPStan-Installation des Cores, Pfade `src`, `kits/fluid/src`, `kits/fluid/functions.php`.
-- Ohne REDAXO (auch in der CI): `php tools/check-optional.php` (Klassen auf Basis von YForm mit Guard) und
-  `php tools/check-views.php` (kein Code hinter einem Zeilenkommentar in Views – `<?php $a = 1; // … $b = 2;` verschluckt `$b`).
-- NativeCSS aktualisieren: `php tools/ncss-update.php --from=../nativecss` (siehe [Eigene Kits](#nativecss-aktualisieren)).
+- PHPStan (Stufe 5): mit der PHPStan-Installation des Cores, Pfad `src`.
+- Ohne REDAXO (auch in der CI): `php tools/check-optional.php` (Klassen auf Basis von YForm mit Guard). Die Prüfung der Views
+  (`tools/check-views.php`) und das Aktualisieren von NativeCSS (`tools/ncss-update.php`, siehe
+  [NativeCSS aktualisieren](#nativecss-aktualisieren)) liegen mit dem Kit in fluid_plus.
 - Video: `node tools/video/trailer.mjs` bzw. `redaxo6-demo.mjs` – braucht Playwright, ffmpeg und eine lokale Anmelde-Hilfe
   (`LOGIN=…`), siehe Kopf der Skripte. Nur gegen Testinstallationen.

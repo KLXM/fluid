@@ -7,5 +7,6 @@
 /composer.lock
 .php-cs-fixer.cache
 /.idea/
-/.claude/
+/.claude/*
+!/.claude/skills/
 /.phpunit.cache

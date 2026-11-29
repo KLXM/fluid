@@ -25,7 +25,7 @@ use function is_file;
  *
  * @internal
  */
-#[AsCommand(name: 'fluid:kit:create', description: 'Creates a custom kit in the project that inherits from a kit (default: fluid)')]
+#[AsCommand(name: 'fluid:kit:create', description: 'Creates a custom kit in the project that inherits from a kit (default: native)')]
 final class KitCreateCommand extends AbstractCommand
 {
     public function __invoke(
