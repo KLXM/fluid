@@ -40,8 +40,8 @@ use const PHP_SAPI;
  * (JSON {html}) and replaces [data-live-region] – history, back, focus and announcement ([data-live-count]) included.
  * Without JavaScript they stay normal links and forms. The block checks the parameters itself; fluid_block is reserved.
  *
- * Operation: an open stream occupies a PHP worker – hence short (20 s) and at most MAX_STREAMS at once; beyond that
- * and on the development server (php -S) /fluid-live answers immediately with the versions and a longer retry (= polling).
+ * Operation: by default /fluid-live answers immediately with the versions and a retry (= polling, {@see LiveConfig}). With
+ * `stream: true` the connection stays open – an open stream occupies a PHP worker, hence short (20 s) and at most MAX_STREAMS.
  */
 final class Live
 {
@@ -49,6 +49,8 @@ final class Live
     public const string BLOCK = 'fluid_block';
     private const int MAX_STREAMS = 16;
     private const int SECONDS = 20;
+
+    public static ?LiveConfig $config = null;
 
     private static bool $assets = false;
 
@@ -197,10 +199,10 @@ final class Live
 
     // ------------------------------------------------------------------ Endpunkte
 
-    /** Stream possible? The development server (php -S) usually has only one worker – then polling instead of an open connection */
+    /** Stream wanted and possible? The development server (php -S) usually has only one worker – then polling instead of an open connection */
     private static function streaming(): bool
     {
-        return 'cli-server' !== PHP_SAPI || (int) getenv('PHP_CLI_SERVER_WORKERS') > 1;
+        return (self::$config->stream ?? false) && ('cli-server' !== PHP_SAPI || (int) getenv('PHP_CLI_SERVER_WORKERS') > 1);
     }
 
     /** GET /fluid-live?t=…&t=… (EventSource) – Ereignis „v“: {abo: version} */
@@ -235,7 +237,7 @@ final class Live
         $slot = self::streaming() ? self::slot() : null;
         if (null === $slot) {
             // Polling: versions right away, the browser reconnects after retry
-            echo "retry: 15000\n";
+            echo 'retry: ' . 1000 * max(3, self::$config->poll ?? 10) . "\n";
             $send('v', $versions());
             $send('bye', ['poll' => true]);
             exit;

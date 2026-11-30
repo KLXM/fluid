@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.51 – 2026-11-30
+
+- **Seiten und Bilder warten nicht mehr auf offene Editor-Tabs:** Live-Updates und Anwesenheit halten keine Verbindung mehr offen. Jede belegte einen PHP-Prozess für bis zu 20 Sekunden; bei kleinem PHP-FPM-Pool warteten Bilder und Seiten so lange. Jetzt fragt der Browser alle 10 Sekunden nach. Für Server mit großem Pool: `Live::$config = new LiveConfig(stream: true)`.
+
 ## 1.0.0-beta.50 – 2026-11-30
 
 - **yrewrite statt routes:** fluid bringt kein eigenes Routing mehr mit. yrewrite 3 ist in fluid plus Pflicht, in fluid optional und empfohlen (ohne yrewrite: Adressen des Cores, keine SEO-Felder). Adressen, Domains, SEO-Felder, `sitemap.xml` und `robots.txt` kommen von yrewrite; `YREWRITE_SEO_TAGS` wirkt auch auf den Seitenkopf von fluid. Die Seiteneinstellungen auf der Website schreiben in die Felder von yrewrite (Rechte `yrewrite[seo]`, `yrewrite[url]`) – sie gelten für alle Sprachen einer Seite.
