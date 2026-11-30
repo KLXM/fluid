@@ -8,7 +8,7 @@
 - Eigene Dienst-Adressen (Live, Anwesenheit, Kartenproxy, Kalenderdateien, Rechtstexte) melden sich mit `#[AsFluidEndpoint]` an.
 - Der Editor speichert nicht mehr, wenn sich die Adresse der Seite inzwischen geändert hat (bisher konnte die Änderung auf der Fehlerseite landen).
 - Sprachwechsel auf der Detailseite bleibt beim Datensatz.
-- **Entfällt mit routes:** Reiter „Adressen“, „Websites & Domains“ und „Weiterleitungen“ in der Website-Leiste, Kurzlinks, „SEO & KI“, Domainwechsel mit Anmeldung, llms.txt/Markdown, IndexNow, Seitentyp (vieles davon bringt routes künftig als Ergänzung zu yrewrite). Alte Adressen leitet yrewrite weiter, wenn die Domain es vorsieht. Außerdem entfallen, `route://`-Quellen.
+- **Entfällt mit routes:** Reiter „Adressen“, „Websites & Domains“ und „Weiterleitungen“ in der Website-Leiste, Kurzlinks, „SEO & KI“, Domainwechsel mit Anmeldung, llms.txt/Markdown, IndexNow, Seitentyp (Kurzlinks, „SEO & KI“, Domainwechsel, llms.txt/Markdown und IndexNow gibt es mit dem AddOn routes, jetzt eine Ergänzung zu yrewrite, und fluid plus weiter). Alte Adressen leitet yrewrite weiter, wenn die Domain es vorsieht. Außerdem entfallen, `route://`-Quellen.
 
 ## 1.0.0-beta.49 – 2026-11-30
 

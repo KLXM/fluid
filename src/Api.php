@@ -486,6 +486,8 @@ final class Api
             . self::seoGroups($article, $s, $f)
             // meta schemas of the core for articles and categories (other addons, project) – Extension\Panels
             . Panels::render($article, Editing::user())
+            // further parts of other addons (HTML), e.g. shortlinks of klxm/routes
+            . (string) Extension::dispatch(new ExtensionPoint('FLUID_PAGE_SETTINGS', '', ['article' => $article, 'user' => Editing::user()]))
             . '</div></div>';
 
         return ['html' => $html, 'label' => I18n::rawMsg('fluid_page_settings')];

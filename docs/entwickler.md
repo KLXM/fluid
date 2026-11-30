@@ -519,6 +519,7 @@ Extension::register('FLUID_KIT', static fn (ExtensionPoint $ep) => 'shop.example
 | `FLUID_STRUCTURED_DATA` | JSON-LD (`@graph`) | `article`, `url`, `org`, `lang` | schema.org ergänzen |
 | `FLUID_SITE_TRANSLATIONS` | Übersetzungen (array) | `code` | feste Texte des Kits für eine Sprache ergänzen/ändern |
 | `FLUID_EDITOR_CONFIG` | Einstellungen des Editors | `article`, `user` | Blöcke/Menüpunkte für Rollen ausblenden |
+| `FLUID_PAGE_SETTINGS` | HTML | `article`, `user` | Teile am Ende der Seiteneinstellungen ergänzen (z. B. Kurzlinks) |
 | `FLUID_KIT` | Schlüssel des Kits | – | Kit je Anfrage wählen, z. B. je Domain |
 | `FLUID_DEFAULT_CHANGES` | Änderungen (Kennung => [Typ => [Feld => bisher]]) | – | bestehende Blöcke behalten ihr Aussehen (siehe [Geänderte Standardwerte](#geänderte-standardwerte)) |
 | `FLUID_HOTSPOT_EDITORS` | Liste (`url`, `label`, `title`) | – | weiterer Editor für das Feld „Markierungen“ (siehe [Interaktives Bild](#interaktives-bild)) |

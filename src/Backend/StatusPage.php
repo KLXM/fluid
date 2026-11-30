@@ -55,8 +55,7 @@ final class StatusPage
             ['ok', I18n::rawMsg('fluid_backend_status_kit'), escape($kit->label()) . ' (' . escape($kit->key()) . ')' . (null !== ($parent = $kit->parent()) ? ' – ' . I18n::rawMsg('fluid_backend_status_kit_inherits', escape($parent->label())) : '')
                 . (count(Kit::all()) > 1 ? ' · ' . I18n::msg('fluid_backend_status_kit_available', count(Kit::all())) : '')],
             [Core::getConfig('article_work_version') ? 'ok' : 'warn', I18n::rawMsg('fluid_backend_status_work_version'), Core::getConfig('article_work_version') ? I18n::msg('fluid_backend_status_work_version_on') : I18n::msg('fluid_backend_status_work_version_off')],
-            [$routes > 0 ? 'ok' : 'warn', I18n::rawMsg('fluid_backend_status_routes'), I18n::rawMsg('fluid_backend_status_routes_text', $routes, '<a href="' . escape(Url::frontend() . 'sitemap.xml') . '" target="_blank" rel="noopener">sitemap.xml</a>')],
-            [$primary ? 'ok' : 'info', I18n::rawMsg('fluid_backend_status_primary'), $primary ? escape($primary->host) : I18n::msg('fluid_backend_status_primary_none')],
+            ['ok', I18n::rawMsg('fluid_backend_status_addresses'), I18n::rawMsg('fluid_backend_status_addresses_text', '<a href="' . escape(Url::backendPage('yrewrite/domains')) . '">yrewrite</a>')],
             ['info', I18n::rawMsg('fluid_backend_status_languages'), count(Language::getAll()) . ' (' . escape(implode(', ', array_map(static fn (Language $l) => $l->code . ($l->isOnline() ? '' : ' offline'), Language::getAll()))) . ')'],
             [$mail['configured'] && '' !== $mail['from'] ? 'ok' : 'warn', I18n::rawMsg('fluid_backend_status_mail'), '' !== $mail['error']
                 ? I18n::rawMsg('fluid_backend_status_mail_error', escape($mail['error']))
@@ -64,7 +63,6 @@ final class StatusPage
                 . ($mail['detour'] ? ' · ' . I18n::rawMsg('fluid_backend_status_mail_detour', escape(implode(', ', $mail['detour']))) : '') . ' – ' . I18n::msg('fluid_backend_status_mail_details')],
             [[] !== Dialogs::all() ? 'ok' : 'info', I18n::rawMsg('fluid_backend_status_dialogs'), [] !== Dialogs::all() ? escape(implode(', ', array_map(static fn (AsFluidDialog $d) => $d->key, Dialogs::all()))) . (Dialogs::$problems ? ' · ' . escape(implode('; ', Dialogs::$problems)) : '') : I18n::msg('fluid_backend_status_dialogs_none')],
             [Addon::exists('yform') ? 'ok' : 'info', 'YForm', Addon::exists('yform') ? I18n::msg('fluid_backend_status_yform_ok') : I18n::msg('fluid_backend_status_yform_missing')],
-            [$n404 > 0 ? 'info' : 'ok', I18n::rawMsg('fluid_backend_status_404'), I18n::msg('fluid_backend_status_404_text', $n404)],
         ];
         // Header: summary (traffic light) and link to the website
         $count = array_count_values(array_column($rows, 0)) + ['ok' => 0, 'warn' => 0, 'info' => 0];

@@ -6,6 +6,7 @@ use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
+use Yakamara\YRewrite\YRewrite;
 
 use function header;
 use function ltrim;
@@ -35,6 +36,7 @@ final class Endpoints
             }
             $rest = self::rest($endpoint->path, $path) ?? (null !== $endpoint->param && $request->query->has($endpoint->param) ? '' : null);
             if (null !== $rest) {
+                YRewrite::init();   // addresses in the answer; yrewrite itself may come later
                 [$entry['class'], $entry['method']]($rest);
             }
         }

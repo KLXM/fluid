@@ -145,7 +145,8 @@ final class YRewriteImportCommand extends AbstractCommand
             }
             $forwards += self::forward($domainId, ltrim($old . '/feed.xml', '/'), 0, 0, $page . (str_contains($page, '?') ? '&' : '?') . 'feed=rss') ? 1 : 0;
         }
-        foreach ($sql->getArray("SELECT * FROM rex_routes_redirect WHERE active = 1 AND (expires IS NULL OR expires > NOW()) AND site IN ('', 'main')") as $row) {
+        // with klxm/routes installed the rules simply stay there
+        foreach (class_exists(\Klxm\Routes\Redirects::class) ? [] : $sql->getArray("SELECT * FROM rex_routes_redirect WHERE active = 1 AND (expires IS NULL OR expires > NOW()) AND site IN ('', 'main')") as $row) {
             $source = trim((string) $row['source'], '/');
             $target = (string) $row['target'];
             if (1 === (int) $row['wildcard'] || 410 === (int) $row['code'] || '' === $source) {
