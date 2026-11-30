@@ -85,6 +85,7 @@ final class DemoCommand extends AbstractCommand
         'redaxo6-backend-medienpool.jpg' => ['Backend: Medienpool im Overlay', 'Medienpool als Overlay über dem Backend von REDAXO 6, mit Sprachumschaltung und Medienliste'],
         'redaxo6-backend-linkmap.jpg' => ['Backend: Linkmap', 'Linkmap als Overlay mit Kategorien links und Artikeln rechts'],
         'redaxo6-backend-mobil.jpg' => ['Backend auf dem Telefon', 'Strukturverwaltung von REDAXO 6 auf einem schmalen Bildschirm mit eingeklapptem Menü'],
+        'fluid-kit-bulma.jpg' => ['Beispiel-Kit Bulma', 'Startseite des Beispiel-Kits: „Dieselben Elemente, anderes Framework“ in Türkis, daneben das Foto eines hellen Wohnzimmers'],
         'redaxo6-kit-nature.jpg' => ['Kit „Nature“: Handlungsaufruf', 'Handlungsaufruf im Beispiel-Kit „Nature“ mit sandfarbenem Hintergrund und Blatt über der Dachzeile'],
         // From the demo of NativeCSS (MIT, Thomas Skerbis / KLXM) – video, subtitles, chapters, audio
         'ncss-film.mp4' => ['Kurzfilm: Vier Stimmungen', ''],
