@@ -24,7 +24,9 @@ use function rtrim;
  * the record as it is). fluid only builds the address – resolving it is the rewriter's task; `current` tells fluid
  * which record it found. A field that is missing or empty gives no address: fluid's default applies.
  *
- * @api
+ * Provisional until there is a general solution for REDAXO 6, preferably the URL addon.
+ *
+ * @experimental
  */
 final readonly class RecordUrlPattern implements RecordUrl
 {

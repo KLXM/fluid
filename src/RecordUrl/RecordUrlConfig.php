@@ -15,7 +15,9 @@ namespace Klxm\Fluid\RecordUrl;
  *
  * Without an entry: `{page}?eintrag={id}`. Addons use {@see AsFluidRecordUrl}; the project's entry wins.
  *
- * @api
+ * Provisional until there is a general solution for REDAXO 6, preferably the URL addon.
+ *
+ * @experimental
  */
 final readonly class RecordUrlConfig
 {

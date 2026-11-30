@@ -2301,7 +2301,7 @@ fluid_url_schema_pattern_label = Muster
 fluid_url_schema_pattern_note = {page} Adresse der Seite, {id}, {slug} aus dem Titel, {field:name} Feld des Datensatzes – z. B. {page}/projekt/{slug}. Auflösen muss diese Adresse ein Rewriter.
 fluid_url_schema_pattern_param = Parameter mit der ID
 fluid_url_schema_pattern_param_note = Darin übergibt der Rewriter die ID des gefundenen Datensatzes.
-fluid_url_intro = Datensätze haben die Adresse ?eintrag=ID. Liefert ein Rewriter (URL-AddOn, Virtual URLs, eigener Code) andere Adressen, wählst du hier je Tabelle, wie sie aussehen. Einträge aus dem Code gehen vor.
+fluid_url_intro = Datensätze haben die Adresse ?eintrag=ID. Liefert ein Rewriter (URL-AddOn, Virtual URLs, eigener Code) andere Adressen, wählst du hier je Tabelle, wie sie aussehen. Einträge aus dem Code gehen vor. Diese Schemata sind vorläufig: Sie gelten, bis es für REDAXO 6 eine allgemeine Lösung gibt – bevorzugt das URL-AddOn. Dann wird fluid darauf umgestellt.
 fluid_url_table = Tabelle
 fluid_url_schema = Schema
 fluid_url_settings = Einstellungen

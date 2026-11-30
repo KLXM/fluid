@@ -10,7 +10,9 @@ use Attribute;
  *     #[AsFluidRecordUrl('rex_yf_project')]
  *     final class ProjectUrl implements RecordUrl { … }
  *
- * @api
+ * Provisional until there is a general solution for REDAXO 6, preferably the URL addon.
+ *
+ * @experimental
  */
 #[Attribute(Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
 final readonly class AsFluidRecordUrl

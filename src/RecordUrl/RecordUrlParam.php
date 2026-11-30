@@ -12,7 +12,9 @@ use Redaxo\Core\Http\Request;
  * (`Url::article($page, $language, ['project-id' => 5])`). A rewriter that knows the parameter turns it into a clean
  * address; without one the address works as it is.
  *
- * @api
+ * Provisional until there is a general solution for REDAXO 6, preferably the URL addon.
+ *
+ * @experimental
  */
 final readonly class RecordUrlParam implements RecordUrl
 {

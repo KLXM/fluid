@@ -2301,7 +2301,7 @@ fluid_url_schema_pattern_label = Pattern
 fluid_url_schema_pattern_note = {page} address of the page, {id}, {slug} from the title, {field:name} field of the record – e.g. {page}/project/{slug}. A rewriter has to resolve this address.
 fluid_url_schema_pattern_param = Parameter with the ID
 fluid_url_schema_pattern_param_note = In it the rewriter hands over the ID of the record it found.
-fluid_url_intro = Records have the address ?eintrag=ID. If a rewriter (URL addon, Virtual URLs, own code) provides other addresses, choose here per table what they look like. Entries from code win.
+fluid_url_intro = Records have the address ?eintrag=ID. If a rewriter (URL addon, Virtual URLs, own code) provides other addresses, choose here per table what they look like. Entries from code win. These schemas are provisional: they apply until there is a general solution for REDAXO 6 – preferably the URL addon. fluid will then switch to it.
 fluid_url_table = Table
 fluid_url_schema = Schema
 fluid_url_settings = Settings

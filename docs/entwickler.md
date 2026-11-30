@@ -586,6 +586,8 @@ fluid arbeitet mit den Mitteln von YForm 6 – Tabellen und Formulare sind Klass
 
 ## Adressen von Datensätzen
 
+> **Vorläufig.** Diese Schemata sind vorläufig: Sie gelten, bis es für REDAXO 6 eine allgemeine Lösung gibt – bevorzugt das URL-AddOn. Dann wird fluid darauf umgestellt. Klassen und Attribute unter `Klxm\Fluid\RecordUrl` können sich dabei ändern.
+
 fluid schreibt Adressen nicht um. Ein Datensatz hat die Adresse `{Seite}?eintrag={ID}`. Kennt ein Rewriter (URL-AddOn,
 Virtual URLs, eigener Code) schönere Adressen, sagt das Projekt es fluid in `Project::configure()`:
 

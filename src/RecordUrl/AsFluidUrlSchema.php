@@ -12,7 +12,9 @@ use Redaxo\Core\Translation\Translatable;
  *     #[AsFluidUrlSchema('url.profile', 'URL-Profil')]
  *     final class ProfileSchema implements RecordUrlSchema { … }
  *
- * @api
+ * Provisional until there is a general solution for REDAXO 6, preferably the URL addon.
+ *
+ * @experimental
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class AsFluidUrlSchema

@@ -9,7 +9,9 @@ use Redaxo\Core\Content\Article;
 /**
  * Address from own code: `new RecordUrlCallback(url: fn (RecordRef $r) => …, current: fn (Article $a) => …)`.
  *
- * @api
+ * Provisional until there is a general solution for REDAXO 6, preferably the URL addon.
+ *
+ * @experimental
  */
 final readonly class RecordUrlCallback implements RecordUrl
 {

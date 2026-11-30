@@ -27,7 +27,9 @@ use function uasort;
  * Profiles for the addresses of records. Priority: the project's configuration, classes with {@see AsFluidRecordUrl},
  * then the choice in the backend (a schema, {@see AsFluidUrlSchema}); within each an entry `table@page` wins over `table`.
  *
- * @api
+ * Provisional until there is a general solution for REDAXO 6, preferably the URL addon.
+ *
+ * @experimental
  */
 final class RecordUrls
 {
