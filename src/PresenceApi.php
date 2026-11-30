@@ -2,8 +2,7 @@
 
 namespace Klxm\Fluid;
 
-use Klxm\Routes\Attribute\AsRoutesEndpoint;
-use Klxm\Routes\Router;
+use Klxm\Fluid\Http\AsFluidEndpoint;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\StructurePermission;
 use Redaxo\Core\Database\Sql;
@@ -37,7 +36,7 @@ final class PresenceApi
     private const array SAVES = ['save', 'publish', 'restore', 'discard', 'block_add', 'block_delete', 'page_settings'];
 
     /** @internal Endpoint of the presence */
-    #[AsRoutesEndpoint('/' . self::PATH, early: true)]
+    #[AsFluidEndpoint('/' . self::PATH)]
     public static function serve(): void
     {
         self::handle();
@@ -50,7 +49,7 @@ final class PresenceApi
 
     public static function endpoint(): string
     {
-        return Router::base() . '/' . self::PATH;
+        return Address::base() . '/' . self::PATH;
     }
 
     /** Texts for presence.js (formal „Sie“, like the toolbar) */

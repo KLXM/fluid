@@ -9,9 +9,6 @@ use Klxm\Fluid\Mail\Mail;
 use Klxm\Fluid\Settings;
 use Klxm\Fluid\Extension\AsFluidDialog;
 use Klxm\Fluid\Extension\Dialogs;
-use Klxm\Routes\Redirects;
-use Klxm\Routes\Routes;
-use Klxm\Routes\Sites;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Redaxo\Core\Addon\Addon;
@@ -49,9 +46,6 @@ final class StatusPage
         $out = self::action();
         $start = Article::getSiteStartArticle();
         $kit = Kit::active();
-        $routes = (int) (Sql::factory()->getArray('SELECT COUNT(*) AS n FROM ' . Routes::TABLE)[0]['n'] ?? 0);
-        $n404 = (int) (Sql::factory()->getArray('SELECT COUNT(*) AS n FROM ' . Redirects::TABLE_404 . ' WHERE last_seen > NOW() - INTERVAL 30 DAY')[0]['n'] ?? 0);
-        $primary = Sites::primary(Sites::main());
         $mail = Mail::status();
         $site = $start ? $start->getUrl(['fluid_edit' => 1]) : Url::frontend();
 
@@ -105,7 +99,6 @@ final class StatusPage
         $out .= new Section(
             title: I18n::rawMsg('fluid_backend_status_maintenance'),
             body: Html::raw('<p class="rex-u-text-muted">' . I18n::msg('fluid_backend_status_maintenance_intro') . '</p><div class="fluid-status-tasks">'
-                . $task('routes', 'fa-route', I18n::rawMsg('fluid_backend_status_task_routes'), I18n::rawMsg('fluid_backend_status_task_routes_help'), I18n::rawMsg('fluid_backend_status_rebuild'))
                 . $task('proxy', 'fa-map-location-dot', I18n::rawMsg('fluid_backend_status_task_proxy'), I18n::rawMsg('fluid_backend_status_task_proxy_help', self::size(Path::addonCache('fluid', 'proxy'))), I18n::rawMsg('fluid_backend_status_task_proxy_button'))
                 . '</div>'),
         )->render();
@@ -124,11 +117,6 @@ final class StatusPage
         }
 
         return match ($do) {
-            'routes' => (static function () {
-                Routes::rebuild();
-
-                return Message::success(I18n::msg('fluid_backend_status_routes_rebuilt'));
-            })(),
             'mailtest' => (static function () {
                 $to = trim(Request::post('mail_to', 'string', ''));
                 if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {

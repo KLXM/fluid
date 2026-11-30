@@ -2,6 +2,10 @@
 
 namespace Klxm\Fluid\RecordUrl;
 
+use Klxm\Fluid\Data\YFormBridge;
+
+use function is_scalar;
+
 /** A record on its detail page, as handed to a {@see RecordUrl} */
 final readonly class RecordRef
 {
@@ -14,4 +18,14 @@ final readonly class RecordRef
         public int $languageId,
         public array $params = [],
     ) {}
+
+    /** Value of a field (reads the record); null = no such field or no text */
+    public function field(string $name): ?string
+    {
+        $table = YFormBridge::table($this->table);
+        $record = null !== $table && $table->hasField($name) ? $table::query()->where('id', $this->id)->first() : null;
+        $value = $record?->get($name);
+
+        return is_scalar($value) ? (string) $value : null;
+    }
 }

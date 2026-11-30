@@ -2,9 +2,9 @@
 
 namespace Klxm\Fluid\Data;
 
+use Klxm\Fluid\Address;
 use Klxm\Nav\ExtensionPoint\NavItemGenerated;
 use Klxm\Nav\NavItem;
-use Klxm\Routes\Router;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\ExtensionPoint\Extension;
@@ -60,7 +60,7 @@ final class MenuEntries
         if (null === $t) {
             return [];
         }
-        $page = Router::url($articleId, $languageId);
+        $page = Address::url($articleId, $languageId);
         $here = Article::getCurrentId() === $articleId ? Request::get(Detail::PARAM, 'int', 0) : 0;
         try {
             if (Knowledge::is($t)) {
@@ -165,7 +165,7 @@ final class MenuEntries
         if (null === $t || !Knowledge::is($t)) {
             return [];
         }
-        $page = Router::url($articleId, $languageId);
+        $page = Address::url($articleId, $languageId);
         $tree = Knowledge::tree($t, $cfg);
 
         return array_map(static fn (array $n) => [$n['title'], Detail::url($page, $n['title'], $n['id'], $cfg)], Knowledge::ancestors($tree, $entry));

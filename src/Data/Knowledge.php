@@ -2,12 +2,12 @@
 
 namespace Klxm\Fluid\Data;
 
+use Klxm\Fluid\Address;
 use DateTimeInterface;
 use Klxm\Fluid\Block;
 use Klxm\Fluid\Editing;
 use Klxm\Glossary\Glossary;
 use Klxm\Fluid\Kit;
-use Klxm\Routes\Router;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
@@ -406,11 +406,11 @@ final class Knowledge
      */
     public static function jsonLd(array $data, Article $article, Table $t, array $cfg, string $url): array
     {
-        $page = Router::canonical($article->id, $article->languageId);
+        $page = Address::canonical($article->id, $article->languageId);
         $tree = self::tree($t, $cfg);
         $collection = ['@type' => 'Collection', '@id' => $page . '#collection', 'name' => $article->name, 'url' => $page];
         $entry = (int) Request::get(Detail::PARAM, 'int', 0);
-        $abs = static fn (array $n): string => Router::absolute(Detail::url(Router::url($article->id, $article->languageId), (string) $n['title'], (int) $n['id'], $cfg));
+        $abs = static fn (array $n): string => Address::absolute(Detail::url(Address::url($article->id, $article->languageId), (string) $n['title'], (int) $n['id'], $cfg));
         foreach ($data['@graph'] as $i => $node) {
             if (($node['@type'] ?? '') !== 'WebPage') {
                 continue;
@@ -432,7 +432,7 @@ final class Knowledge
                     if ($t->hasField('area') && '' !== (string) $row->get('area')) {
                         $article_['articleSection'] = ($t instanceof KnowledgeTable ? ($t->areas()[(string) $row->get('area')] ?? '') : '') ?: (string) $row->get('area');
                     }
-                    $about = array_map(static fn (array $x) => ['@type' => 'DefinedTerm', '@id' => Router::absolute((string) $x['url']) . '#term', 'name' => $x['term'], 'url' => Router::absolute((string) $x['url'])],
+                    $about = array_map(static fn (array $x) => ['@type' => 'DefinedTerm', '@id' => Address::absolute((string) $x['url']) . '#term', 'name' => $x['term'], 'url' => Address::absolute((string) $x['url'])],
                         array_filter(self::terms($t, $row), static fn (array $x) => null !== $x['url']));
                     if ($about) {
                         $article_['about'] = array_values($about);

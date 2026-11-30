@@ -2,8 +2,8 @@
 
 namespace Klxm\Fluid;
 
-use Klxm\Routes\Router;
-use Klxm\Routes\Routes;
+use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleHandler;
 use Redaxo\Core\Content\Template;
@@ -35,11 +35,15 @@ final class Welcome
     /** No start page yet (fresh installation): „Erste Schritte“ instead of an error – endpoints (sitemap, proxy …) stay reachable */
     public static function boot(): void
     {
-        Router::gate(static function (string $path): void {
-            if (self::needed() && !Router::isEndpoint($path)) {
+        if (!Core::isFrontend()) {
+            return;
+        }
+        // after the endpoints (Http\Endpoints), before yrewrite resolves the address
+        Extension::register('PACKAGES_INCLUDED', static function (): void {
+            if (self::needed() && '' === Request::get('rex-api-call', 'string', '')) {
                 self::handle();
             }
-        });
+        }, ExtensionLevel::Early);
     }
 
     public static function needed(): bool
@@ -115,7 +119,6 @@ final class Welcome
         }
         Core::setConfig('start_article_id', $id);
         Core::setConfig('notfound_article_id', $id);
-        Routes::rebuild();
         Activity::log('page_add', $id, I18n::rawMsg('fluid_welcome_log'));
     }
 
@@ -127,6 +130,5 @@ final class Welcome
         if (0 !== $code) {
             throw new RuntimeException(trim(strip_tags($out->fetch())) ?: I18n::rawMsg('fluid_welcome_demo_failed'));
         }
-        Routes::rebuild();
     }
 }

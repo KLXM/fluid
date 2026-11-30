@@ -5,8 +5,6 @@ namespace Klxm\Fluid;
 use Klxm\Fluid\Data\Detail;
 use Klxm\Fluid\Data\YFormBridge;
 use Klxm\Fluid\RecordUrl\RecordUrls;
-use Klxm\Routes\Router;
-use Klxm\Routes\Routes;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\StructurePermission;
 use Redaxo\Core\Language\Language;
@@ -14,7 +12,6 @@ use Redaxo\Core\Translation\I18n;
 use Throwable;
 
 use function array_key_exists;
-use function html_entity_decode;
 use function parse_str;
 use function parse_url;
 use function preg_match;
@@ -108,26 +105,16 @@ final class TargetEdit
         if (null === $path) {
             return null;
         }
-        [$path, $languageId] = self::language($path);
-        if ('' === $path) {
-            return self::page(Article::get(Article::getSiteStartArticleId(), $languageId));
-        }
-        $path = Router::config()->format->strip($path);
-        $id = Routes::find($path, $languageId);
-        if (null !== $id) {
-            parse_str((string) parse_url(html_entity_decode($ref), PHP_URL_QUERY), $query);
-            $config = [] !== $query ? Detail::config($id, $languageId) : null;
-            $entryId = null !== $config ? RecordUrls::fromQuery((string) $config['table'], $query) : 0;
-
-            return $entryId > 0 ? self::entry($id, $languageId, $entryId) : self::page(Article::get($id, $languageId));
-        }
-        // Address of an earlier version: /{seite}/{titel}-{id}
-        $match = Detail::match($path, $languageId);
-        if (null === $match) {
+        $hit = '' === $path ? [Article::getSiteStartArticleId(), Language::getCurrentId()] : Address::find($path);
+        if (null === $hit) {
             return null;
         }
+        [$id, $languageId] = $hit;
+        parse_str((string) parse_url(str_replace('&amp;', '&', $ref), PHP_URL_QUERY), $query);
+        $config = [] !== $query ? Detail::config($id, $languageId) : null;
+        $entryId = null !== $config ? RecordUrls::fromQuery((string) $config['table'], $query, $id) : 0;
 
-        return self::entry($match[0], $languageId, $match[1]);
+        return $entryId > 0 ? self::entry($id, $languageId, $entryId) : self::page(Article::get($id, $languageId));
     }
 
     /** @return array{kind: 'entry', title: string, href: string}|null */
@@ -178,28 +165,11 @@ final class TargetEdit
             return null;   // relative Angaben, Sonderwerte des Kits
         }
         $path = (string) ($u['path'] ?? '/');
-        $base = (string) parse_url(Router::base(), PHP_URL_PATH);
+        $base = (string) parse_url(Address::base(), PHP_URL_PATH);
         if ('' !== $base && '/' !== $base && str_starts_with($path, $base . '/')) {
             $path = substr($path, strlen($base));
         }
 
         return trim(rawurldecode($path), '/');
-    }
-
-    /**
-     * Splits off the language prefix („en/leistungen“ → [„leistungen“, ID of en]); without prefix the current language.
-     *
-     * @return array{string, int}
-     */
-    private static function language(string $path): array
-    {
-        foreach (Language::getAll() as $language) {
-            $prefix = trim(Router::prefix($language->id), '/');
-            if ('' !== $prefix && ($path === $prefix || str_starts_with($path, $prefix . '/'))) {
-                return [trim(substr($path, strlen($prefix)), '/'), $language->id];
-            }
-        }
-
-        return [$path, Language::getCurrentId()];
     }
 }

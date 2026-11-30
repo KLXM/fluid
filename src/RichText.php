@@ -4,7 +4,6 @@ namespace Klxm\Fluid;
 
 use Klxm\Fluid\Data\Detail;
 use Klxm\Fluid\Tiptap\FluidProfile;
-use Klxm\Routes\Router;
 use Klxm\Tiptap\Tiptap;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Language\Language;
@@ -57,15 +56,6 @@ final class RichText
         return (string) preg_replace_callback('~<a\b([^>]*)>~i', static function (array $m): string {
             $attrs = $m[1];
             if (!preg_match('~\sdata-link="([^"]+)"~', $attrs, $l)) {
-                // typed path of the website („/news“): address in the language of the page (klxm/routes)
-                if (preg_match('~\shref="(/[^/"][^"]*|/)"~', $attrs, $h) && method_exists(\Klxm\Routes\Router::class, 'localize')) {
-                    $href = html_entity_decode($h[1], ENT_QUOTES);
-                    $local = \Klxm\Routes\Router::localize($href);
-                    if ($local !== $href) {
-                        return '<a' . str_replace($h[0], ' href="' . htmlspecialchars($local, ENT_QUOTES) . '"', $attrs) . '>';
-                    }
-                }
-
                 return $m[0];
             }
             $url = self::linkUrl(html_entity_decode($l[1], ENT_QUOTES));
@@ -112,12 +102,10 @@ final class RichText
             $cfg = Detail::config((int) $r[1], $lang);
             $title = null !== $cfg ? Detail::title($cfg, (int) $r[2]) : null;
 
-            return null === $title ? '#' : Detail::url(Router::url((int) $r[1], $lang), $title, (int) $r[2], $cfg) . ($r[3] ?? '');
+            return null === $title ? '#' : Detail::url(Address::url((int) $r[1], $lang), $title, (int) $r[2], $cfg) . ($r[3] ?? '');
         }
         if (preg_match('~^route://([\w.-]+)/([^/#]+)(#[\w-]+)?$~', $ref, $r)) {
-            $url = Router::urlFor($r[1], rawurldecode($r[2]));
-
-            return ('' !== $url ? $url : '#') . ('' !== $url ? ($r[3] ?? '') : '');
+            return '#';   // sources of klxm/routes (until 1.0.0-beta.49) no longer exist
         }
 
         return null;

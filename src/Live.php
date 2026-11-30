@@ -2,8 +2,7 @@
 
 namespace Klxm\Fluid;
 
-use Klxm\Routes\Attribute\AsRoutesEndpoint;
-use Klxm\Routes\Router;
+use Klxm\Fluid\Http\AsFluidEndpoint;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\ArticleSlice;
@@ -54,7 +53,7 @@ final class Live
     private static bool $assets = false;
 
     /** @internal Endpoint of the live updates (SSE) – before the domain redirect */
-    #[AsRoutesEndpoint('/' . self::PATH, early: true)]
+    #[AsFluidEndpoint('/' . self::PATH)]
     public static function serve(): void
     {
         self::stream();
@@ -143,7 +142,7 @@ final class Live
     /** Adresse des Streams */
     public static function endpoint(): string
     {
-        return Router::base() . '/' . self::PATH;
+        return Address::base() . '/' . self::PATH;
     }
 
     /** @param list<string> $channels Attributes for the element (subscription, version, optional reload URL) – empty while editing */

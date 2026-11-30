@@ -2,11 +2,11 @@
 
 namespace Klxm\Fluid\Maps;
 
+use Klxm\Fluid\Address;
+use Klxm\Fluid\Http\AsFluidEndpoint;
 use FilesystemIterator;
 use Generator;
 use InvalidArgumentException;
-use Klxm\Routes\Attribute\AsRoutesEndpoint;
-use Klxm\Routes\Router;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Redaxo\Core\Core;
@@ -48,8 +48,8 @@ final class Proxy
     private static bool $booted = false;
 
     /** @internal Own proxy for maps (tiles, styles, fonts) at /proxy/{service}/… – visitors never connect to third parties */
-    #[AsRoutesEndpoint('/proxy/*')]
-    public static function serve(string $path, string $rest): void
+    #[AsFluidEndpoint('/proxy/*')]
+    public static function serve(string $rest): void
     {
         if (preg_match('~^([a-z][a-z0-9_-]{1,30})(/.*)?$~', $rest, $m)) {
             self::handle($m[1], (string) ($m[2] ?? ''));
@@ -81,7 +81,7 @@ final class Proxy
     {
         $r = Core::getRequest();
 
-        return $r->getSchemeAndHttpHost() . Router::base() . '/proxy/' . $key . ('' !== $path ? '/' . ltrim($path, '/') : '');
+        return $r->getSchemeAndHttpHost() . Address::base() . '/proxy/' . $key . ('' !== $path ? '/' . ltrim($path, '/') : '');
     }
 
     /** Answer /proxy/{key}/{path} (router, before rendering) */

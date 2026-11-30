@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid\Data;
 
+use Klxm\Fluid\Address;
 use Klxm\Fluid\Extension\AsFluidApi;
 use Redaxo\Core\Content\Article;
 use Klxm\Fluid\ApiError;
@@ -13,7 +14,6 @@ use Klxm\Fluid\Form\Stored;
 use Klxm\Fluid\Kit;
 use Klxm\Fluid\Perm;
 use Klxm\Fluid\VideoLinks;
-use Klxm\Routes\Routes;
 use Redaxo\Core\Cache;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Column;
@@ -347,7 +347,7 @@ final class ListTemplates
     /** @param class-string<BlockModule> $module */
     private static function uniqueKey(string $module, string $table, string $name): string
     {
-        $base = trim((string) preg_replace('~[^a-z0-9]+~', '-', strtolower(Routes::slugify($name))), '-') ?: 'vorlage';
+        $base = trim((string) preg_replace('~[^a-z0-9]+~', '-', strtolower(Address::slugify($name))), '-') ?: 'vorlage';
         $base = substr($base, 0, 40);
         $key = $base;
         for ($i = 2; isset(self::forTable($module, $table)[$key]); ++$i) {

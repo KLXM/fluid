@@ -2,9 +2,9 @@
 
 namespace Klxm\Fluid\Data;
 
+use Klxm\Fluid\Address;
 use Klxm\Fluid\ApiError;
 use Klxm\Fluid\Editing;
-use Klxm\Routes\Router;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\User;
@@ -163,7 +163,7 @@ final class RecordInline
         $out = ['html' => YFormBridge::html($record, $field), 'text' => YFormBridge::text($record, $field)];
         $cfg = Detail::config($article->id, $article->languageId);
         if ($cfg && $cfg['table'] === $tname && YFormBridge::field($table, (string) ($cfg['title_field'] ?? ''))?->name === $fname) {
-            $out['url'] = (string) parse_url(Detail::url(Router::url($article->id, $article->languageId), $out['text'], $record->id, $cfg), PHP_URL_PATH);
+            $out['url'] = (string) parse_url(Detail::url(Address::url($article->id, $article->languageId), $out['text'], $record->id, $cfg), PHP_URL_PATH);
         }
 
         return $out;

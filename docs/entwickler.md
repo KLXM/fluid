@@ -585,10 +585,41 @@ fluid arbeitet mit den Mitteln von YForm 6 – Tabellen und Formulare sind Klass
   `YFormBridge::search($query, $table, $term)`.
 - **Postfach „Anfragen“**: Einträge der Tabellen, in die die Formulare der Website speichern; Status neu/erledigt.
 - **Kurzmeldungen, Presse, Termine**: Datenliste mit Sortierung (z. B. Datum absteigend), Blättern („Höchstens“ = je Seite,
-  über YForms `paginate()`) und Detailansicht mit eigener Adresse `/seite/titel-ID` – Titel, Beschreibung, Bild und
-  Canonical des Eintrags, Eintrag in der Sitemap, 301 von alten `?eintrag=`-Links, 404 für fehlende Einträge.
+  über YForms `paginate()`) und Detailansicht (Adresse siehe „Adressen von Datensätzen“) – Titel, Beschreibung, Bild und
+  Canonical des Eintrags, Eintrag in der Sitemap, 404 für fehlende Einträge.
   Wann Blog, wann Datenliste? Blog = Beiträge mit Blöcken, Entwurf und Versionen; Datenliste = gleichförmige Einträge
   mit festen Feldern, gepflegt in der YForm-Maske.
+
+## Adressen von Datensätzen
+
+fluid schreibt Adressen nicht um. Ein Datensatz hat die Adresse `{Seite}?eintrag={ID}`. Kennt ein Rewriter (URL-AddOn,
+Virtual URLs, eigener Code) schönere Adressen, sagt das Projekt es fluid in `Project::configure()`:
+
+```php
+use Klxm\Fluid\RecordUrl\{RecordRef, RecordUrlCallback, RecordUrlConfig, RecordUrlPattern, RecordUrls};
+
+RecordUrls::$config = new RecordUrlConfig(tables: [
+    // URL-Profil: Schlüssel als Parameter der Seitenadresse, der Rewriter macht daraus die schöne Adresse
+    'rex_yf_project' => 'project-id',
+
+    // Trigger im Pfad: {page}, {id}, {slug} (aus dem Titel), {field:name} (Feld des Datensatzes)
+    'rex_yf_news' => new RecordUrlPattern('{page}/news/{field:url}', current: static fn (Article $a): ?int => MyRewriter::recordId()),
+
+    // beliebig
+    'rex_yf_event' => new RecordUrlCallback(
+        url: static fn (RecordRef $r): ?string => '/termine/' . $r->id,
+        current: static fn (Article $a): ?int => MyRewriter::recordId(),
+    ),
+
+    // nur auf der Seite 12
+    'rex_yf_project@12' => 'reference-id',
+]);
+```
+
+Eigene Klassen implementieren `RecordUrl`; AddOns melden sie mit `#[AsFluidRecordUrl('rex_yf_project')]` an, der Eintrag
+des Projekts geht vor. `url()` liefert die Adresse (`null` = Standard), `current()` den Datensatz, den der Rewriter für die
+Anfrage gefunden hat – nach `PACKAGES_INCLUDED`. Menü, Links, Seitenkopf, Sitemap und Editor nutzen dieselbe Adresse.
+Fertige Anbindungen gibt es noch nicht: das URL-AddOn und Virtual URLs haben noch keine Fassung für REDAXO 6.
 
 ## Listen-Vorlagen
 

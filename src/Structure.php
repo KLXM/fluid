@@ -3,7 +3,6 @@
 namespace Klxm\Fluid;
 
 use Klxm\Nav\NavMeta;
-use Klxm\Routes\Routes;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleHandler;
 use Redaxo\Core\Content\Category;
@@ -151,7 +150,6 @@ final class Structure
                     $msg = I18n::rawMsg('fluid_structure_deleted', $a->name);
                     break;
             }
-            Routes::rebuild();
         }
 
         return ['tree' => self::tree($languageId), 'message' => $msg];

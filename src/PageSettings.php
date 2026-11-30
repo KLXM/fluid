@@ -2,74 +2,57 @@
 
 namespace Klxm\Fluid;
 
-use Klxm\Routes\AddressOptions;
-use Klxm\Routes\ExtensionPoint\ArticleMeta;
-use Klxm\Routes\Pages;
-use Klxm\Routes\PageSettings as RoutesPageSettings;
-use Klxm\Routes\Router;
-use Klxm\Routes\Routes;
-use Klxm\Routes\Seo\Head;
-use Klxm\Routes\Seo\PageMeta;
+use Klxm\Fluid\Seo\Head;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleCache;
 use Redaxo\Core\Content\ArticleHandler;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\CategoryHandler;
 use Redaxo\Core\Database\Sql;
-use Redaxo\Core\ExtensionPoint\AsExtension;
-use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\Translation\I18n;
+use Yakamara\YRewrite\YRewrite;
+
+use function in_array;
+use function mb_strlen;
+use function mb_substr;
+use function preg_match;
 
 /**
- * Page settings on the website: title and online status (core) plus the SEO settings of klxm/routes ({@see Pages}:
- * title, description, image, noindex/nofollow, canonical, page as redirect, sitemap, page type).
+ * Page settings on the website: title and online status (core) plus the SEO and address fields of yrewrite.
  */
 final class PageSettings
 {
-    /** Old table (until 1.0.0-beta.16) – taken over by the migration into rex_routes_page */
+    /** Old table (until 1.0.0-beta.16), kept for the data */
     public const string TABLE = 'rex_fluid_page';
 
-    /** Is the page set to „nicht indexieren“? */
+    /** Is the page set to „nicht indexieren“ (yrewrite)? */
     public static function noindex(int $articleId, int $languageId): bool
     {
-        return Pages::get($articleId, $languageId)->noindex;
-    }
-
-    /** @return array{description: string, image: string, noindex: bool, title: string} */
-    public static function get(int $articleId, int $languageId): array
-    {
-        $s = Pages::get($articleId, $languageId);
-
-        return ['description' => $s->description, 'image' => $s->image, 'noindex' => $s->noindex, 'title' => $s->title];
+        return self::get($articleId, $languageId)['noindex'];
     }
 
     /**
-     * Overrides the page head data from an output – e.g. a block showing an entry:
+     * SEO fields of yrewrite. They belong to the article, so they apply to all languages.
+     *
+     * @return array{description: string, image: string, noindex: bool, title: string, canonical: string, url: string, urlType: string}
+     */
+    public static function get(int $articleId, int $languageId): array
+    {
+        $a = Article::get($articleId, $languageId);
+        $v = static fn (string $key): string => trim((string) $a?->getValue($key));
+
+        return ['description' => $v('yrewrite_description'), 'image' => $v('yrewrite_image'), 'noindex' => in_array((int) $v('yrewrite_index'), [-1, 2], true),
+            'title' => $v('yrewrite_title'), 'canonical' => $v('yrewrite_canonical_url'), 'url' => $v('yrewrite_url'), 'urlType' => $v('yrewrite_url_type') ?: 'AUTO'];
+    }
+
+    /**
+     * Overrides the page head data from an output – e.g. an element showing an entry:
      * PageSettings::override(['title' => …, 'description' => …, 'image' => 'datei.jpg', 'canonical' => 'https://…']).
-     * Must happen while rendering the blocks (the template renders the content before the head). Shorthand for Seo\Head::override().
      */
     public static function override(array $values): void
     {
         Head::override($values);
-    }
-
-    /**
-     * @internal Defaults of the website settings for the page head: name of the website, description if the page has
-     * none (the page's own settings are applied by klxm/routes)
-     */
-    #[AsExtension(level: ExtensionLevel::Late)]
-    public static function articleMeta(ArticleMeta $ep): PageMeta
-    {
-        $m = $ep->subject;
-        if (Router::site()->isMain()) {
-            $m->siteName = Settings::name();
-        }
-        if (null === $m->description || '' === $m->description) {
-            $m->description = trim((string) Settings::get('default_meta_description', '')) ?: null;
-        }
-
-        return $m;
     }
 
     /** Title in the browser tab and in search results: custom SEO title or „Seite – Website“ (start page: website) */
@@ -79,11 +62,11 @@ final class PageSettings
     }
 
     /**
-     * Saves title, status and settings.
+     * Saves title, status and yrewrite's fields (SEO and address belong to the article: all languages).
      *
-     * @param array<string, mixed> $seo further SEO settings (nofollow, canonical, redirect, redirectCode, sitemap, type)
+     * @param string|null $slug own address (yrewrite „CUSTOM“); empty = automatic, null = unchanged
      */
-    public static function save(Article $article, string $name, bool $online, string $description, string $image, bool $noindex, string $title = '', ?string $slug = null, ?AddressOptions $address = null, array $seo = []): void
+    public static function save(Article $article, string $name, bool $online, string $description, string $image, bool $noindex, string $title = '', ?string $slug = null, ?string $canonical = null): void
     {
         $name = trim($name);
         if ('' === $name) {
@@ -102,23 +85,27 @@ final class PageSettings
                 ArticleHandler::changeStatus($article->id, $article->languageId, $online ? 1 : 0);
             }
         }
-        $before = Pages::get($article->id, $article->languageId)->toArray();
-        Pages::save($article->id, $article->languageId, RoutesPageSettings::fromArray([...$before, ...$seo,
-            'description' => mb_substr(trim($description), 0, 300), 'image' => '' !== $image && Media::get($image) ? $image : '', 'noindex' => $noindex, 'title' => trim($title)]));
-        // URL: custom slug (empty = from the title); the start page always has „/“
-        if (null !== $slug && $article->id !== Article::getSiteStartArticleId()) {
-            $before = Routes::options($article->id, $article->languageId);
-            $ownPath = $address->ownPath ?? $before->ownPath;
-            $want = '' !== trim($slug) ? trim($slug) : $name;
-            $normalized = $ownPath ? Routes::slugifyPath($want) : Routes::slugify($want);
-            if ($normalized !== Routes::slug($article->id, $article->languageId) || $ownPath !== $before->ownPath) {
-                Routes::setAddress($article->id, $article->languageId, $want, $ownPath);
-            }
-            if (null !== $address && $article->isStartArticle() && $article->categoryId && $address->hidden !== $before->hidden) {
-                Routes::setHidden($article->id, $address->hidden);
-            }
+        // a setting fluid does not know (index always; noindex, follow) stays as long as „nicht indexieren“ is not changed
+        $index = (int) ($article->getValue('yrewrite_index') ?? 0);
+        $isNoindex = in_array($index, [-1, 2], true);
+        $row = ['yrewrite_title' => trim($title), 'yrewrite_description' => mb_substr(trim($description), 0, 300),
+            'yrewrite_image' => '' !== $image && Media::get($image) ? $image : '', 'yrewrite_index' => $noindex === $isNoindex ? $index : ($noindex ? -1 : 0)];
+        if (null !== $canonical) {
+            $row['yrewrite_canonical_url'] = trim($canonical);
         }
-        ArticleCache::delete($article->id, $article->languageId);
+        // a page that redirects (set in yrewrite) keeps its type
+        $type = (string) ($article->getValue('yrewrite_url_type') ?: 'AUTO');
+        if (null !== $slug && $article->id !== Article::getSiteStartArticleId() && in_array($type, ['AUTO', 'CUSTOM'], true)) {
+            $slug = trim($slug);
+            if (1 !== preg_match('~^[%#_.+\-/a-zA-Z0-9]*$~', $slug) || mb_strlen($slug) > 250) {
+                throw new ApiError(I18n::rawMsg('fluid_address_invalid'));
+            }
+            $row += ['yrewrite_url' => $slug, 'yrewrite_url_type' => '' !== $slug ? 'CUSTOM' : 'AUTO'];
+        }
+        $sql = Sql::factory();
+        $sql->setTable('rex_article')->setWhere(['id' => $article->id])->setValues($row)->update();
+        ArticleCache::delete($article->id);
+        YRewrite::generatePathFile(['id' => $article->id, 'parent_id' => $article->categoryId ?? 0, 'extension_point' => 'ART_UPDATED']);
     }
 
     /** Page head for the template (description, robots, canonical, hreflang, Open Graph, JSON-LD) – shorthand for Seo\Head::render() */

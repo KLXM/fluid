@@ -2,83 +2,74 @@
 
 namespace Klxm\Fluid\Data;
 
+use Klxm\Fluid\Address;
 use Klxm\Fluid\BlockModule;
+use Klxm\Fluid\PageSettings;
 use Klxm\Fluid\RecordUrl\RecordRef;
 use Klxm\Fluid\RecordUrl\RecordUrls;
-use Klxm\Routes\ExtensionPoint\ArticleMeta;
-use Klxm\Routes\RouteMatch;
-use Klxm\Routes\Router;
-use Klxm\Routes\Routes;
-use Klxm\Routes\Seo\PageMeta;
-use Klxm\Routes\Sitemap;
+use Klxm\Fluid\Seo\PageMeta;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
 use Yakamara\YForm\Field\Media;
 use Yakamara\YForm\Field\Text;
 use Yakamara\YForm\Field\Textarea;
+use Yakamara\YRewrite\Domain;
+use Yakamara\YRewrite\YRewrite;
 
 use function array_diff_key;
 use function array_key_exists;
 use function array_key_first;
+use function array_keys;
 use function array_pad;
 use function array_search;
 use function explode;
-use function str_replace;
 use function http_build_query;
 use function is_array;
 use function parse_str;
-
+use function Redaxo\Core\View\escape;
+use function str_replace;
 
 /**
  * Detail view of the data list: the page with ?eintrag={id}, or the address of a profile ({@see RecordUrls}).
  *
- * fluid does not rewrite. Addresses /{seite}/{titel}-{id} of earlier versions still resolve and redirect.
+ * fluid does not rewrite.
  */
 final class Detail
 {
     public const string PARAM = 'eintrag';
 
-    /** Register with the routing: addresses of earlier versions (/seite/titel-ID → 301), detail pages in the sitemap.xml */
-    public static function boot(): void
+    /**
+     * Records in yrewrite's sitemap.xml.
+     *
+     * @internal
+     * @param ExtensionPoint<list<string>> $ep
+     * @return list<string>
+     */
+    #[AsExtension('YREWRITE_DOMAIN_SITEMAP')]
+    public static function sitemap(ExtensionPoint $ep): array
     {
-        Router::resolver(static function (string $full, int $lang): ?RouteMatch {
-            if (null === ($dm = self::match($full, $lang))) {
-                return null;
-            }
-            [$pid, $eid] = $dm;
-            $cfg = (array) self::config($pid, $lang);
-            $title = self::title($cfg, $eid);
-            if (null === $title) {
-                return null;
-            }
-            // the same thing in other languages: page with a data list where the entry meets the condition
-            $alternates = [];
-            foreach (Language::getAll() as $l) {
-                $c = $l->id === $lang ? $cfg : self::config($pid, $l->id);
-                $t = $l->id === $lang ? $title : ($c ? self::title($c, $eid) : null);
-                if (null !== $t && '' !== ($page = Router::url($pid, $l->id))) {
-                    $alternates[$l->id] = self::url($page, $t, $eid, $c);
+        $out = (array) $ep->subject;
+        $domain = $ep->getParam('domain');
+        foreach ($domain instanceof Domain ? YRewrite::getPathsByDomain($domain->getName()) : [] as $articleId => $paths) {
+            foreach (array_keys($paths) as $languageId) {
+                $article = Article::get($articleId, $languageId);
+                if (null === $article || !$article->isOnline() || !$article->isPermitted() || PageSettings::noindex($articleId, $languageId)
+                    || null === ($config = self::config($articleId, $languageId))) {
+                    continue;
+                }
+                foreach (self::entries($config) as [$id, $title]) {
+                    $out[] = "\n<url>\n\t<loc>" . escape(Address::absolute(self::url(Address::canonical($articleId, $languageId), $title, $id, $config))) . "</loc>\n</url>";
                 }
             }
+        }
 
-            // Titles can change (also back): do not cache the redirect to the correct address
-            return new RouteMatch($pid, $lang, [self::PARAM => $eid], self::url(Router::url($pid, $lang), $title, $eid, $cfg),
-                cacheRedirect: false, meta: self::meta($cfg, $eid, $title), alternates: $alternates);
-        });
-        Sitemap::children(static function (int $id, int $lang, string $loc): iterable {
-            if ($cfg = self::config($id, $lang)) {
-                foreach (self::entries($cfg) as [$eid, $etitle]) {
-                    yield ['loc' => Router::absolute(self::url($loc, $etitle, $eid, $cfg))];
-                }
-            }
-        });
+        return $out;
     }
 
     /** Settings of the first data list with detail view on a page (live version) */
@@ -113,14 +104,6 @@ final class Detail
         return $cache[$key];
     }
 
-    /** Last part of the address: „titel-des-eintrags-12“ */
-    public static function slug(string $title, int $id): string
-    {
-        $s = substr(Routes::slugify($title), 0, 80);
-
-        return ('' !== trim($s, '-') ? rtrim($s, '-') . '-' : '') . $id;
-    }
-
     /**
      * Address of an entry: from the profile of its table ({@see RecordUrls}), else the page's address with `?eintrag={id}` –
      * fluid itself does not rewrite.
@@ -136,7 +119,7 @@ final class Detail
         $table = (string) ($config['table'] ?? '');
         $article = (int) ($config['_article'] ?? 0);
         $language = (int) ($config['_language'] ?? 0);
-        if ('' !== $table && $article > 0 && $language > 0 && null !== ($profile = RecordUrls::for($table))) {
+        if ('' !== $table && $article > 0 && $language > 0 && null !== ($profile = RecordUrls::for($table, $article))) {
             $own = array_diff_key($params, ['article_id' => 1, 'language' => 1]);
             $url = $profile->url(new RecordRef($table, $id, $title, $article, $language, $own));
             if (null !== $url && '' !== $url) {
@@ -148,11 +131,8 @@ final class Detail
     }
 
     /** @internal Page head of an entry: title, description, image, canonical and hreflang */
-    #[AsExtension(level: ExtensionLevel::Late)]
-    public static function articleMeta(ArticleMeta $ep): PageMeta
+    public static function pageMeta(PageMeta $m, Article $article): PageMeta
     {
-        $m = $ep->subject;
-        $article = $ep->article;
         $id = Article::getCurrentId() === $article->id ? Request::get(self::PARAM, 'int', 0) : 0;
         $config = $id > 0 ? self::config($article->id, $article->languageId) : null;
         $title = null !== $config ? self::title($config, $id) : null;
@@ -162,7 +142,7 @@ final class Detail
         $m->merge(self::meta($config, $id, $title));
         $m->type = 'article';
         if (null !== $m->url) {
-            $m->url = Router::absolute(self::url($m->url, $title, $id, $config));
+            $m->url = Address::absolute(self::url($m->url, $title, $id, $config));
         }
         $alternates = [];
         foreach (Language::getAll() as $l) {
@@ -171,7 +151,7 @@ final class Detail
             }
             $c = $l->id === $article->languageId ? $config : self::config($article->id, $l->id);
             if (null !== $c && null !== ($t = self::title($c, $id))) {
-                $alternates[$l->code] = Router::absolute(self::url($m->alternates[$l->code], $t, $id, $c));
+                $alternates[$l->code] = Address::absolute(self::url($m->alternates[$l->code], $t, $id, $c));
             }
         }
         if (isset($m->alternates['x-default']) && [] !== $alternates) {
@@ -200,17 +180,6 @@ final class Detail
             image: $imageF && '' !== ($f = YFormBridge::file($row, $imageF)) ? $f : null,
             type: 'article',
         );
-    }
-
-    /** Address without page: [page ID, entry ID] if it matches a detail view */
-    public static function match(string $full, int $languageId): ?array
-    {
-        if (!preg_match('~^(?:(.*)/)?(?:[a-z0-9-]*-)?(\d+)$~', $full, $m)) {
-            return null;
-        }
-        $page = '' === $m[1] ? Article::getSiteStartArticleId() : Routes::find($m[1], $languageId);
-
-        return null !== $page && null !== self::config($page, $languageId) ? [$page, (int) $m[2]] : null;
     }
 
     /** All entries of a data list with detail view: [[id, title], …] (sitemap) */

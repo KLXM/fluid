@@ -2,12 +2,11 @@
 
 namespace Klxm\Fluid\Seo;
 
+use Klxm\Fluid\Address;
 use Klxm\Fluid\Block;
 use Klxm\Fluid\Editing;
 use Klxm\Fluid\PageSettings;
 use Klxm\Fluid\Settings;
-use Klxm\Routes\Router;
-use Klxm\Routes\Seo\PageMeta;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\ExtensionPoint\Extension;
@@ -72,10 +71,10 @@ final class StructuredData
      */
     public static function graph(Article $article, ?PageMeta $meta = null): array
     {
-        $pageUrl = Router::canonical($article->id, $article->languageId);
+        $pageUrl = Address::canonical($article->id, $article->languageId);
         $url = $meta?->url ?? $pageUrl;
         $entry = $url !== $pageUrl;
-        $home = Router::canonical(Article::getSiteStartArticleId(), $article->languageId);
+        $home = Address::canonical(Article::getSiteStartArticleId(), $article->languageId);
         $lang = Language::get($article->languageId)->code ?? 'de';
         $org = Head::organizationNode();
         $isHome = $article->id === Article::getSiteStartArticleId();
@@ -88,7 +87,7 @@ final class StructuredData
             $crumbs[] = [Article::getSiteStartArticle()->name ?? 'Start', $home];
             foreach ($article->path as $cid) {
                 if (($c = Category::get($cid, $article->languageId)) && $c->isOnline()) {
-                    $crumbs[] = [$c->name, Router::canonical($c->id, $article->languageId)];
+                    $crumbs[] = [$c->name, Address::canonical($c->id, $article->languageId)];
                 }
             }
             if (!$article->isStartArticle() || !in_array($article->id, $article->path, true)) {

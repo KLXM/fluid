@@ -7,15 +7,6 @@ use Klxm\Fluid\Extension\Panels;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Klxm\Fluid\Media\ImagePlaces;
-use Klxm\Routes\AddressOptions;
-use Klxm\Routes\Pages;
-use Klxm\Routes\RouteEntry;
-use Klxm\Routes\Router;
-use Klxm\Routes\Routes;
-use Klxm\Routes\RouteSource;
-use Klxm\Routes\Shortlinks;
-use Klxm\Routes\Sources;
-use Klxm\Routes\TableSource;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleCache;
 use Redaxo\Core\Content\ArticleHandler;
@@ -65,6 +56,8 @@ use const JSON_UNESCAPED_UNICODE;
  */
 final class Api
 {
+    /** Page the editor was opened on */
+    public const string ARTICLE = 'fluid_article';
     public const string PARAM = 'fluid_api';
     public const string CSRF = 'fluid_editor';
 
@@ -86,6 +79,10 @@ final class Api
                 self::logout();
             }
             $article = Article::getCurrent() ?? self::fail(I18n::rawMsg('fluid_api_error_article'), 404);
+            // the address changed meanwhile (other tab, other editor): yrewrite then shows the error page – never write there
+            if (Request::get(self::ARTICLE, 'int', $article->id) !== $article->id) {
+                self::fail(I18n::rawMsg('fluid_api_error_article'), 404);
+            }
             // Action permissions of the core (as in the backend)
             $action = Request::get(self::PARAM, 'string');
             // FLUID_API_ACTION: addons can take over an action – return ['result' => array, 'state' => array].
@@ -145,7 +142,7 @@ final class Api
             'move', 'reorder', 'col_move' => 'moveSlice[]',
             'status' => 'publishSlice[]',
             'lang_copy' => 'copyContent[]',
-            'page_save', 'shortlink_add', 'shortlink_delete' => $isCat ? 'editCategory[]' : 'editArticle[]',
+            'page_save' => $isCat ? 'editCategory[]' : 'editArticle[]',
             'page_add' => 'menu' === Request::post('kind', 'string', 'page') ? 'addCategory[]' : 'addArticle[]',
             'template_save' => 'addArticle[]',
             default => null,
@@ -194,7 +191,7 @@ final class Api
             'delete' => self::delete($article, $user),
             'publish' => self::publish($article),
             'discard' => self::discard($article),
-            'site', 'site_save', 'site_delete', 'language_save', 'domain_save', 'domain_delete', 'redirect_save', 'redirect_delete', 'redirect_test', 'geocode' => SiteAdmin::handle(Request::get(self::PARAM, 'string'), $user),
+            'site', 'site_save', 'language_save', 'geocode' => SiteAdmin::handle(Request::get(self::PARAM, 'string'), $user),
             'tree', 'tree_move', 'tree_status', 'tree_menu', 'tree_delete' => Structure::handle(Request::get(self::PARAM, 'string'), $user, $article->languageId),
             'versions' => ['versions' => Versions::list($article->id, $article->languageId), 'work' => Versions::isWorkVersion()],
             'version_view' => Versions::view($article),
@@ -223,7 +220,6 @@ final class Api
             })(),
             'page' => self::page($article),
             'page_save' => self::pageSave($article, $user),
-            'shortlink_add', 'shortlink_delete' => self::shortlinkAction($article, $action),
             'page_add' => self::pageAdd($article, $user),
             'template_save' => (static function () use ($article, $user) {
                 if (!self::mayTemplates($user)) {
@@ -262,7 +258,7 @@ final class Api
         });
         // Activity log (save, publish, discard and restore log their actions themselves)
         $log = ['add' => 'block_add', 'module_add' => 'block_add', 'delete' => 'block_delete', 'paste' => 'block_add', 'duplicate' => 'block_add', 'page_add' => 'page_add', 'page_save' => 'page_settings',
-            'design_save' => 'design', 'site_save' => 'site', 'domain_save' => 'site', 'redirect_save' => 'site', 'tree_move' => 'tree', 'tree_status' => 'tree',
+            'design_save' => 'design', 'site_save' => 'site', 'tree_move' => 'tree', 'tree_status' => 'tree',
             'tree_menu' => 'tree', 'tree_delete' => 'tree', 'template_save' => 'page_add', 'template_rename' => 'tree', 'template_delete' => 'tree'][Request::get(self::PARAM, 'string')] ?? null;
         if ($log) {
             Activity::log($log, $article->id, (string) ($result['message'] ?? ''));
@@ -485,266 +481,67 @@ final class Api
         $f = static fn (string $label, string $control, string $help = '') => '<div class="blocks-form__field"><label class="control-label">' . escape($label) . '</label>' . $control
             . ('' !== $help ? '<p class="help-block">' . escape($help) . '</p>' : '') . '</div>';
         $html = '<div class="blocks-form" data-blocks-form><div class="blocks-form__grid">'
-            . self::routeFields($article, $f)
             . $f(I18n::rawMsg('fluid_page_title'), '<input class="form-control" type="text" name="name" value="' . escape($article->name) . '" required maxlength="191">', $article->isStartArticle() && $article->categoryId ? I18n::rawMsg('fluid_page_title_help') : '')
             . '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="online" value="1"' . ($article->isOnline() ? ' checked' : '') . '> ' . I18n::msg('fluid_page_online') . '</label></div>'
             . self::seoGroups($article, $s, $f)
             // meta schemas of the core for articles and categories (other addons, project) – Extension\Panels
             . Panels::render($article, Editing::user())
-            . self::shortlinkField($article)
             . '</div></div>';
 
         return ['html' => $html, 'label' => I18n::rawMsg('fluid_page_settings')];
     }
 
     /**
-     * Page settings: SEO in accordions like the backend sidebar of klxm/routes – search engines (address, title,
-     * description, page type), social networks (image), visibility, canonical & redirect. A group is open when it holds
-     * a value; the advanced settings need the right routes[seo].
+     * Page settings: yrewrite's fields in accordions – search engines (address, title, description), social networks
+     * (image), visibility and canonical. Rights as in the backend: yrewrite[url] and yrewrite[seo].
      *
-     * @param array{title: string, description: string, image: string, noindex: bool} $s
+     * @param array{title: string, description: string, image: string, noindex: bool, canonical: string, url: string, urlType: string} $s
      */
     private static function seoGroups(Article $article, array $s, callable $f): string
     {
-        $advanced = \Klxm\Routes\Perm::has(Core::getUser() ?? BackendLogin::createUser(), \Klxm\Routes\Perm::SEO);
-        $r = Pages::get($article->id, $article->languageId);
+        $user = Editing::user();
         $group = static fn (string $title, string $body, bool $open): string => '<details class="blocks-form__sec"' . ($open ? ' open' : '') . '><summary>' . $title . '</summary>'
             . '<div class="blocks-form__sec-body">' . $body . '</div></details>';
-        $check = static fn (string $name, bool $on, string $label): string => '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="' . $name . '" value="1"' . ($on ? ' checked' : '') . '> ' . $label . '</label></div>';
-
-        $types = $codes = '';
-        foreach ([301 => '301 – ' . I18n::msg('fluid_redirect_permanent'), 308 => '308 – ' . I18n::msg('fluid_redirect_permanent'), 302 => '302 – ' . I18n::msg('fluid_redirect_temporary'), 307 => '307 – ' . I18n::msg('fluid_redirect_temporary')] as $c => $l) {
-            $codes .= '<option value="' . $c . '"' . ($r->redirectCode === $c ? ' selected' : '') . '>' . $l . '</option>';
+        $address = match (true) {
+            Article::getSiteStartArticleId() === $article->id => $f(I18n::rawMsg('fluid_address'), '<p class="blocks-form__static"><code>/</code> – ' . I18n::msg('fluid_page_home') . '</p>'),
+            !self::may($user, 'yrewrite[url]') || !in_array($s['urlType'], ['AUTO', 'CUSTOM'], true) => '',
+            default => $f(I18n::rawMsg('fluid_address'), '<input class="form-control" type="text" name="slug" value="' . escape('CUSTOM' === $s['urlType'] ? $s['url'] : '') . '" maxlength="250" pattern="[%#_.+\\-\\/a-zA-Z0-9]*" spellcheck="false" placeholder="'
+                . escape((string) parse_url(Address::canonical($article->id, $article->languageId), PHP_URL_PATH)) . '">', I18n::rawMsg('fluid_address_yrewrite_help')),
+        };
+        if (!self::may($user, 'yrewrite[seo]')) {
+            return '' !== $address ? $group(I18n::msg('fluid_page_group_search'), $address, true) : '';
         }
-        foreach (['WebPage' => 'webpage', 'AboutPage' => 'aboutpage', 'ContactPage' => 'contactpage', 'FAQPage' => 'faqpage', 'CollectionPage' => 'collectionpage', 'ProfilePage' => 'profilepage', 'ItemPage' => 'itempage'] as $t => $l) {
-            $types .= '<option value="' . $t . '"' . ($r->type === $t ? ' selected' : '') . '>' . I18n::msg('fluid_page_type_' . $l) . '</option>';
-        }
-
-        $search = (Article::getSiteStartArticleId() === $article->id
-                ? $f(I18n::rawMsg('fluid_address'), '<p class="blocks-form__static"><code>/</code> – ' . I18n::msg('fluid_page_home') . '</p>')
-                : self::addressField($article, $f))
-            . $f(I18n::rawMsg('fluid_page_seo_title'), '<input class="form-control" type="text" name="seo_title" value="' . escape($s['title']) . '" maxlength="191" data-count="60" placeholder="' . escape(PageSettings::title($article, Core::getProject()->instanceName)) . '">',
+        $languages = count(Language::getAll()) > 1 ? '<p class="help-block">' . I18n::msg('fluid_seo_all_languages') . '</p>' : '';
+        $search = $address . $languages
+            . $f(I18n::rawMsg('fluid_page_seo_title'), '<input class="form-control" type="text" name="seo_title" value="' . escape($s['title']) . '" maxlength="191" data-count="60" placeholder="' . escape(PageSettings::title($article)) . '">',
                 I18n::rawMsg('fluid_page_seo_title_help'))
-            . $f(I18n::rawMsg('fluid_page_description'), '<textarea class="form-control" name="description" rows="3" maxlength="300" data-count="160">' . escape($s['description']) . '</textarea>', I18n::rawMsg('fluid_page_description_help'))
-            . ($advanced ? $f(I18n::rawMsg('fluid_page_type'), '<select class="form-control" name="seo[type]">' . $types . '</select>', I18n::rawMsg('fluid_page_type_help')) : '');
+            . $f(I18n::rawMsg('fluid_page_description'), '<textarea class="form-control" name="description" rows="3" maxlength="300" data-count="160">' . escape($s['description']) . '</textarea>', I18n::rawMsg('fluid_page_description_help'));
         $social = $f(I18n::rawMsg('fluid_page_image'), Form\Picker::media('page_image', 'image', $s['image'], true, false), I18n::rawMsg('fluid_page_image_help'));
-        $visibility = $check('noindex', $s['noindex'], I18n::msg('fluid_page_noindex'))
-            . ($advanced ? $check('seo[nofollow]', $r->nofollow, I18n::msg('fluid_page_nofollow')) . $check('seo[no_sitemap]', !$r->sitemap, I18n::msg('fluid_page_no_sitemap')) : '');
+        $visibility = '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="noindex" value="1"' . ($s['noindex'] ? ' checked' : '') . '> ' . I18n::msg('fluid_page_noindex') . '</label></div>';
 
         return $group(I18n::msg('fluid_page_group_search'), $search, true)
             . $group(I18n::msg('fluid_page_group_social'), $social, '' !== $s['image'])
-            . $group(I18n::msg('fluid_page_group_visibility'), $visibility, $s['noindex'] || $advanced && ($r->nofollow || !$r->sitemap))
-            . ($advanced ? $group(I18n::msg('fluid_page_group_links'),
-                $f(I18n::rawMsg('fluid_page_canonical'), Form\Picker::link('seo_canonical', 'seo[canonical]', $r->canonical, false), I18n::rawMsg('fluid_page_canonical_help'))
-                . $f(I18n::rawMsg('fluid_page_redirect'), Form\Picker::link('seo_redirect', 'seo[redirect]', $r->redirect, false), I18n::rawMsg('fluid_page_redirect_help'))
-                . $f(I18n::rawMsg('fluid_page_redirect_code'), '<select class="form-control" name="seo[redirectCode]">' . $codes . '</select>'),
-                '' !== $r->canonical || '' !== $r->redirect) : '');
+            . $group(I18n::msg('fluid_page_group_visibility'), $visibility, $s['noindex'])
+            . $group(I18n::msg('fluid_page_group_links'), $f(I18n::rawMsg('fluid_page_canonical'), '<input class="form-control" type="url" name="canonical" value="' . escape($s['canonical']) . '" maxlength="500">', I18n::rawMsg('fluid_page_canonical_help')), '' !== $s['canonical']);
     }
 
-    /**
-     * Entry of a routing source the page currently shows (from the editor: cfg.route = „source:id“) –
-     * [source, entry] or null.
-     *
-     * @return array{0: RouteSource, 1: RouteEntry}|null
-     */
-    private static function routeEntry(Article $article): ?array
+    private static function may(?User $user, string $permission): bool
     {
-        $key = Request::post('route', 'string', '');
-        if (!str_contains($key, ':')) {
-            return null;
-        }
-        [$src, $id] = explode(':', $key, 2);
-        $source = Sources::get($src);
-        $path = Routes::entryPath($src, $id, $article->languageId);
-        if (null === $source || null === $path || Routes::entryArticle($src, $id, $article->languageId) !== $article->id) {
-            return null;
-        }
-        $entry = Routes::findEntry($path, $article->languageId);
-
-        return null !== $entry ? [$source, $entry] : null;
-    }
-
-    /** Page settings on the address of an entry: its editable fields (title, description, image, address) first */
-    private static function routeFields(Article $article, callable $f): string
-    {
-        [$source, $entry] = self::routeEntry($article) ?? [null, null];
-        $fields = null !== $source ? $source->editable($entry) : [];
-        if (!$fields) {
-            return '';
-        }
-        $html = '<h3 class="blocks-form__h">' . escape($source->label()) . '</h3>';
-        foreach ($fields as $fd) {
-            $name = 'route_field[' . $fd->name . ']';
-            $html .= $f($fd->label, match ($fd->kind) {
-                'textarea' => '<textarea class="form-control" name="' . escape($name) . '" rows="3" maxlength="1000" data-count="160">' . escape($fd->value) . '</textarea>',
-                'media' => Form\Picker::media('route_' . $fd->name, $name, $fd->value, true, false),
-                default => '<input class="form-control" type="text" name="' . escape($name) . '" value="' . escape($fd->value) . '" maxlength="191"' . ('title' === $fd->role ? ' data-count="60"' : '') . '>',
-            }, 'slug' === $fd->role ? I18n::rawMsg('fluid_page_slug_help') : '');
-        }
-
-        return $html . '<h3 class="blocks-form__h">' . I18n::msg('fluid_page_type_webpage') . '</h3>';
-    }
-
-    /** Saves the fields of an entry: YForm tables via the record API (validation, timestamps), otherwise the source */
-    private static function routeSave(Article $article, User $user): ?string
-    {
-        $re = self::routeEntry($article);
-        $values = Request::post('route_field', 'array', []);
-        if (null === $re || !$values) {
-            return null;
-        }
-        [$source, $entry] = $re;
-        $values = array_map(static fn ($v) => trim((string) $v), $values);
-        $table = $source instanceof TableSource && class_exists(Table::class) ? Data\YFormBridge::table($source->config()->table) : null;
-        if (null !== $table) {
-            if (Editing::isGuest() || !Data\RecordBlocks::canEdit($user, $table)) {
-                self::fail(I18n::rawMsg('fluid_error_yform_table_perm'), 403);
-            }
-            $record = $table::query()->where('id', (int) $entry->id)->first() ?? self::fail(I18n::rawMsg('fluid_error_entry_not_found'));
-            foreach ($source->editable($entry) as $fd) {
-                if (array_key_exists($fd->name, $values) && null !== ($field = $table->getField($fd->name))) {
-                    $record->set($fd->name, $field->fromInput($values[$fd->name]));
-                }
-            }
-            try {
-                $record->save();
-            } catch (ValidationException $e) {
-                self::fail(implode(' ', $e->errors->all()) ?: I18n::rawMsg('fluid_api_value_invalid'));
-            }
-            Routes::rebuildSource($source->key());
-        } else {
-            if (Editing::isGuest()) {
-                self::fail(I18n::rawMsg('fluid_api_guest_entries'), 403);
-            }
-            $source->save($entry, $values);
-        }
-        Activity::log('page_settings', $article->id, $source->label() . ' ' . $entry->id);
-
-        return Router::urlFor($source->key(), $entry->id, $article->languageId) ?: null;
-    }
-
-    /** @return array<string, mixed> advanced SEO settings from the request – only with the right routes[seo] */
-    private static function seoValues(User $user): array
-    {
-        if (!\Klxm\Routes\Perm::has($user, \Klxm\Routes\Perm::SEO) || !Request::post('seo_form', 'bool', false) && [] === (array) Request::post('seo', 'array', [])) {
-            return [];
-        }
-        $v = (array) Request::post('seo', 'array', []);
-        $link = static fn (string $t): string => preg_match('~^\d+$~', trim($t)) ? 'redaxo://' . trim($t) : trim($t);
-
-        return ['nofollow' => !empty($v['nofollow']), 'sitemap' => empty($v['no_sitemap']), 'canonical' => $link((string) ($v['canonical'] ?? '')),
-            'redirect' => $link((string) ($v['redirect'] ?? '')), 'redirectCode' => (int) ($v['redirectCode'] ?? 301), 'type' => (string) ($v['type'] ?? 'WebPage')];
+        return null !== $user && ($user->admin || $user->hasPerm($permission));
     }
 
     private static function pageSave(Article $article, User $user): array
     {
-        $entryUrl = self::routeSave($article, $user);
+        $now = PageSettings::get($article->id, $article->languageId);
+        $seo = self::may($user, 'yrewrite[seo]');
+        // without the right the fields are not in the form: keep them
         PageSettings::save($article, Request::post('name', 'string', ''), Request::post('online', 'bool', false),
-            Request::post('description', 'string', ''), Request::post('image', 'string', ''), Request::post('noindex', 'bool', false),
-            Request::post('seo_title', 'string', ''), Request::post('slug', 'string', null),
-            new AddressOptions(ownPath: Request::post('own_path', 'bool', false), hidden: Request::post('hide_in_children', 'bool', false)),
-            self::seoValues($user));
+            $seo ? Request::post('description', 'string', '') : $now['description'], $seo ? Request::post('image', 'string', '') : $now['image'],
+            $seo ? Request::post('noindex', 'bool', false) : $now['noindex'], $seo ? Request::post('seo_title', 'string', '') : $now['title'],
+            self::may($user, 'yrewrite[url]') ? Request::post('slug', 'string', null) : null, $seo ? Request::post('canonical', 'string', null) : null);
         Panels::save(Article::require($article->id, $article->languageId), $user, Request::post(Panels::PARAM, 'array', []));
-        Routes::rebuild();
 
-        // New address: switch to it (offline there is no redirect for the old one)
-        return ['message' => I18n::rawMsg('fluid_page_saved'), 'reload' => true, 'url' => $entryUrl ?? Url::article($article->id, $article->languageId)];
-    }
-
-    /**
-     * Address of the page: slug below the parent pages or a complete address of its own; menu items can leave themselves
-     * out of the addresses of their subpages.
-     *
-     * @param callable(string, string, string=): string $f
-     */
-    private static function addressField(Article $article, callable $f): string
-    {
-        $options = Routes::options($article->id, $article->languageId);
-        $own = Router::prefix($article->languageId) . '/';
-        $tree = self::parentPath($article);
-        $html = $f(I18n::rawMsg('fluid_address'), '<div class="blocks-slug"><span class="blocks-slug__base" data-slug-base data-tree="' . escape($tree) . '" data-own="' . escape($own) . '">'
-            . escape($options->ownPath ? $own : $tree) . '</span><input class="form-control" type="text" name="slug" value="'
-            . escape((string) Routes::slug($article->id, $article->languageId)) . '" maxlength="120" pattern="' . ($options->ownPath ? '[a-z0-9\\-\\/]*' : '[a-z0-9\\-]*') . '" spellcheck="false" data-slug></div>',
-            I18n::rawMsg('fluid_address_help'))
-            . '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="own_path" value="1" data-own-path' . ($options->ownPath ? ' checked' : '') . '> '
-            . I18n::msg('fluid_address_own') . '</label></div>';
-        if ($article->isStartArticle() && $article->categoryId) {
-            $prefix = Router::prefix($article->languageId) . '/';
-            $path = (string) Routes::path($article->id, $article->languageId);
-            $parent = false !== ($pos = strrpos($path, '/')) ? substr($path, 0, $pos + 1) : '';
-            $html .= '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="hide_in_children" value="1"' . ($options->hidden ? ' checked' : '') . '> '
-                . I18n::msg('fluid_address_hide') . '</label><p class="help-block">'
-                . I18n::msg('fluid_address_hide_help', $prefix . $path . '/…', $prefix . $parent . '…') . '</p></div>';
-        }
-
-        return $html;
-    }
-
-    /** Shortlinks of the page in this language: list with clicks, copy and delete, plus a row to add one */
-    private static function shortlinkField(Article $article): string
-    {
-        $items = '';
-        foreach (Shortlinks::forTarget(self::shortlinkTarget($article)) as $link) {
-            $url = Router::absolute(Router::base() . $link->path);
-            $meta = I18n::msg('fluid_shortlink_hits', $link->hits)
-                . (null !== $link->expires ? ' · ' . I18n::msg($link->isExpired() ? 'fluid_shortlink_expired' : 'fluid_shortlink_until', $link->expires->format('d.m.Y')) : '');
-            $items .= '<li class="shortlinks__item' . ($link->isExpired() ? ' is-expired' : '') . '"><span><code>' . escape($url) . '</code><small>' . $meta . '</small></span>'
-                . '<button type="button" class="btn btn--icon" data-copy="' . escape($url) . '" aria-label="' . I18n::msg('fluid_shortlink_copy') . '" title="' . I18n::msg('fluid_shortlink_copy') . '">⧉</button>'
-                . '<button type="button" class="btn btn--icon" data-shortlink-delete="' . $link->id . '" data-shortlink-source="' . escape($link->path) . '" aria-label="' . I18n::msg('fluid_shortlink_delete') . '" title="' . I18n::msg('fluid_shortlink_delete') . '">✕</button></li>';
-        }
-
-        return '<div class="blocks-form__field shortlinks" data-shortlinks><span class="control-label">' . I18n::msg('fluid_shortlinks') . '</span>'
-            . ('' !== $items ? '<ul class="shortlinks__list" role="list">' . $items . '</ul>' : '')
-            . '<div class="shortlinks__add"><span class="blocks-slug__base">' . escape(Router::prefix($article->languageId) . '/') . '</span>'
-            . '<input class="form-control" type="text" data-shortlink-path maxlength="60" spellcheck="false" placeholder="' . I18n::msg('fluid_shortlink_placeholder') . '" aria-label="' . I18n::msg('fluid_shortlink_path') . '">'
-            . '<input class="form-control" type="date" data-shortlink-expires aria-label="' . I18n::msg('fluid_shortlink_expires') . '" title="' . I18n::msg('fluid_shortlink_expires') . '">'
-            . '<button type="button" class="btn" data-shortlink-add>' . I18n::msg('fluid_shortlink_add') . '</button></div>'
-            . '<p class="help-block">' . I18n::msg('fluid_shortlink_help') . '</p></div>';
-    }
-
-    /** @return array{html: string, message: string, copy?: string, wish?: string} */
-    private static function shortlinkAction(Article $article, string $action): array
-    {
-        $target = self::shortlinkTarget($article);
-        if ('shortlink_delete' === $action) {
-            $path = Request::post('path', 'string', '');
-            $id = '' !== $path ? Shortlinks::find($path, $target)?->id ?? 0 : Request::post('id', 'int', 0);
-            Shortlinks::delete($id, $target);
-
-            return ['html' => self::shortlinkField($article), 'message' => I18n::rawMsg('fluid_shortlink_deleted')];
-        }
-        $expires = Request::post('expires', 'string', '');
-        $date = 1 === preg_match('~^\d{4}-\d{2}-\d{2}$~', $expires) ? new DateTimeImmutable($expires) : null;
-        if (null !== $date && $date < new DateTimeImmutable('today')) {
-            self::fail(I18n::rawMsg('fluid_shortlink_past'));
-        }
-        $wish = trim(Request::post('path', 'string', ''), "/ \t");
-        try {
-            $link = Shortlinks::create('' === $wish ? '' : Router::prefix($article->languageId) . '/' . $wish, $target, $date);
-        } catch (InvalidArgumentException $e) {
-            self::fail(I18n::rawMsg('fluid_shortlink_taken', $e->getMessage()));
-        }
-
-        $url = Router::absolute(Router::base() . $link->path);
-
-        // wish: the address without language prefix – repeating the action gives the same shortlink (fluid_demo)
-        $wish = ltrim((string) substr($link->path, strlen(Router::prefix($article->languageId))), '/');
-
-        return ['html' => self::shortlinkField($article), 'message' => I18n::rawMsg('fluid_shortlink_created', $url), 'copy' => $url, 'wish' => $wish];
-    }
-
-    private static function shortlinkTarget(Article $article): string
-    {
-        return 'redaxo://' . $article->id . '@' . $article->languageId;
-    }
-
-    /** Address of the parent pages (shown before the slug), e.g. „/leistungen/“ */
-    private static function parentPath(Article $article): string
-    {
-        $path = (string) Routes::path($article->id, $article->languageId);
-        $pos = strrpos($path, '/');
-
-        return Router::prefix($article->languageId) . '/' . (false === $pos ? '' : substr($path, 0, $pos + 1));
+        return ['message' => I18n::rawMsg('fluid_page_saved'), 'reload' => true, 'url' => Url::article($article->id, $article->languageId)];
     }
 
     /** New page: menu item (category) or page without menu (article) – here or on the top level, offline at first */

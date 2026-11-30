@@ -6,9 +6,6 @@ use Klxm\Fluid\Extension\Dialogs;
 use Redaxo\Core\ApiFunction\ApiFunction;
 use Klxm\Fluid\Media\ImageEffect;
 use Klxm\Fluid\Media\ImageFit;
-use Klxm\Routes\Router;
-use Klxm\Routes\Sites;
-use Klxm\Routes\Sso;
 use Klxm\Tiptap\Tiptap;
 use Klxm\Tiptap\TiptapAddon;
 use Redaxo\Core\Content\Article;
@@ -99,11 +96,9 @@ final class Toolbar
             'usage' => self::usage(),
             'article' => ['id' => $article->id, 'name' => $article->name, 'language' => $article->languageId, 'online' => $article->isOnline(), 'category' => $article->getCategory()->name ?? '', 'menu' => $article->isStartArticle() && null !== Category::get($article->id)],
             // editor API: API function of the core (ApiFunction\EditorApi) on the address of the page – works with every rewriter
-            'api' => Url::article($article->id, $article->languageId, [ApiFunction::REQ_CALL_PARAM => 'fluid', Api::PARAM => '__action__']),
+            'api' => Url::article($article->id, $article->languageId, [ApiFunction::REQ_CALL_PARAM => 'fluid', Api::ARTICLE => $article->id, Api::PARAM => '__action__']),
             'csrf' => CsrfToken::factory(Api::CSRF)->getValue(),
             'entry' => null !== $entryTitle ? $entry : 0,   // detail view: to the API so blocks are re-rendered with the entry
-            // Entry of a source (\Klxm\Routes\RouteSource) at this address: its fields in the page settings
-            'route' => Router::current()?->entry?->key() ?? '',
             'editUrl' => $here([Editing::PARAM => 1]),
             'viewUrl' => $here(),
             // View of the working version (REDAXO core: rex_version=1, only with backend login)
@@ -123,10 +118,8 @@ final class Toolbar
             // order of the block groups in the picker (labels in the editor's language)
             'groupOrder' => array_map(static fn (string $g): string => I18n::rawMsg('fluid_block_group_' . $g), ['header', 'content', 'media', 'layout', 'data', 'website']),
             't' => Locale::scriptTexts(),
-            // „SEO & KI“: hints for this page and the whole website (klxm/routes Advice)
-            'seo' => true,
-            // Several domains (klxm/routes): switch to another one – logged in there on demand (Sso)
-            'domains' => $guest ? null : self::domains($user),
+            'seo' => false,
+            'domains' => null,
             // Website settings (sidebar „Website“): admins only
             'site' => !$guest && [] !== ($siteTabs = SiteAdmin::tabs($user)) ? ['tabs' => $siteTabs] : null,
             // Action permissions of the core (roles → options) – the bar only shows what is allowed
@@ -141,7 +134,7 @@ final class Toolbar
             'languages' => count(Language::getAll()) > 1 ? array_map(static fn (array $l) => $l + [
                 'href' => self::languageUrl($article->id, $l['id'], $editing ? [Editing::PARAM => 1] : [], null !== $entryTitle ? $entry : 0),
                 'empty' => !Sql::factory()->getArray('SELECT id FROM rex_article_slice WHERE article_id = ? AND language_id = ? LIMIT 1', [$article->id, $l['id']]),
-            ], Router::alternates($article, !$guest)) : null,   // guests: only languages in which the page is online
+            ], Address::languages($article, !$guest)) : null,   // guests: only languages in which the page is online
             // Inquiry inbox: only if there are forms with YForm tables
             'inbox' => !$guest && [] !== Data\Inbox::tables($user) ? ['new' => Data\Inbox::countNew($user)] : null,
             // Quick glossary (menu ⋯ → Glossar, Alt+G): only with permission on the glossary's data source
@@ -209,32 +202,6 @@ final class Toolbar
     }
 
     /** Style editor: schema of the page's kit (administration only) */
-    /**
-     * Other domains of the installation for the menu ⋯ → „Domain wechseln“: the same page on another domain of the
-     * same website, the start page on another website – logged in there on demand (klxm/routes Sso).
-     *
-     * @return list<array{label: string, host: string, url: string, loggedIn: bool}>|null
-     */
-    private static function domains(User $user): ?array
-    {
-        if (!Sso::enabled()) {
-            return null;
-        }
-        $site = Router::site()->key;
-        $path = (string) parse_url((string) Request::server('REQUEST_URI', 'string', '/'), PHP_URL_PATH);
-        $out = [];
-        foreach (Sso::domains($user) as $d) {
-            if ($d['current'] || ('variant' === $d['role'] && !Sites::isLocal($d['host']))) {
-                continue;
-            }
-            $lang = implode(', ', array_map(static fn (int $id): string => Language::get($id)->name ?? '', $d['languages']));
-            $out[] = ['label' => $d['siteName'] . ('' !== $lang ? ' · ' . $lang : ''), 'host' => $d['host'],
-                'url' => Sso::switchUrl($d['host'], $d['site'] === $site ? $path : '/'), 'loggedIn' => $d['loggedIn']];
-        }
-
-        return [] !== $out ? $out : null;
-    }
-
     private static function designSchema(Article $article): ?array
     {
         foreach (BlockModule::all() as $key => $m) {

@@ -2,10 +2,11 @@
 
 namespace Klxm\Fluid\Data;
 
+use Klxm\Fluid\Address;
+use Klxm\Fluid\Http\Endpoints;
+use Klxm\Fluid\Http\AsFluidEndpoint;
 use DateTimeImmutable;
 use DateTimeZone;
-use Klxm\Routes\Attribute\AsRoutesEndpoint;
-use Klxm\Routes\Router;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
 use Throwable;
@@ -68,8 +69,8 @@ final class Ics
     }
 
     /** @internal Endpunkt /fluid-ics/{seite}-{eintrag}.ics */
-    #[AsRoutesEndpoint('/' . self::PATH . '/*')]
-    public static function serve(string $path, string $rest): void
+    #[AsFluidEndpoint('/' . self::PATH . '/*')]
+    public static function serve(string $rest): void
     {
         if (!YFormBridge::available() || !preg_match('~^(\d+)-(\d+)\.ics$~', $rest, $m)) {
             return;
@@ -79,7 +80,7 @@ final class Ics
         if (null === $ics) {
             return;   // continue like an unknown URL (404)
         }
-        Router::respond($ics, 'text/calendar; charset=utf-8', ['Content-Disposition: attachment; filename="termin-' . (int) $m[2] . '.ics"', 'Cache-Control: no-cache', 'X-Content-Type-Options: nosniff']);
+        Endpoints::respond($ics, 'text/calendar; charset=utf-8', ['Content-Disposition: attachment; filename="termin-' . (int) $m[2] . '.ics"', 'Cache-Control: no-cache', 'X-Content-Type-Options: nosniff']);
     }
 
     /** Calendar file of an entry or null (no data list with calendar, entry not visible, no date) */
@@ -116,7 +117,7 @@ final class Ics
         $textF = YFormBridge::field($t, (string) ($cfg['text_field'] ?? ''), [Textarea::class]);
         $title = $titleF ? YFormBridge::text($row, $titleF) : '#' . $entryId;
         $text = $textF ? trim((string) preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags(YFormBridge::text($row, $textF)), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) : '';
-        $url = Router::absolute(Detail::url(Router::url($articleId, $languageId), $title, $entryId, $cfg));
+        $url = Address::absolute(Detail::url(Address::url($articleId, $languageId), $title, $entryId, $cfg));
 
         return self::event([
             'uid' => 'fluid-' . $t->definition->name . '-' . $entryId . '@' . (string) (parse_url($url, PHP_URL_HOST) ?: 'localhost'),

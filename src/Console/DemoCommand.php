@@ -11,7 +11,6 @@ use Klxm\Fluid\Kit;
 use Klxm\Fluid\PageSettings;
 use Klxm\Fluid\Settings;
 use Klxm\Meta\Alt;
-use Klxm\Routes\Routes;
 use Redaxo\Core\Cache;
 use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Content\Article;
@@ -235,9 +234,6 @@ final class DemoCommand extends AbstractCommand
             ArticleHandler::edit($id, $lang, ['name' => $title, 'template' => $article->templateKey]);
             if (null !== Category::get($id, $lang)) {
                 CategoryHandler::edit($id, $lang, ['name' => $title]);
-            }
-            if (empty($def['is_home'])) {
-                Routes::setSlug($id, $lang, $title);
             }
             $io->note('"' . $article->name . '" is now called "' . $title . '".');
         };
@@ -489,9 +485,6 @@ final class DemoCommand extends AbstractCommand
                 ArticleHandler::changeStatus($id, $lang, 1);
             }
             // Address from the translated title (otherwise the German part the language took over on creation would remain)
-            if (empty($def['is_home'])) {
-                Routes::setSlug($id, $lang, $title);
-            }
             // replace existing blocks of this language (both versions)
             Sql::factory()->setQuery('DELETE FROM rex_article_slice WHERE article_id = ? AND language_id = ?', [$id, $lang]);
             foreach ($def['blocks'] ?? [] as $block) {
@@ -555,7 +548,6 @@ final class DemoCommand extends AbstractCommand
             }
         }
 
-        Routes::rebuild();
         Cache::delete();
         $io->success(sprintf('%s: %d pages with %d blocks translated.%s', $language->name, $pagesDone, $count, $notes ? ' Records: ' . implode(', ', $notes) . '.' : ''));
 

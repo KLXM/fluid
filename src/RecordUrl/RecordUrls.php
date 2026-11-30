@@ -25,9 +25,11 @@ final class RecordUrls
     /** @var array<string, RecordUrl>|null */
     private static ?array $registered = null;
 
-    public static function for(string $table): ?RecordUrl
+    /** Profile of a table, on a page: an entry `table@page` wins over the table's */
+    public static function for(string $table, int $articleId = 0): ?RecordUrl
     {
-        $profile = self::$config?->tables[$table] ?? self::registered()[$table] ?? null;
+        $tables = (self::$config->tables ?? []) + self::registered();
+        $profile = $tables[$table . '@' . $articleId] ?? $tables[$table] ?? null;
 
         return is_string($profile) ? new RecordUrlParam($profile) : $profile;
     }
@@ -46,7 +48,7 @@ final class RecordUrls
         }
         $article = Article::getCurrent();
         $config = null !== $article ? Detail::config($article->id, $article->languageId) : null;
-        $id = null !== $config ? self::for((string) $config['table'])?->current($article) : null;
+        $id = null !== $config ? self::for((string) $config['table'], $article->id)?->current($article) : null;
         if (null !== $id && $id > 0) {
             Core::getRequest()->query->set(Detail::PARAM, (string) $id);
             $_GET[Detail::PARAM] = (string) $id;
@@ -59,9 +61,9 @@ final class RecordUrls
      * @internal
      * @param array<array-key, mixed> $query
      */
-    public static function fromQuery(string $table, array $query): int
+    public static function fromQuery(string $table, array $query, int $articleId = 0): int
     {
-        $profile = self::for($table);
+        $profile = self::for($table, $articleId);
 
         return (int) ($query[Detail::PARAM] ?? ($profile instanceof RecordUrlParam ? $query[$profile->param] ?? 0 : 0));
     }

@@ -2,10 +2,9 @@
 
 namespace Klxm\Fluid\Data;
 
+use Klxm\Fluid\Address;
 use DateTimeImmutable;
 use Klxm\Fluid\Mail\Mail;
-use Klxm\Routes\Router;
-use Klxm\Routes\Routes;
 use Redaxo\Core\Content\Article;
 use Yakamara\YForm\Attribute\AsForm;
 use Yakamara\YForm\Data\Record;
@@ -98,7 +97,7 @@ final class BuiltForm extends FormDefinition
                 continue;
             }
             $label = trim((string) ($item['label'] ?? ''));
-            $name = trim((string) ($item['name'] ?? '')) ?: str_replace('-', '_', substr(Routes::slugify($label), 0, 40));
+            $name = trim((string) ($item['name'] ?? '')) ?: str_replace('-', '_', substr(Address::slugify($label), 0, 40));
             $name = preg_replace('~[^a-z0-9_]~', '', strtolower($name)) ?: 'feld';
             if (preg_match('~^\d~', $name)) {
                 $name = 'f_' . $name;
@@ -217,7 +216,7 @@ final class BuiltForm extends FormDefinition
         $email = $this->emailField();
         if (in_array($mode, ['mail', 'save_mail'], true) && '' !== ($to = trim((string) ($this->cfg['mail_to'] ?? '')))) {
             $subject = trim((string) ($this->cfg['mail_subject'] ?? '')) ?: 'Neue Nachricht: ' . ($this->definition->label ?? 'Formular');
-            $pageUrl = $this->article ? Router::absolute($this->article->getUrl()) : '';
+            $pageUrl = $this->article ? Address::absolute($this->article->getUrl()) : '';
             $files = array_column(array_filter($this->items(), static fn (array $it): bool => 'file' === $it['type']), 'name');
             yield new SafeMail(new SendMail(to: array_map('trim', explode(',', $to)), subject: $subject, html: true, replyTo: $email ? '{' . $email . '}' : null,
                 attachments: static fn (Submission $s): array => array_merge([], ...array_map($s->files(...), $files)),

@@ -279,7 +279,7 @@ fluid_page_type_itempage = Single item
 fluid_page_group_search = Search engines
 fluid_page_group_social = Social networks
 fluid_page_group_visibility = Visibility
-fluid_page_group_links = Canonical & redirect
+fluid_page_group_links = Canonical address
 fluid_page_nofollow = Don’t follow links on this page (nofollow)
 fluid_page_no_sitemap = Exclude from sitemap and llms.txt
 fluid_page_canonical = Canonical address (optional)
@@ -2287,3 +2287,8 @@ fluid_record_created = Entry created.
 fluid_record_version_missing = This state no longer exists.
 fluid_record_unknown_op = Unknown action.
 fluid_js_new_entry = New entry
+fluid_address_yrewrite_help = Empty = automatic from the page names. An own address starts with / and applies to all languages. The old address does not redirect automatically.
+fluid_address_invalid = The address contains invalid characters.
+fluid_seo_all_languages = yrewrite stores these per page – they apply to all languages.
+fluid_backend_status_addresses = Addresses
+fluid_backend_status_addresses_text = Addresses, domains, sitemap.xml and robots.txt come from {0}.

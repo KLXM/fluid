@@ -2,11 +2,11 @@
 
 namespace Klxm\Fluid\Data;
 
+use Klxm\Fluid\Address;
 use IntlDateFormatter;
 use Klxm\Fluid\ApiError;
 use Klxm\Fluid\Editing;
 use Klxm\Fluid\Extension\AsFluidApi;
-use Klxm\Routes\Router;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
@@ -95,7 +95,7 @@ final class RecordApi
     private static function detailUrl(Article $article, Table $table, Record $record, string $title): string
     {
         $cfg = Detail::config($article->id, $article->languageId);
-        $page = Router::url($article->id, $article->languageId, [Editing::PARAM => 1]);   // stay in edit mode
+        $page = Address::url($article->id, $article->languageId, [Editing::PARAM => 1]);   // stay in edit mode
 
         return $cfg && $cfg['table'] === $table->definition->name ? Detail::url($page, $title, (int) $record->id, $cfg) : $page;
     }

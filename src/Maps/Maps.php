@@ -2,10 +2,10 @@
 
 namespace Klxm\Fluid\Maps;
 
+use Klxm\Fluid\Address;
 use Klxm\Fluid\Editing;
 use Klxm\Fluid\FluidAddon;
 use Klxm\Fluid\Settings;
-use Klxm\Routes\Router;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Translation\I18n;
@@ -251,7 +251,7 @@ final class Maps
 
     private static function abs(string $url): string
     {
-        return Router::base() . '/' . ltrim((string) preg_replace('~^\./~', '', $url), '/');
+        return Address::base() . '/' . ltrim((string) preg_replace('~^\./~', '', $url), '/');
     }
 
     /** @return array{google: string, apple: string, osm: string} */

@@ -3,9 +3,6 @@
 namespace Klxm\Fluid;
 
 use Klxm\Fluid\Data\Detail;
-use Klxm\Routes\Router;
-use Klxm\Routes\Routes;
-use Klxm\Routes\Sources;
 use Override;
 use Redaxo\Core\ApiFunction\ApiFunction;
 use Redaxo\Core\ApiFunction\AsApiFunction;
@@ -81,38 +78,12 @@ final class LinkApi extends ApiFunction
             if (null === $cfg || null === $page) {
                 continue;
             }
-            $pageUrl = Router::url($pid, $language);
+            $pageUrl = Address::url($pid, $language);
             foreach (Detail::entries($cfg) as [$eid, $title]) {
                 if (!$match((string) $title, $page->name)) {
                     continue;
                 }
                 $out[] = ['ref' => 'detail://' . $pid . '/' . $eid, 'label' => (string) $title, 'meta' => $page->name, 'url' => Detail::url($pageUrl, (string) $title, (int) $eid, $cfg)];
-                if (count($out) >= 60) {
-                    return $out;
-                }
-            }
-        }
-        // Route sources (own addresses, e.g. news, events)
-        foreach (Sources::all() as $source) {
-            foreach (Routes::entries($source->key()) as $entry) {
-                if ($entry->languageId !== $language) {
-                    continue;
-                }
-                try {
-                    $title = $source->meta($entry)?->title;
-                } catch (Throwable) {
-                    $title = null;
-                }
-                $label = is_string($title) && '' !== $title ? $title : $entry->slug;
-                if (!$match($label, (string) $entry->path, $source->label())) {
-                    continue;
-                }
-                $out[] = [
-                    'ref' => 'route://' . $source->key() . '/' . $entry->id,
-                    'label' => $label,
-                    'meta' => $source->label(),
-                    'url' => Router::urlFor($source->key(), $entry->id, $language),
-                ];
                 if (count($out) >= 60) {
                     return $out;
                 }

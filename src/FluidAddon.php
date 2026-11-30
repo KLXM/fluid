@@ -2,12 +2,9 @@
 
 namespace Klxm\Fluid;
 
+use Klxm\Fluid\Http\AsFluidEndpoint;
 use Klxm\Fluid\Data\MenuEntries;
 use Klxm\Nav\ExtensionPoint\NavItemGenerated;
-use Klxm\Routes\ExtensionPoint\RobotsTxt;
-use Klxm\Routes\Robots;
-use Klxm\Routes\Router;
-use Klxm\Routes\Sitemap;
 use Override;
 use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Addon\OwnedSchema;
@@ -129,6 +126,9 @@ final class FluidAddon extends Addon
     #[Override]
     public function boot(): void
     {
+        if (Core::isFrontend() && Core::hasRequest()) {
+            Url::init(new Http\RootPathProvider(Core::getProject(), Core::getRequest()->getBasePath()));
+        }
         // Category „Seitenvorlagen“: cannot be deleted while fluid is installed
         PageTemplatesGuard::boot();
         // Language of the interface on the website: the editor's (profile), guests the page's
@@ -137,7 +137,7 @@ final class FluidAddon extends Addon
         Perm::register();
         Lock::boot();
         // klxm/nav: entries of a data list with detail page as items below their overview page (start and other
-        // websites come from klxm/routes)
+        // domains come from yrewrite)
         Extension::register(NavItemGenerated::class, MenuEntries::navItem(...));
         // Seiten des AddOns (Status, MCP …)
         if (Core::isBackend() && str_starts_with(Request::get('page', 'string'), 'fluid')) {
@@ -180,7 +180,6 @@ final class FluidAddon extends Addon
             });
         }
 
-        // Pretty URLs (ArticleUrl, structure changes; in the frontend: URL → page)
         // Subtitles: PHP detects .srt as application/x-subrip, the core's list only expects text/plain
         $mime = &MediaPool::$allowedMimeTypes;
         if ($mime) {
@@ -189,35 +188,15 @@ final class FluidAddon extends Addon
         }
         unset($mime);
 
-        // Components register with routing (endpoints, URLs, sitemap) and with SEO – routing doesn't know them.
-        // This way they can later be split off as separate addons (see docs/entwickler.md → Bausteine).
-        // Endpoints (live, presence, MCP, map proxy, subtitles) register themselves via #[AsRoutesEndpoint].
+        // Endpoints (live, presence, map proxy, calendar files, legal texts): Http\Endpoints (#[AsFluidEndpoint]).
+        // Addresses, domains, SEO fields, sitemap.xml and robots.txt: yrewrite.
         Maps\Maps::boot();
-        Data\Detail::boot();
         Data\Knowledge::boot();      // Wissensbereich: schema.org
         if (class_exists(\Yakamara\YForm\Table\Table::class)) {
             Data\RecordVersions::boot();   // versions of records with blocks or status
         }
         Welcome::boot();
-        // fluid core: editor parameters, „nicht indexieren“, custom robots.txt text
-        Router::keep(Api::PARAM, Editing::PARAM);
-        Sitemap::images(PageSettings::sitemapImages(...));
-        Extension::register(RobotsTxt::class, static function (RobotsTxt $ep): string {
-            if ('rules' !== $ep->part) {
-                // website settings → „Linkvorschau beim Teilen erlauben“: when the own text locks everything
-                $text = (string) $ep->subject;
-                $previews = (bool) Settings::get('robots_previews', false) && !($ep->site?->settings->previews ?? false);
-
-                return $previews && Robots::blocksAll($text) && !str_contains($text, 'facebookexternalhit')
-                    ? (string) preg_replace('~\n\nSitemap:~', "\n\n" . Robots::previewRules() . "\n\nSitemap:", $text, 1) : $text;
-            }
-            $own = trim((string) Settings::get('robots', ''));
-
-            return '' !== $own ? $own : (string) $ep->subject . "\nDisallow: /*?" . Editing::PARAM . '=';
-        });
-        // Addresses, websites, domains, SEO and GEO: klxm/routes (installs and boots itself)
         Tiptap\FluidTiptap::boot();   // text editor: plugin of fluid for klxm/tiptap (profile as class: Tiptap\FluidProfile)
-        Seo\Addresses::boot();   // ending chosen on the website, unless the project sets Router::$config
 
         // Content changes in the core (adding, deleting, moving blocks, online/offline, copying – backend and website):
         // FLUID_CONTENT_CHANGED for other addons, e.g. the search index of fluid_plus. Guests never change anything permanently.

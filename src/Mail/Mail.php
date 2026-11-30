@@ -2,11 +2,11 @@
 
 namespace Klxm\Fluid\Mail;
 
+use Klxm\Fluid\Address as PageAddress;
 use DateTimeImmutable;
 use FilesystemIterator;
 use Klxm\Fluid\Kit;
 use Klxm\Fluid\Settings;
-use Klxm\Routes\Router;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Redaxo\Core\Core;
@@ -229,13 +229,13 @@ final class Mail
         $name = Settings::name();
         $logo = (string) Settings::get('logo', '');
         // Gmail and Outlook don't show SVG in mails – then the name as lettering
-        $logoUrl = '' !== $logo && !str_ends_with(strtolower($logo), '.svg') && ($m = Media::get($logo)) ? Router::absolute($m->getUrl()) : '';
+        $logoUrl = '' !== $logo && !str_ends_with(strtolower($logo), '.svg') && ($m = Media::get($logo)) ? PageAddress::absolute($m->getUrl()) : '';
         $brand = '' !== $logoUrl
             ? '<img src="' . escape($logoUrl) . '" alt="' . escape($name) . '" height="40" style="display:block;height:40px;width:auto;border:0">'
             : '<span style="font:700 20px/1.2 Arial,Helvetica,sans-serif;color:' . $ink . '">' . escape($name) . '</span>';
         $address = implode(' · ', array_filter([trim((string) Settings::get('street', '')), trim(Settings::get('zip', '') . ' ' . Settings::get('city', '')), trim((string) Settings::get('phone', '')), trim((string) Settings::get('email', ''))]));
         $imprint = trim((string) Settings::get('imprint_page', ''));
-        $imprintUrl = '' !== $imprint && function_exists('link_href') ? Router::absolute(link_href($imprint)) : '';
+        $imprintUrl = '' !== $imprint && function_exists('link_href') ? PageAddress::absolute(link_href($imprint)) : '';
         $font = 'font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif';
 
         // no <title>: the text part is created from the HTML (strip_tags) and would contain it twice

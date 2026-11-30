@@ -2,16 +2,15 @@
 
 namespace Klxm\Fluid;
 
+use Klxm\Fluid\Data\Detail;
+use Klxm\Fluid\RecordUrl\RecordRef;
+use Klxm\Fluid\RecordUrl\RecordUrlCallback;
+use Klxm\Fluid\RecordUrl\RecordUrlConfig;
+use Klxm\Fluid\RecordUrl\RecordUrlParam;
+use Klxm\Fluid\RecordUrl\RecordUrlPattern;
+use Klxm\Fluid\RecordUrl\RecordUrls;
 use InvalidArgumentException;
 use Klxm\Fluid\Data\ListTemplates;
-use Klxm\Routes\ExtensionPoint\RedirectMatched;
-use Klxm\Routes\ExtensionPoint\ShortlinkAdded;
-use Klxm\Routes\ExtensionPoint\ShortlinkDeleted;
-use Klxm\Routes\ExtensionPoint\ShortlinkPath;
-use Klxm\Routes\Redirects;
-use Klxm\Routes\Router;
-use Klxm\Routes\Routes;
-use Klxm\Routes\Shortlinks;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
@@ -51,8 +50,7 @@ final class FeatureSelfTest
             'List templates' => static fn () => new self()->run('listTemplates'),
             'Menu' => static fn () => new self()->run('menu'),
             'Knowledge' => static fn () => new self()->run('knowledge'),
-            'URLs' => static fn () => new self()->run('addresses'),
-            'Short links' => static fn () => new self()->run('shortlinks'),
+            'Record addresses' => static fn () => new self()->run('recordUrls'),
             'Template head' => static fn () => new self()->run('kitHead'),
         ];
     }
@@ -138,34 +136,32 @@ final class FeatureSelfTest
         $this->eq('Preview per display', str_contains(ListTemplates::preview('table'), '<svg') && str_contains(ListTemplates::preview('table'), 'aria-hidden="true"'), true);
     }
 
-    // ------------------------------------------------------------------ Addresses
+    // ------------------------------------------------------------------ Addresses of records
 
-    private function addresses(): void
+    private function recordUrls(): void
     {
-        $mixed = Seo\UrlEnding::Mixed->format();
-        $this->eq('Ending mixed', [$mixed->append('a', true), $mixed->append('a/b')], ['a/', 'a/b.html']);
-        $this->eq('Custom ending', Seo\UrlEnding::Custom->format('.htm')->append('a'), 'a.htm');
-        $this->eq('Invalid custom ending', (static function (): bool {
-            try {
-                Seo\UrlEnding::Custom->format('htm!');
-            } catch (InvalidArgumentException) {
-                return true;
-            }
-
-            return false;
-        })(), true);
-        $this->eq('Page target with language', Redirects::parseTarget('redaxo://5@2#top'), ['type' => 'page', 'id' => '5', 'source' => '', 'lang' => 2, 'anchor' => '#top']);
-        $this->eq('Page target without language', Redirects::parseTarget('redaxo://5'), ['type' => 'page', 'id' => '5', 'source' => '', 'lang' => null, 'anchor' => '']);
-        $this->eq('Entry target', Redirects::parseTarget('route://news/12@1'), ['type' => 'entry', 'id' => '12', 'source' => 'news', 'lang' => 1, 'anchor' => '']);
-        $this->eq('Start language without prefix', Router::splitLanguage('/a/b/'), [Language::getStartId(), 'a/b']);
-        foreach (Language::getAll() as $l) {
-            if ($l->id !== Language::getStartId()) {
-                $this->eq('Language prefix ' . $l->code, Router::splitLanguage('/' . strtoupper($l->code) . '/a'), [$l->id, 'a']);
-            }
+        $before = RecordUrls::$config;
+        $home = Article::getSiteStartArticleId();
+        $language = Language::getStartId();
+        $config = ['table' => 'rex_selbsttest', '_article' => $home, '_language' => $language];
+        $page = Address::url($home, $language);
+        try {
+            RecordUrls::$config = null;
+            $this->eq('Default', Detail::url('/projekte/?eintrag=1&fluid_edit=1', 'Titel', 5, $config), '/projekte/?fluid_edit=1&eintrag=5');
+            $this->eq('Core address', Detail::url('./index.php?article_id=3&amp;language=1', 'Titel', 5), './index.php?article_id=3&language=1&eintrag=5');
+            RecordUrls::$config = new RecordUrlConfig(['rex_selbsttest' => 'probe-id']);
+            $this->eq('URL profile (parameter)', Detail::url($page, 'Titel', 5, $config), Address::url($home, $language, ['probe-id' => 5]));
+            $this->eq('Parameters stay', str_contains(Detail::url('/x?fluid_edit=1', 'Titel', 5, $config), 'fluid_edit=1'), true);
+            $this->eq('Read from an address', RecordUrls::fromQuery('rex_selbsttest', ['probe-id' => '5']), 5);
+            $this->eq('Other table: default', Detail::url('/x', 'Titel', 5, ['table' => 'rex_andere'] + $config), '/x?eintrag=5');
+            RecordUrls::$config = new RecordUrlConfig(['rex_selbsttest' => new RecordUrlCallback(static fn (RecordRef $r): ?string => null, static fn (): ?int => null)]);
+            $this->eq('Profile without address: default', Detail::url('/x', 'Titel', 5, $config), '/x?eintrag=5');
+            RecordUrls::$config = new RecordUrlConfig(['rex_selbsttest' => 'probe-id', 'rex_selbsttest@' . $home => new RecordUrlPattern('{page}/probe/{slug}-{id}', static fn (): ?int => 7)]);
+            $this->eq('Trigger in the path, for one page', Detail::url($page, 'Über Öl', 5, $config), str_contains($page, '?') ? Address::url($home, $language) . '&eintrag=5' : rtrim($page, '/') . '/probe/ueber-oel-5');
+            $this->eq('Other page: profile of the table', RecordUrls::for('rex_selbsttest', $home + 1) instanceof RecordUrlParam, true);
+        } finally {
+            RecordUrls::$config = $before;
         }
-        $this->eq('Slug with umlauts and accents', Routes::slugify('Café Müller – Łódź'), 'cafe-mueller-lodz');
-        $this->eq('Own address with slash', Routes::slugifyPath(' Angebot / Sommer 2027 /'), 'angebot/sommer-2027');
-        $this->eq('Choices in the site panel', substr_count(Seo\Addresses::render(), 'name="ending"'), count(Seo\UrlEnding::cases()));
     }
 
     // ------------------------------------------------------------------ KitHead (own templates)
@@ -179,47 +175,6 @@ final class FeatureSelfTest
         $attrs = KitHead::htmlAttributes();
         $this->eq('html attributes', [str_starts_with($attrs, 'class="no-js '), str_contains($attrs, 'data-fluid-classes="')], [true, true]);
         $this->eq('Native kit class', Kit::get('native')?->htmlClass() ?? 'kit-native', 'kit-native');
-    }
-
-    // ------------------------------------------------------------------ Shortlinks (with their extension points)
-
-    private function shortlinks(): void
-    {
-        $home = Article::getSiteStartArticleId();
-        $target = 'redaxo://' . $home . '@' . Language::getStartId();
-        $events = [];
-        $suppress = false;
-        Extension::register(ShortlinkPath::class, static fn (ShortlinkPath $ep): string => '/selftest' . $ep->subject);
-        Extension::register(ShortlinkAdded::class, static function (ShortlinkAdded $ep) use (&$events): void {
-            $events[] = 'added ' . $ep->shortlink->path;
-        });
-        Extension::register(ShortlinkDeleted::class, static function (ShortlinkDeleted $ep) use (&$events): void {
-            $events[] = 'deleted ' . $ep->shortlink->path;
-        });
-        Extension::register(RedirectMatched::class, static function (RedirectMatched $ep) use (&$suppress): ?string {
-            return $suppress && 'short' === $ep->rule['origin'] ? '' : null;
-        });
-        $link = Shortlinks::create('Probe Link', $target);
-        try {
-            $this->eq('Path from the extension point', $link->path, '/selftest/probe-link');
-            $this->eq('Taken address rejected', (static function () use ($target): bool {
-                try {
-                    Shortlinks::create('probe-link', $target);
-                } catch (InvalidArgumentException) {
-                    return true;
-                }
-
-                return false;
-            })(), true);
-            $match = Redirects::match($link->path);
-            $this->eq('Leads to the page with 302', [$match['code'] ?? null, $match['location'] ?? null], [302, Url::article($home)]);
-            $suppress = true;
-            $this->eq('RedirectMatched can suppress', Redirects::match($link->path), null);
-        } finally {
-            Shortlinks::delete($link->id, $target);
-        }
-        $this->eq('Events', $events, ['added /selftest/probe-link', 'deleted /selftest/probe-link']);
-        $this->eq('Deleted', Redirects::exists($link->path), false);
     }
 
     // ------------------------------------------------------------------ Menu

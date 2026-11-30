@@ -2,10 +2,11 @@
 
 namespace Klxm\Fluid\Legal;
 
+use Klxm\Fluid\Address;
+use Klxm\Fluid\Http\Endpoints;
+use Klxm\Fluid\Http\AsFluidEndpoint;
 use Klxm\Fluid\BlockModule;
 use Klxm\Fluid\FluidAddon;
-use Klxm\Routes\Attribute\AsRoutesEndpoint;
-use Klxm\Routes\Router;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Database\Sql;
@@ -56,7 +57,7 @@ final class LegalDialog
         }
         $addon = FluidAddon::instance();
 
-        return ' data-legal-src="' . escape(Router::base() . '/_legal/' . $type . '?lang=' . rawurlencode((string) Language::getCurrentId())) . '"'
+        return ' data-legal-src="' . escape(Address::base() . '/_legal/' . $type . '?lang=' . rawurlencode((string) Language::getCurrentId())) . '"'
             . ' data-legal-css="' . escape($addon->getAssetsUrl('css/legal-dialog.css')) . '"';
     }
 
@@ -71,23 +72,23 @@ final class LegalDialog
         return '<script type="module" src="' . escape(FluidAddon::instance()->getAssetsUrl('js/legal-dialog.js')) . '"></script>';
     }
 
-    #[AsRoutesEndpoint('/_legal/*')]
-    public static function serve(string $path, string $rest): void
+    #[AsFluidEndpoint('/_legal/*')]
+    public static function serve(string $rest): void
     {
         $type = trim($rest, '/');
         $languageId = (int) ($_GET['lang'] ?? 0);
         if (!Legal::config()->dialog || !array_key_exists($type, Legal::KEYS) || !Language::exists($languageId)) {
             http_response_code(404);
-            Router::respond('{"ok":false}', 'application/json');
+            Endpoints::respond('{"ok":false}', 'application/json');
         }
         Language::setCurrentId($languageId);
         $article = Legal::article($type);
         if (null === $article) {
             http_response_code(404);
-            Router::respond('{"ok":false}', 'application/json');
+            Endpoints::respond('{"ok":false}', 'application/json');
         }
         $t = static fn (string $s): string => function_exists('lt') ? lt($s) : $s;
-        Router::respond((string) json_encode([
+        Endpoints::respond((string) json_encode([
             'ok' => true,
             'title' => $article->name,
             'html' => self::fragment($article),

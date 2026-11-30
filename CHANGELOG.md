@@ -1,5 +1,14 @@
 # Changelog
 
+## Unveröffentlicht (Zweig feat/record-urls)
+
+- **yrewrite statt routes:** fluid verlangt `yakamara/yrewrite` ^3 und bringt kein eigenes Routing mehr mit. Adressen, Domains, SEO-Felder, `sitemap.xml` und `robots.txt` kommen von yrewrite; `YREWRITE_SEO_TAGS` wirkt auch auf den Seitenkopf von fluid. Die Seiteneinstellungen auf der Website schreiben in die Felder von yrewrite (Rechte `yrewrite[seo]`, `yrewrite[url]`) – sie gelten für alle Sprachen einer Seite.
+- **Adressen von Datensätzen:** fluid schreibt selbst nichts um, der Standard ist `{Seite}?eintrag={ID}`. Mit `RecordUrls::$config` oder `#[AsFluidRecordUrl]` gibt das Projekt je Tabelle (und Seite) an, welche Adressen ein Rewriter liefert: Schlüssel eines URL-Profils, Muster mit Trigger (`{page}/projekt/{slug}`) oder eigener Code. Siehe docs/entwickler.md.
+- Eigene Dienst-Adressen (Live, Anwesenheit, Kartenproxy, Kalenderdateien, Rechtstexte) melden sich mit `#[AsFluidEndpoint]` an.
+- Der Editor speichert nicht mehr, wenn sich die Adresse der Seite inzwischen geändert hat (bisher konnte die Änderung auf der Fehlerseite landen).
+- Sprachwechsel auf der Detailseite bleibt beim Datensatz.
+- **Entfällt mit routes:** Reiter „Adressen“, „Websites & Domains“ und „Weiterleitungen“ in der Website-Leiste, Kurzlinks, „SEO & KI“, Domainwechsel mit Anmeldung, llms.txt/Markdown, IndexNow, automatische Weiterleitung alter Adressen, Seitentyp, `route://`-Quellen.
+
 ## 1.0.0-beta.49 – 2026-11-30
 
 - **Navigation mit [nav](https://github.com/KLXM/nav) statt navigation_array:** nav ist der Nachfolger mit geschärfter Aufgabe (Einträge und Werkzeuge, die Ausgabe bleibt beim Projekt). Das Metafeld „Nicht in der Navigation zeigen“ bleibt dieselbe Spalte – „nicht im Menü“ im Seitenbaum behält seine Werte. Neu für Redakteure im Backend unter Kategorie → Metadaten: „Titel in der Navigation“, „Link in der Navigation“ (Linkauswahl), „Externe Adresse“, „In neuem Fenster öffnen“.

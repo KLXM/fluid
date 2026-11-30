@@ -279,7 +279,7 @@ fluid_page_type_itempage = Einzelnes Element
 fluid_page_group_search = Suchmaschinen
 fluid_page_group_social = Soziale Netzwerke
 fluid_page_group_visibility = Sichtbarkeit
-fluid_page_group_links = Kanonisch & Weiterleitung
+fluid_page_group_links = Kanonische Adresse
 fluid_page_nofollow = Links dieser Seite nicht folgen (nofollow)
 fluid_page_no_sitemap = Nicht in Sitemap und llms.txt
 fluid_page_canonical = Kanonische Adresse (optional)
@@ -2287,3 +2287,8 @@ fluid_record_created = Eintrag angelegt.
 fluid_record_version_missing = Diesen Stand gibt es nicht mehr.
 fluid_record_unknown_op = Unbekannte Aktion.
 fluid_js_new_entry = Neuer Eintrag
+fluid_address_yrewrite_help = Leer = automatisch aus den Seitennamen. Eine eigene Adresse beginnt mit / und gilt für alle Sprachen. Die alte Adresse leitet nicht automatisch weiter.
+fluid_address_invalid = Die Adresse enthält ungültige Zeichen.
+fluid_seo_all_languages = Diese Angaben speichert yrewrite je Seite – sie gelten für alle Sprachen.
+fluid_backend_status_addresses = Adressen
+fluid_backend_status_addresses_text = Adressen, Domains, sitemap.xml und robots.txt kommen von {0}.
