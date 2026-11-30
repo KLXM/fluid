@@ -15,5 +15,6 @@ use Attribute;
 #[Attribute(Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
 final readonly class AsFluidRecordUrl
 {
+    /** @param string $table table, or table@page for one page only */
     public function __construct(public string $table) {}
 }

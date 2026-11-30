@@ -2292,3 +2292,28 @@ fluid_address_invalid = The address contains invalid characters.
 fluid_seo_all_languages = yrewrite stores these per page – they apply to all languages.
 fluid_backend_status_addresses = Addresses
 fluid_backend_status_addresses_text = Addresses, domains, sitemap.xml and robots.txt come from {0}.
+fluid_backend_page_addresses = Addresses
+fluid_url_schema_param = URL profile (parameter)
+fluid_url_schema_param_name = Key of the profile
+fluid_url_schema_param_name_note = The parameter by which the rewriter knows the profile, e.g. project-id. Without a rewriter the address stays ?project-id=5.
+fluid_url_schema_pattern = Pattern with trigger
+fluid_url_schema_pattern_label = Pattern
+fluid_url_schema_pattern_note = {page} address of the page, {id}, {slug} from the title, {field:name} field of the record – e.g. {page}/project/{slug}. A rewriter has to resolve this address.
+fluid_url_schema_pattern_param = Parameter with the ID
+fluid_url_schema_pattern_param_note = In it the rewriter hands over the ID of the record it found.
+fluid_url_intro = Records have the address ?eintrag=ID. If a rewriter (URL addon, Virtual URLs, own code) provides other addresses, choose here per table what they look like. Entries from code win.
+fluid_url_table = Table
+fluid_url_schema = Schema
+fluid_url_settings = Settings
+fluid_url_from_code = set in code
+fluid_url_default = Default (?eintrag=ID)
+fluid_url_choose = Choose schema
+fluid_url_page = Only on page (ID, empty = everywhere)
+fluid_url_saved = Saved.
+fluid_url_removed = Removed, the default applies again.
+fluid_url_remove = Remove
+fluid_url_edit = Edit
+fluid_url_none = There are no YForm tables.
+fluid_url_missing = Schema no longer available
+fluid_url_settings_title = {0}: {1}
+fluid_url_new = Set the addresses of a table

@@ -115,6 +115,7 @@ final class FluidAddon extends Addon
         $main->setIcon('rex-icon fa-pen-to-square');
         $main->setRequiredPermissions('admin');
         $main->addSubpage(new Page('status', I18n::msg('fluid_backend_page_status')));
+        $main->addSubpage(new Page('addresses', I18n::msg('fluid_backend_page_addresses')));
         $main->addSubpage(new Page('help', I18n::msg('fluid_backend_page_help')));
         if (!Core::getUser()?->admin) {
             $main->setHidden();

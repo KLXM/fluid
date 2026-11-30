@@ -6,6 +6,7 @@ use Closure;
 use Klxm\Fluid\Address;
 use Override;
 use Redaxo\Core\Content\Article;
+use Redaxo\Core\Http\Request;
 
 use function array_pad;
 use function explode;
@@ -27,10 +28,10 @@ use function rtrim;
  */
 final readonly class RecordUrlPattern implements RecordUrl
 {
-    /** @param Closure(Article): ?int $current */
+    /** @param string|Closure(Article): ?int $current parameter in which the rewriter hands over the ID, or own code */
     public function __construct(
         public string $pattern,
-        public Closure $current,
+        public string|Closure $current,
     ) {}
 
     #[Override]
@@ -62,6 +63,11 @@ final readonly class RecordUrlPattern implements RecordUrl
     #[Override]
     public function current(Article $article): ?int
     {
-        return ($this->current)($article);
+        if ($this->current instanceof Closure) {
+            return ($this->current)($article);
+        }
+        $id = Request::get($this->current, 'int', 0);
+
+        return $id > 0 ? $id : null;
     }
 }
