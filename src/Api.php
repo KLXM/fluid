@@ -35,6 +35,7 @@ use Redaxo\Core\Translation\I18n;
 use Throwable;
 use Yakamara\YForm\Table\Table;
 use Yakamara\YForm\Validation\ValidationException;
+use Yakamara\YRewrite\YRewrite;
 
 use function array_key_exists;
 use function count;
@@ -560,6 +561,10 @@ final class Api
         $parent = '' !== Request::post('parent', 'string', '')
             ? (Request::post('parent', 'int', 0) ?: null)
             : ('root' === Request::post('where', 'string', 'here') ? null : $article->categoryId);
+        // top level of a website below a mount point (yrewrite: several domains)
+        if (null === $parent && Address::yrewrite()) {
+            $parent = YRewrite::getDomainByArticleId($article->id, $article->languageId)?->getMountId() ?: null;
+        }
         $perm = $user->getComplexPerm('structure');
         if (!$perm instanceof StructurePermission || !$perm->hasCategoryPerm($parent)) {
             self::fail(I18n::rawMsg('fluid_api_page_add_perm'), 403);

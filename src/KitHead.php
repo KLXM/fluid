@@ -5,6 +5,7 @@ namespace Klxm\Fluid;
 use Redaxo\Core\Content\Article;
 
 use function in_array;
+use function is_array;
 use function Redaxo\Core\View\escape;
 use function sscanf;
 use function strlen;
@@ -48,7 +49,8 @@ final class KitHead
         $design = Kit::active()->design();
         $classes = $design->classes();
         // dark base color and serif headings
-        $rgb = sscanf((string) $design->get('background'), '#%02x%02x%02x') ?: [255, 255, 255];
+        $rgb = sscanf((string) $design->get('background'), '#%02x%02x%02x');
+        $rgb = is_array($rgb) && isset($rgb[2]) ? $rgb : [255, 255, 255];   // a kit without this token (e.g. its own CSS framework)
         $extra = (0.2126 * $rgb[0] + 0.7152 * $rgb[1] + 0.0722 * $rgb[2]) / 255 < 0.18 ? ' is-darkbase' : '';
         $extra .= in_array((string) $design->get('font_head'), ['fraunces', 'newsreader', 'instrument-serif', 'roboto-slab'], true) ? ' head-serif' : '';
 

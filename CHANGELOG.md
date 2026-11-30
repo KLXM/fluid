@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.52 – 2026-11-30
+
+- **Kits mit eigenem Framework:** Ein Kit muss nicht jedes Element ausgeben. Elemente ohne Ausgabe im Kit sehen Besucher nicht, Redakteure sehen einen Hinweis; gespeicherte Inhalte bleiben. In `kit.php` lässt `'variante' => false` eine Darstellung aus der Auswahl weg. Beispiel: [fluid_kit_bulma](https://github.com/KLXM/fluid_kit_bulma).
+- Mehrere Domains mit yrewrite: Der Sprachumschalter zeigt nur die Sprachen der Domain, und neue Seiten auf „oberster Ebene“ landen unter dem Einstiegspunkt der Website.
+- Kits ohne Design-Wert `background` lösen keinen Fehler mehr aus.
+
 ## 1.0.0-beta.51 – 2026-11-30
 
 - Poster der Videos als WebP statt AVIF: entstehen beim ersten Aufruf viel schneller.

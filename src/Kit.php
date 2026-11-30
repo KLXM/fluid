@@ -291,8 +291,8 @@ abstract class Kit
     }
 
     /**
-     * Lay a kit's settings over a block definition: `variants` and `variant_help` are merged, `fields` appended,
-     * everything else replaced.
+     * Lay a kit's settings over a block definition: `variants` and `variant_help` are merged (`'reel' => false` leaves a
+     * variant out of the selection – stored content keeps it), `fields` appended, everything else replaced.
      *
      * @param array<string, mixed> $def
      * @param array<string, mixed> $overlay
@@ -303,7 +303,7 @@ abstract class Kit
         $out = array_replace($def, $overlay);
         foreach (['variants', 'variant_help'] as $key) {
             if (isset($def[$key], $overlay[$key])) {
-                $out[$key] = array_replace((array) $def[$key], (array) $overlay[$key]);
+                $out[$key] = array_filter(array_replace((array) $def[$key], (array) $overlay[$key]), static fn (mixed $v): bool => false !== $v);
             }
         }
         if (isset($def['fields'], $overlay['fields'])) {

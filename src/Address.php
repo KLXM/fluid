@@ -9,6 +9,7 @@ use Redaxo\Core\Language\Language;
 use Redaxo\Core\Util\Str;
 use Yakamara\YRewrite\YRewrite;
 
+use function in_array;
 use function array_key_first;
 use function class_exists;
 use function ltrim;
@@ -81,7 +82,13 @@ final class Address
     public static function languages(Article $article, bool $all = false): array
     {
         $out = [];
+        // a domain may have only some of the languages
+        $domain = self::yrewrite() ? YRewrite::getDomainByArticleId($article->id, $article->languageId) : null;
+        $allowed = $domain?->getClangs() ?: null;
         foreach (Language::getAll() as $l) {
+            if (null !== $allowed && !in_array($l->id, $allowed, true)) {
+                continue;
+            }
             $a = Article::get($article->id, $l->id);
             $online = $l->isOnline() && true === $a?->isOnline();
             if (null !== $a && ($all || $online)) {

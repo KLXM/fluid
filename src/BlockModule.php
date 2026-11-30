@@ -27,6 +27,7 @@ use function array_filter;
 use function in_array;
 use function is_a;
 use function is_array;
+use function is_file;
 use function json_decode;
 use function Redaxo\Core\View\escape;
 
@@ -312,6 +313,11 @@ abstract class BlockModule extends Module
     /** View des Kits ausgeben: `$b` Block, `$d` Werte, `$m` Modul */
     protected function view(Block $b): string
     {
+        $file = static::viewFile($b);
+        // kit of another framework without this element (content from another kit): visitors see nothing, editors a note
+        if (!is_file($file)) {
+            return Editing::active() ? '<p class="empty-hint">' . I18n::msg('fluid_block_no_view', static::label(), static::kit()->label()) . '</p>' : '';
+        }
         $outer = Block::$rendering;   // Layout: column blocks are rendered inside its view
         Block::$rendering = $b;
         ImagePlaces::enter($b->data);
@@ -326,7 +332,7 @@ abstract class BlockModule extends Module
 
                 // Video links: „ohne Lightbox“ per link field (only if the setting is enabled)
                 return VideoLinks::optOut($html, $b->data);
-            })(static::viewFile($b), $b, $b->data, $this);
+            })($file, $b, $b->data, $this);
         } finally {
             ImagePlaces::leave();
             Block::$rendering = $outer;

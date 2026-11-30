@@ -2319,3 +2319,4 @@ fluid_url_settings_title = {0}: {1}
 fluid_url_new = Set the addresses of a table
 fluid_panel_navigation = Navigation
 fluid_structure_hide_needs_nav = This needs the addon nav.
+fluid_block_no_view = The element “{0}” has no output in the kit “{1}”. Visitors do not see it.
