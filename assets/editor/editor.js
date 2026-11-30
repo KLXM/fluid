@@ -2881,15 +2881,17 @@
     on ? f.add(sec.dataset.block) : f.delete(sec.dataset.block);
     try { localStorage.setItem(FOLD, JSON.stringify([...f])); } catch { /* private */ }
   };
-  const applyFolds = () => { const f = folded(); main.querySelectorAll('section[data-block]').forEach((s) => s.classList.toggle('fluid-collapsed', f.has(s.dataset.block))); };
+  // foldable: fluid blocks and ordinary modules (wrapper .fluid-mod[data-plain])
+  const FOLDABLE = 'section[data-block], .fluid-mod[data-plain]';
+  const applyFolds = () => { const f = folded(); main.querySelectorAll(FOLDABLE).forEach((s) => s.classList.toggle('fluid-collapsed', f.has(s.dataset.block))); };
   applyFolds();
   main.addEventListener('click', (e) => {
-    const sec = e.target.closest?.('section.fluid-collapsed');
+    const sec = e.target.closest?.('.fluid-collapsed');
     if (sec && !e.target.closest('.fluid-handle')) { e.preventDefault(); setFold(sec, false); place(); }
   });
   $('[data-compact]').addEventListener('click', () => {
     menu.hidden = true;
-    const secs = [...main.querySelectorAll(':scope section[data-block]')].filter((s) => !s.parentElement.closest('section[data-block]'));
+    const secs = [...main.querySelectorAll(FOLDABLE)].filter((s) => !s.parentElement.closest('section[data-block]'));
     const on = secs.some((s) => !s.classList.contains('fluid-collapsed'));
     secs.forEach((s) => setFold(s, on));
     say(on ? t('compact_on') : t('compact_off'));

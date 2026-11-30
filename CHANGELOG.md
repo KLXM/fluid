@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.47 – 2026-11-30
+
+- **Kompaktansicht auch für Module:** „Kompaktansicht“ und „Zuklappen“ im Menü ⋯ klappen jetzt auch normale REDAXO-Module zu; ein Klick klappt sie wieder auf.
+- **Kompaktansicht mit Wellen- oder Schrägkante:** Zugeklappte Abschnitte überlappen sich nicht mehr (die Kante zieht Abschnitte sonst nach oben).
+
 ## 1.0.0-beta.46 – 2026-11-30
 
 - **Module erkennbar, kompakter:** Statt „Modul“ trägt die Leiste eines normalen REDAXO-Moduls nur noch ein gelbes „M“; der Tooltip erklärt den Unterschied zu Elementen. Dasselbe „M“ steht in der Auswahl bei den REDAXO-Modulen.

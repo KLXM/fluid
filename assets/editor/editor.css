@@ -95,10 +95,10 @@ html.blocks-editing .lay-item[data-offline] { opacity: .45; }
 html.blocks-editing .hl-mark { font-size: .35em; vertical-align: super; opacity: .35; }
 
 /* Blocks: collapsed (compact view), dragging */
-html.blocks-editing section[data-block].fluid-collapsed { position: relative; min-height: 0 !important; height: 52px !important; padding: 0 !important; overflow: hidden !important; cursor: pointer; }
-html.blocks-editing section[data-block].fluid-collapsed > :not(.fluid-handle) { visibility: hidden; }
-html.blocks-editing section[data-block].fluid-collapsed::after { content: "▸ " attr(data-label); position: absolute; inset: 0; display: flex; align-items: center; padding: 0 20px; font: 600 14px/1.2 system-ui, sans-serif; color: #344054; background: repeating-linear-gradient(-45deg, #f8f9fb 0 10px, #f2f4f7 10px 20px); border-bottom: 1px solid #e4e7ec; }
-html.blocks-editing section[data-block].fluid-collapsed .fluid-handle { display: none; }
+html.blocks-editing :is(section[data-block], .fluid-mod[data-plain]).fluid-collapsed { position: relative; min-height: 0 !important; height: 52px !important; padding: 0 !important; overflow: hidden !important; cursor: pointer; margin-block: 0 !important; -webkit-mask: none !important; mask: none !important; }
+html.blocks-editing :is(section[data-block], .fluid-mod[data-plain]).fluid-collapsed > :not(.fluid-handle) { visibility: hidden; }
+html.blocks-editing :is(section[data-block], .fluid-mod[data-plain]).fluid-collapsed::after { content: "▸ " attr(data-label); position: absolute; inset: 0; display: flex; align-items: center; padding: 0 20px; font: 600 14px/1.2 system-ui, sans-serif; color: #344054; background: repeating-linear-gradient(-45deg, #f8f9fb 0 10px, #f2f4f7 10px 20px); border-bottom: 1px solid #e4e7ec; }
+html.blocks-editing :is(section[data-block], .fluid-mod[data-plain]).fluid-collapsed .fluid-handle { display: none; }
 html.blocks-editing section[data-block].fluid-dragging { opacity: .45; }
 .fluid-dropline { position: fixed; left: 0; right: 0; height: 4px; background: #4f46e5; box-shadow: 0 0 0 2px #fff; z-index: 2147482900; pointer-events: none; }
 
