@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.49 – 2026-11-30
+
+- **Navigation mit [nav](https://github.com/KLXM/nav) statt navigation_array:** nav ist der Nachfolger mit geschärfter Aufgabe (Einträge und Werkzeuge, die Ausgabe bleibt beim Projekt). Das Metafeld „Nicht in der Navigation zeigen“ bleibt dieselbe Spalte – „nicht im Menü“ im Seitenbaum behält seine Werte. Neu für Redakteure im Backend unter Kategorie → Metadaten: „Titel in der Navigation“, „Link in der Navigation“ (Linkauswahl), „Externe Adresse“, „In neuem Fenster öffnen“.
+- **Einträge von Datenlisten im Menü** („Einträge im Menü zeigen“) kommen jetzt als Einträge von nav – also in jedem Menü, das mit nav gebaut ist, auch im eigenen Template ohne fluid plus.
+- Start der Navigation je Website meldet jetzt klxm/routes an (bisher fluid). Verlangt routes ≥ 1.0.0-beta.11.
+
 ## 1.0.0-beta.48 – 2026-11-30
 
 - **Seitenleisten überlagern sich nicht mehr:** Es ist immer nur eine Seitenleiste offen. Bisher konnte sich eine zweite hinter der ersten öffnen (z. B. „Bearbeiten“ eines Blocks bei offenem „Seiten“-Baum). Reine Ansichten – Seiten, Verlauf, Eingang, SEO – schließen sich jetzt von selbst, wenn eine andere Seitenleiste aufgeht. Bei Seitenleisten mit Eingaben (Block, Design, Seiteneinstellungen, Website, Glossar) erscheint wie bisher der Hinweis, sie zuerst zu schließen – jetzt einheitlich für alle.

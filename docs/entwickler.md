@@ -239,7 +239,7 @@ return static function (ArticleContent $content): void { ?>
   (`NativeKit::head()`, Cascade Layers). Ein eigenes Kit überschreibt `head()` nur, wenn es einen anderen Aufbau braucht;
   die Helfer `titleTags()`, `stylesheets()` und `script()` stehen bereit. Der Seitenrahmen des Kits „NativeCSS“ nutzt `KitHead` selbst.
 - Kopf, Menü und Fuß des Kits gibt es nur im Seitenrahmen des Kits; im eigenen Template baut man sie selbst (Menü z. B. mit
-  navigation_array, siehe README).
+  nav, siehe README).
 
 ## Ohne fluid plus: eigenes Design im Design-Editor
 

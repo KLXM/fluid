@@ -21,7 +21,7 @@ fluid kennt fluid_plus nicht; fluid_plus dockt über die [Erweiterungs-API](docs
 |---|---|---|
 | [routes](https://github.com/KLXM/routes) | schöne Adressen, mehrere Websites und Domains, Weiterleitungen, Kurzlinks, Sitemap, SEO und GEO | derzeit Pflicht |
 | [tiptap](https://github.com/KLXM/tiptap) | Text-Editor | Pflicht |
-| navigation_array, meta_extras | Menü, Alternativtexte und weitere Metadaten | Pflicht |
+| [nav](https://github.com/KLXM/nav), meta_extras | Navigation, Alternativtexte und weitere Metadaten | Pflicht |
 | [YForm](https://github.com/yakamara/yform) (Yakamara) | Tabellen und Formulare | optional, für die YForm-Funktionen von fluid_plus |
 | [image_editor](https://github.com/KLXM/image_editor) | Bilder zuschneiden und drehen, Fokuspunkt, Ausschnitt je Format | optional |
 | [video_editor](https://github.com/KLXM/video_editor) | Web-Fassungen, Poster, Untertitel (auch SRT), Text zum Video | optional |
@@ -263,7 +263,7 @@ Installation neu auf (Ordner und Datenbank löschen, Skript erneut starten).
 ## fluid in ein bestehendes Projekt einbauen
 
 Du hast schon ein REDAXO-6-Projekt (`composer create-project redaxo/project:6.x-dev`)? Dann reichen drei Schritte.
-fluid, navigation_array (Menü), meta_extras (Alternativtexte) und TipTap (Text-Editor) kommen von Packagist, YForm 6
+fluid, nav (Navigation), meta_extras (Alternativtexte) und TipTap (Text-Editor) kommen von Packagist, YForm 6
 direkt von GitHub:
 
 ```bash
@@ -465,16 +465,16 @@ Entwurf, Rechten und Historie.
 und das Design von fluid kommen zwei Zeilen dazu – `<html <?= KitHead::htmlAttributes() ?>>` und im Kopf
 `<?= KitHead::render() ?>` (Titel, SEO, Styles und Skripte des Kits; Entwickler-Referenz → „Eigenes Template“).
 
-**Navigation:** fluid baut sein Menü mit [navigation_array](https://github.com/KLXM/navigation_array)
-(Branch 6.x) – im eigenen Template genauso nutzbar. Auf einer eigenen Website (klxm/routes) beginnt das Menü bei ihrem Startpunkt –
-über den Extension Point `NavigationStart`.
+**Navigation:** fluid baut sein Menü mit [nav](https://github.com/KLXM/nav) – im eigenen Template genauso nutzbar
+(`new Nav(depth: 1)->walk(…)`). Auf einer eigenen Website (klxm/routes) beginnt das Menü bei ihrem Startpunkt, die anderen
+Websites fehlen; Einträge von Datenlisten mit „Einträge im Menü zeigen“ stehen unter ihrer Übersichtsseite.
 
 ```php
-use Klxm\NavigationArray\Navigation;
-use Klxm\NavigationArray\NavigationItem;
+use Klxm\Nav\Nav;
+use Klxm\Nav\NavItem;
 
-echo '<ul>' . new Navigation(depth: 1)->walk(static fn (NavigationItem $item, Closure $children): string
-    => '<li><a href="' . escape($item->url) . '">' . escape($item->name) . '</a>'
+echo '<ul>' . new Nav(depth: 1)->walk(static fn (NavItem $item, Closure $children): string
+    => '<li><a href="' . escape($item->url) . '">' . escape($item->label) . '</a>'
     . ($item->hasChildren() ? '<ul>' . $children() . '</ul>' : '') . '</li>') . '</ul>';
 ```
 

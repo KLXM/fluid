@@ -2,7 +2,7 @@
 
 namespace Klxm\Fluid;
 
-use Klxm\NavigationArray\NavigationMeta;
+use Klxm\Nav\NavMeta;
 use Klxm\Routes\Routes;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleHandler;
@@ -31,7 +31,7 @@ use function in_array;
 final class Structure
 {
     /**
-     * Menu item „nicht im Menü“: meta field „Nicht in der Navigation zeigen“ of navigation_array (column
+     * Menu item „nicht im Menü“: meta field „Nicht in der Navigation zeigen“ of klxm/nav (column
      * meta_nav_hidden of the category, for all languages) – position, subpages and status remain, the navigation omits
      * the category. In the backend under category → metadata.
      */
@@ -39,7 +39,7 @@ final class Structure
     {
         $cat = Category::get($categoryId);
 
-        return null !== $cat && NavigationMeta::of($cat)->navHidden;
+        return null !== $cat && NavMeta::of($cat)->navHidden;
     }
 
     private static function setHidden(int $categoryId, int $languageId, bool $hidden): void

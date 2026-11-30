@@ -2,7 +2,8 @@
 
 namespace Klxm\Fluid;
 
-use Klxm\NavigationArray\ExtensionPoint\NavigationStart;
+use Klxm\Fluid\Data\MenuEntries;
+use Klxm\Nav\ExtensionPoint\NavItemGenerated;
 use Klxm\Routes\ExtensionPoint\RobotsTxt;
 use Klxm\Routes\Robots;
 use Klxm\Routes\Router;
@@ -135,12 +136,9 @@ final class FluidAddon extends Addon
         // Design permissions (role → options) and locked blocks in the backend
         Perm::register();
         Lock::boot();
-        // navigation_array: start of the navigation = start point of the current website (klxm/routes: websites and domains)
-        Extension::register(NavigationStart::class, static function (NavigationStart $ep): mixed {
-            $site = Router::site();
-
-            return !$site->isMain() && !$site->single && $site->root > 0 ? $site->root : $ep->subject;
-        });
+        // klxm/nav: entries of a data list with detail page as items below their overview page (start and other
+        // websites come from klxm/routes)
+        Extension::register(NavItemGenerated::class, MenuEntries::navItem(...));
         // Seiten des AddOns (Status, MCP …)
         if (Core::isBackend() && str_starts_with(Request::get('page', 'string'), 'fluid')) {
             Asset::addCssFile($this->getAssetsUrl('backend.css'));

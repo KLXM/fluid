@@ -51,7 +51,7 @@ FLUID_REPO="https://github.com/KLXM/fluid"
 FLUID_PLUS_REPO="https://github.com/KLXM/fluid_plus"
 IMAGE_EDITOR_REPO="https://github.com/KLXM/image_editor"
 YFORM_REPO="https://github.com/yakamara/yform"
-NAVIGATION_ARRAY_REPO="https://github.com/KLXM/navigation_array"
+NAV_REPO="https://github.com/KLXM/nav"
 
 b() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 ok() { printf '  \033[32m✓\033[0m %s\n' "$*"; }
@@ -124,8 +124,8 @@ repo() {   # Name, lokale Quelle (optional), GitHub-Adresse
   fi
 }
 repo yform "${YFORM_SOURCE:-}" "$YFORM_REPO"
-# navigation_array (KLXM) – Abhängigkeit von fluid, noch nicht auf Packagist
-repo navigation_array "${NAVIGATION_ARRAY_SOURCE:-}" "$NAVIGATION_ARRAY_REPO"
+# nav (KLXM) – Navigation, Abhängigkeit von fluid
+repo nav "${NAV_SOURCE:-}" "$NAV_REPO"
 repo fluid "${FLUID_SOURCE:-}" "$FLUID_REPO"
 PACKAGES="yakamara/yform:6.x-dev@dev klxm/fluid:*@dev"
 # fluid_plus: Kit „NativeCSS“ mit den Elementen und den Demo-Inhalten (fluid:demo liest sie aus dem Kit)
