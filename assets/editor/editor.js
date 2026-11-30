@@ -337,6 +337,18 @@
   // Layer for menus and dialogs in the UI
   const layer = h('<div class="layer"></div>');
   root.append(bar, blockbar, addbtn, panel, dpanel, ppanel, spanel, tpanel, hpanel, ipanel, qpanel, gpanel, picker, dialog, newdlg, tdlg, mdlg, toast, layer);
+  // Only one sidebar at a time (they share the same place and z-index – a second one could open behind the first).
+  // Viewers without input (pages, history, inbox, SEO) are closed automatically, editing panels must be closed first.
+  const VIEWERS = new Map([[tpanel, '[data-tree-close]'], [hpanel, '[data-history-close]'], [ipanel, '[data-inbox-close]'], [qpanel, '[data-seo-close]']]);
+  function claim(self) {
+    for (const x of [panel, dpanel, ppanel, spanel, tpanel, hpanel, ipanel, qpanel, gpanel]) {
+      if (!x || x === self || x.hidden) continue;
+      if (VIEWERS.has(x)) { x.querySelector(VIEWERS.get(x))?.click(); continue; }
+      say(t(x === panel ? 'panel_close_block_first' : 'panel_close_first'), true);
+      return false;
+    }
+    return true;
+  }
   document.body.append(host);
   document.documentElement.classList.add('blocks-has-bar');
   // without permission: hide buttons (the API checks anyway)
@@ -702,7 +714,7 @@
     const close = () => { dpanel.hidden = true; openBtn?.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('blocks-panel-open'); };
     openBtn?.addEventListener('click', () => {
       if (!dpanel.hidden) return close();
-      if (!panel.hidden) return say(t('panel_close_block_first'), true);
+      if (!claim(dpanel)) return;
       draw();
       dpanel.hidden = false;
       openBtn.setAttribute('aria-expanded', 'true');
@@ -802,7 +814,7 @@
     });
     $('[data-page-settings]')?.addEventListener('click', async () => {
       menu.hidden = true;
-      if (!panel.hidden || !dpanel.hidden) return say(t('panel_close_first'), true);
+      if (!claim(ppanel)) return;
       try {
         const res = await api('page');
         pform.innerHTML = res.html;
@@ -1093,7 +1105,7 @@
     };
     $('[data-tree-open]')?.addEventListener('click', async () => {
       menu.hidden = true;
-      if (!panel.hidden || !dpanel.hidden || !ppanel.hidden || !spanel.hidden) return say(t('panel_close_first'), true);
+      if (!claim(tpanel)) return;
       tpanel.hidden = false;
       document.documentElement.classList.add('blocks-panel-open');
       await run('tree', {});
@@ -1262,7 +1274,7 @@
     };
     $('[data-history-open]')?.addEventListener('click', () => {
       menu.hidden = true;
-      if (!panel.hidden || !dpanel.hidden || !ppanel.hidden || !spanel.hidden || !tpanel.hidden) return say(t('panel_close_first'), true);
+      if (!claim(hpanel)) return;
       hpanel.hidden = false;
       document.documentElement.classList.add('blocks-panel-open');
       load(tab);
@@ -1319,7 +1331,7 @@
     };
     $('[data-seo-open]').addEventListener('click', () => {
       menu.hidden = true;
-      if ([panel, dpanel, ppanel, spanel, tpanel, hpanel, ipanel, gpanel].some((x) => !x.hidden)) return say(t('panel_close_first'), true);
+      if (!claim(qpanel)) return;
       qpanel.hidden = false;
       document.documentElement.classList.add('blocks-panel-open');
       qpanel.querySelectorAll('[data-seo-mode]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.seoMode === 'page')));
@@ -1379,7 +1391,7 @@
     };
     $('[data-inbox-open]').addEventListener('click', () => {
       menu.hidden = true;
-      if ([panel, dpanel, ppanel, spanel, tpanel, hpanel, gpanel, qpanel].some((x) => !x.hidden)) return say(t('panel_close_first'), true);
+      if (!claim(ipanel)) return;
       ipanel.hidden = false;
       document.documentElement.classList.add('blocks-panel-open');
       load();
@@ -1457,7 +1469,7 @@
     };
     const open = (text = '') => {
       menu.hidden = true;
-      if ([panel, dpanel, ppanel, spanel, tpanel, hpanel, ipanel, qpanel].some((x) => x && !x.hidden)) return say(t('panel_close_first'), true);
+      if (!claim(gpanel)) return;
       gpanel.hidden = false;
       document.documentElement.classList.add('blocks-panel-open');
       const manage = gpanel.querySelector('[data-gloss-manage]');
@@ -1563,7 +1575,7 @@
     };
     $('[data-site-open]').addEventListener('click', () => {
       menu.hidden = true;
-      if (!panel.hidden || !dpanel.hidden || !ppanel.hidden) return say(t('panel_close_first'), true);
+      if (!claim(spanel)) return;
       spanel.hidden = false;
       document.documentElement.classList.add('blocks-panel-open');
       drawTabs(cfg.site.tabs);
@@ -1699,6 +1711,7 @@
   }
   // ordinary module from the block library: form first, the slice is added with „Übernehmen“
   async function modOpenNew(item) {
+    if (!claim(panel)) return;
     if (!panel.hidden) await cancelPanel();
     const after = insertAfter?.dataset.block || insertAfter?.dataset.fluidSlice || 0;
     let res;
@@ -1712,6 +1725,7 @@
   // ordinary module with an own input(): the core's „add“ form in the frame. The core inserts before slice_id
   // (-1 = at the end), so the slot is the next top-level block after the chosen one.
   async function modOpenNewFrame(item) {
+    if (!claim(panel)) return;
     if (!panel.hidden) await cancelPanel();
     const top = [...main.querySelectorAll('[data-block]')].filter((x) => !x.parentElement.closest('[data-block]'));
     const from = insertAfter ? (insertAfter.closest('[data-block]:not([data-lay-col] *)') || insertAfter) : null;
@@ -1751,6 +1765,7 @@
     if (!b) return;
     e.preventDefault();
     e.stopPropagation();
+    if (!claim(panel)) return;
     if (!panel.hidden) await cancelPanel();
     const el = b.closest('[data-fluid-slice]');
     el.classList.add('is-editing');
@@ -2428,6 +2443,7 @@
   const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, Math.round(innerHeight * 0.5)) + 'px'; };
 
   async function openPanel(sec) {
+    if (!claim(panel)) return;
     if (dirty.has(sec.dataset.block) && !(await saveAll())) return;
     if (!panel.hidden && panelBlock !== sec) await cancelPanel();
     try {

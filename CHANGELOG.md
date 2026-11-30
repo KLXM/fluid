@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.48 – 2026-11-30
+
+- **Seitenleisten überlagern sich nicht mehr:** Es ist immer nur eine Seitenleiste offen. Bisher konnte sich eine zweite hinter der ersten öffnen (z. B. „Bearbeiten“ eines Blocks bei offenem „Seiten“-Baum). Reine Ansichten – Seiten, Verlauf, Eingang, SEO – schließen sich jetzt von selbst, wenn eine andere Seitenleiste aufgeht. Bei Seitenleisten mit Eingaben (Block, Design, Seiteneinstellungen, Website, Glossar) erscheint wie bisher der Hinweis, sie zuerst zu schließen – jetzt einheitlich für alle.
+
 ## 1.0.0-beta.47 – 2026-11-30
 
 - **Kompaktansicht auch für Module:** „Kompaktansicht“ und „Zuklappen“ im Menü ⋯ klappen jetzt auch normale REDAXO-Module zu; ein Klick klappt sie wieder auf.
