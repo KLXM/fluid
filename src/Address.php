@@ -105,6 +105,18 @@ final class Address
         return null;
     }
 
+    /** A typed path of this website („/news“) as the address of the page in the current language; anything else unchanged */
+    public static function localize(string $href): string
+    {
+        if (Language::count() < 2 || 1 !== preg_match('~^(/(?!/)[^?#]*)(.*)$~s', $href, $m)) {
+            return $href;
+        }
+        $hit = self::find($m[1]);
+        $article = null !== $hit && $hit[1] !== Language::getCurrentId() ? Article::get($hit[0], Language::getCurrentId()) : null;
+
+        return null !== $article && $article->isOnline() ? self::url($article->id, $article->languageId) . $m[2] : $href;
+    }
+
     /** Part of an address from a name */
     public static function slugify(string $text): string
     {

@@ -514,7 +514,7 @@ final class Api
             return '' !== $address ? $group(I18n::msg('fluid_page_group_search'), $address, true) : '';
         }
         $languages = count(Language::getAll()) > 1 ? '<p class="help-block">' . I18n::msg('fluid_seo_all_languages') . '</p>' : '';
-        $search = $address . $languages
+        $search = $languages . $address
             . $f(I18n::rawMsg('fluid_page_seo_title'), '<input class="form-control" type="text" name="seo_title" value="' . escape($s['title']) . '" maxlength="191" data-count="60" placeholder="' . escape(PageSettings::title($article)) . '">',
                 I18n::rawMsg('fluid_page_seo_title_help'))
             . $f(I18n::rawMsg('fluid_page_description'), '<textarea class="form-control" name="description" rows="3" maxlength="300" data-count="160">' . escape($s['description']) . '</textarea>', I18n::rawMsg('fluid_page_description_help'));

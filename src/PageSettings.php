@@ -13,6 +13,7 @@ use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\Translation\I18n;
 use Yakamara\YRewrite\YRewrite;
 
+use function array_key_exists;
 use function in_array;
 use function mb_strlen;
 use function mb_substr;
@@ -105,7 +106,9 @@ final class PageSettings
         $sql = Sql::factory();
         $sql->setTable('rex_article')->setWhere(['id' => $article->id])->setValues($row)->update();
         ArticleCache::delete($article->id);
-        YRewrite::generatePathFile(['id' => $article->id, 'parent_id' => $article->categoryId ?? 0, 'extension_point' => 'ART_UPDATED']);
+        if (array_key_exists('yrewrite_url', $row) && $row['yrewrite_url'] !== (string) $article->getValue('yrewrite_url')) {
+            YRewrite::generatePathFile(['id' => $article->id, 'parent_id' => $article->categoryId ?? 0, 'extension_point' => 'ART_UPDATED']);
+        }
     }
 
     /** Page head for the template (description, robots, canonical, hreflang, Open Graph, JSON-LD) – shorthand for Seo\Head::render() */

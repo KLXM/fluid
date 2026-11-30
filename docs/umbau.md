@@ -1,3 +1,5 @@
+> **Historisch.** Plan des Umbaus vom November 2026. Seit fluid 1.0.0-beta.50 kommen Adressen von yrewrite, routes ist eine Ergänzung dazu.
+
 # Umbau: fluid auf den Kern
 
 Stand 28.11.2026 · Umbau läuft (Phase 0 fertig, Phase 1 begonnen). Zielbild seit 28.11. abends: **zwei AddOns**, fluid und fluid_plus.

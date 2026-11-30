@@ -14,6 +14,7 @@ use Redaxo\Core\Content\Category;
 use Redaxo\Core\Content\Module;
 use Redaxo\Core\Content\ModulePermission;
 use Redaxo\Core\Content\Template;
+use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
@@ -24,7 +25,9 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
 
+use function array_intersect_key;
 use function count;
+use function http_build_query;
 use function is_array;
 use function Redaxo\Core\View\escape;
 
@@ -95,8 +98,9 @@ final class Toolbar
             // Block picker „Häufig verwendet“: occurrences per block type on the website (published version)
             'usage' => self::usage(),
             'article' => ['id' => $article->id, 'name' => $article->name, 'language' => $article->languageId, 'online' => $article->isOnline(), 'category' => $article->getCategory()->name ?? '', 'menu' => $article->isStartArticle() && null !== Category::get($article->id)],
-            // editor API: API function of the core (ApiFunction\EditorApi) on the address of the page – works with every rewriter
-            'api' => Url::article($article->id, $article->languageId, [ApiFunction::REQ_CALL_PARAM => 'fluid', Api::ARTICLE => $article->id, Api::PARAM => '__action__']),
+            // editor API: API function of the core (ApiFunction\EditorApi) on the address the page is shown at – same origin
+            // even if yrewrite's domain is another host (stage, port)
+            'api' => self::apiUrl($article),
             'csrf' => CsrfToken::factory(Api::CSRF)->getValue(),
             'entry' => null !== $entryTitle ? $entry : 0,   // detail view: to the API so blocks are re-rendered with the entry
             'editUrl' => $here([Editing::PARAM => 1]),
@@ -185,6 +189,15 @@ final class Toolbar
         }
 
         return $out;
+    }
+
+    private static function apiUrl(Article $article): string
+    {
+        $request = Core::getRequest();
+        $path = (string) parse_url($request->getRequestUri(), PHP_URL_PATH);
+        $query = array_intersect_key($request->query->all(), ['article_id' => 1, 'language' => 1]);
+
+        return $path . '?' . http_build_query([...$query, ApiFunction::REQ_CALL_PARAM => 'fluid', Api::ARTICLE => $article->id, Api::PARAM => '__action__']);
     }
 
     /**

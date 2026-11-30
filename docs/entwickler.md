@@ -769,7 +769,7 @@ jetzige Stand bleibt als Version erhalten).
   Feld „Sprache“) und öffnet seine Detailansicht im Bearbeiten-Modus, wenn die Seite die Tabelle mit Detailansicht zeigt.
 - Rechte: wie bei den Blöcken eines Datensatzes (YForm „Tabelle bearbeiten“), nie für Gäste.
 
-**Detailansicht für eigene Elemente:** Die Detailansicht (`/seite/titel-ID`, Seitenkopf, Sitemap, Werkzeugleiste) findet
+**Detailansicht für eigene Elemente:** Die Detailansicht (Adresse siehe „Adressen von Datensätzen“, Seitenkopf, Sitemap, Werkzeugleiste) findet
 neben der Datenliste auch andere Elemente über den Extension Point `FLUID_DETAIL_CONFIG`
 (Parameter `article_id`, `language_id`; Rückgabe `['table' => …, 'title_field' => 'tabelle.feld', 'text_field' => …,
 'image_field' => …]` oder `null`).
@@ -951,7 +951,7 @@ Beschreibung.
 - Neue Beiträge bekommen das heutige Datum und den Namen der Redakteurin (Extension Point `ArticleAdded`, auch im
   Backend und über MCP).
 - Beitragsseiten bekommen im Template Kopf und „Älterer/Neuerer Beitrag“, schema.org `BlogPosting`, die Übersicht `Blog`.
-- RSS 2.0 unter `/{bereich}/feed.xml` (EP `FLUID_PLUS_NEWS_FEED`), `<link rel="alternate">` im Kopf.
+- RSS 2.0 unter `{bereich}?feed=rss` (EP `FLUID_PLUS_NEWS_FEED`), `<link rel="alternate">` im Kopf.
 - Eigene Ausgaben: `News::posts($areaId, ['limit' => 3, 'tag' => 'team'])` liefert `Post`-Objekte
   (`article`, `date`, `author`, `tags`, `image`, `excerpt`, `url`); `News::areaOf($article)`, `News::tags($areaId)`.
 - Feld `Klxm\FluidPlus\Field\News` (Auswahl der News-Bereiche) für eigene Elemente.
@@ -972,8 +972,8 @@ final class PresseTable extends \Klxm\FluidPlus\News\Records\NewsTable {}
 - Felder: Titel, Datum (Reihenfolge, späteres Datum = geplant), Autor (neu: Name der Redakteurin), Schlagworte, Kurztext,
   Bild, Inhalt (Fluid-Blöcke, Auswahl über `contentBlocks()`), Status (`FluidStatus`), Sprache. Eigene Felder:
   `fields()` überschreiben, `yield from parent::fields();`.
-- Ausgabe: Element „Beiträge“, Quelle = die Tabelle (Wert `table:{name}`). Liste und Detailansicht `/seite/titel-ID` auf
-  derselben Seite, RSS `/seite/feed.xml`, schema.org `Blog`/`BlogPosting`, Sitemap.
+- Ausgabe: Element „Beiträge“, Quelle = die Tabelle (Wert `table:{name}`). Liste und Detailansicht auf
+  derselben Seite, RSS `{seite}?feed=rss`, schema.org `Blog`/`BlogPosting`, Sitemap.
 - Bearbeiten auf der Website mit den allgemeinen Bausteinen (Abschnitt „Datensätze auf der Website“): neuer Beitrag,
   Felder direkt auf der Seite, Blöcke, Status, Versionen.
 - Eigene Ausgaben: `RecordNews::posts($table, ['limit' => 3, 'tag' => …])` liefert `RecordPost`-Objekte (`title`, `date`,

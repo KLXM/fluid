@@ -76,7 +76,7 @@ Leiste oben auf der Seite:
 - **Adressen und SEO** über [yrewrite](https://github.com/yakamara/yrewrite): eigene Adresse, Titel, Beschreibung, Bild und
   „nicht indexieren“ in den Seiteneinstellungen auf der Website – gespeichert in den Feldern von yrewrite
 - **Adressen von Datensätzen** frei festlegen (URL-Profil, Muster mit Trigger, eigene Klasse) – im Code oder im Backend unter
-  fluid → Adressen; Standard ist `?eintrag=ID`
+  fluid → Adressen; Standard ist `?eintrag=ID` ([Bild](docs/screenshots/adressen.jpg))
 - **Bild an dieser Stelle:** je Verwendung Effekt, Darstellung und Ausschnitt mit Zoom – das Bild im Medienpool bleibt
   unverändert; mit [image_editor](https://github.com/KLXM/image_editor) auch Zuschneiden und Drehen auf der Website
 - **Design-Editor:** Farben, Schriften (selbst gehostet) und Formen mit Kontrastprüfung, live auf der Seite; auch ein

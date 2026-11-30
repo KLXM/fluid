@@ -24,6 +24,7 @@ use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaField;
 use Redaxo\Core\MetaInfo\MetaSchema;
 use Redaxo\Core\Security\User;
+use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Renderable;
 use Stringable;
@@ -107,8 +108,10 @@ final class Panels
     {
         $h = '';
         foreach (self::forArticle($article, $user) as $p) {
-            $h .= '<h3 class="blocks-form__h">' . \Redaxo\Core\View\escape($p['label']) . '</h3>'
-                . FieldForm::standalone($p['fields'], $p['values'], self::PARAM . '[' . $p['key'] . ']');
+            // same accordion as the SEO groups; open when it holds a value
+            $open = [] !== array_filter($p['values'], static fn (mixed $v): bool => null !== $v && '' !== $v && false !== $v && '0' !== $v && 0 !== $v && [] !== $v);
+            $h .= '<details class="blocks-form__sec"' . ($open ? ' open' : '') . '><summary>' . \Redaxo\Core\View\escape($p['label']) . '</summary><div class="blocks-form__sec-body">'
+                . FieldForm::standalone($p['fields'], $p['values'], self::PARAM . '[' . $p['key'] . ']') . '</div></details>';
         }
 
         return $h;
@@ -197,6 +200,9 @@ final class Panels
 
     private static function label(string|Translatable|null $label, string $class): string
     {
+        if (null === $label && 'Klxm\\Nav\\NavMeta' === $class) {
+            return I18n::rawMsg('fluid_panel_navigation');
+        }
         if (null !== $label) {
             return self::text($label);
         }

@@ -2287,7 +2287,7 @@ fluid_record_created = Eintrag angelegt.
 fluid_record_version_missing = Diesen Stand gibt es nicht mehr.
 fluid_record_unknown_op = Unbekannte Aktion.
 fluid_js_new_entry = Neuer Eintrag
-fluid_address_yrewrite_help = Leer = automatisch aus den Seitennamen. Eine eigene Adresse beginnt mit / und gilt für alle Sprachen. Die alte Adresse leitet nicht automatisch weiter.
+fluid_address_yrewrite_help = Leer = automatisch aus den Seitennamen. Eine eigene Adresse beginnt mit / und gilt für alle Sprachen. Die alte Adresse leitet weiter, wenn die Domain in yrewrite das vorsieht.
 fluid_address_invalid = Die Adresse enthält ungültige Zeichen.
 fluid_seo_all_languages = Diese Angaben speichert yrewrite je Seite – sie gelten für alle Sprachen.
 fluid_backend_status_addresses = Adressen
@@ -2308,7 +2308,7 @@ fluid_url_settings = Einstellungen
 fluid_url_from_code = im Code festgelegt
 fluid_url_default = Standard (?eintrag=ID)
 fluid_url_choose = Schema wählen
-fluid_url_page = Nur auf der Seite (ID, leer = überall)
+fluid_url_page = Nur auf dieser Seite (leer = überall)
 fluid_url_saved = Gespeichert.
 fluid_url_removed = Entfernt, es gilt wieder der Standard.
 fluid_url_remove = Entfernen
@@ -2317,3 +2317,4 @@ fluid_url_none = Keine YForm-Tabellen vorhanden.
 fluid_url_missing = Schema nicht mehr vorhanden
 fluid_url_settings_title = {0}: {1}
 fluid_url_new = Adressen einer Tabelle festlegen
+fluid_panel_navigation = Navigation

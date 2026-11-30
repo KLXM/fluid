@@ -56,6 +56,14 @@ final class RichText
         return (string) preg_replace_callback('~<a\b([^>]*)>~i', static function (array $m): string {
             $attrs = $m[1];
             if (!preg_match('~\sdata-link="([^"]+)"~', $attrs, $l)) {
+                // typed path of the website („/news“): address in the language of the page
+                if (1 === preg_match('~\shref="(/[^/"][^"]*|/)"~', $attrs, $h)) {
+                    $local = Address::localize($href = html_entity_decode($h[1], ENT_QUOTES));
+                    if ($local !== $href) {
+                        return '<a' . str_replace($h[0], ' href="' . htmlspecialchars($local, ENT_QUOTES) . '"', $attrs) . '>';
+                    }
+                }
+
                 return $m[0];
             }
             $url = self::linkUrl(html_entity_decode($l[1], ENT_QUOTES));

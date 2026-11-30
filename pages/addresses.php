@@ -5,6 +5,7 @@ use Klxm\Fluid\RecordUrl\RecordUrls;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Form\Form;
+use Redaxo\Core\Form\Widget\ArticleInput;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
@@ -90,7 +91,7 @@ foreach ($schemas as $k => $s) {
 }
 $new = '<form method="get" action="' . Url::backendController() . '"><input type="hidden" name="page" value="fluid/addresses"><table class="rex-table"><tbody>'
     . '<tr><th><label for="fluid-url-table">' . I18n::msg('fluid_url_table') . '</label></th><td><select class="rex-input" id="fluid-url-table" name="key">' . $tableOptions . '</select></td></tr>'
-    . '<tr><th><label for="fluid-url-page">' . I18n::msg('fluid_url_page') . '</label></th><td><input class="rex-input" id="fluid-url-page" type="number" min="1" name="article"></td></tr>'
+    . '<tr><th><label for="fluid-url-page">' . I18n::msg('fluid_url_page') . '</label></th><td>' . new ArticleInput('article', 'fluid-url-page')->render() . '</td></tr>'
     . '<tr><th><label for="fluid-url-schema">' . I18n::msg('fluid_url_schema') . '</label></th><td><select class="rex-input" id="fluid-url-schema" name="schema">' . $schemaOptions . '</select></td></tr>'
     . '</tbody></table><p><button class="rex-button" data-variant="primary" type="submit">' . I18n::msg('fluid_url_choose') . '</button></p></form>';
 echo new Section(title: I18n::rawMsg('fluid_url_new'), body: Html::raw($new))->render();

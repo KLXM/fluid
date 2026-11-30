@@ -190,7 +190,12 @@ textarea.form-control, textarea.rex-input { resize: vertical; }
 .blocks-form__sec { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 8px; }
 .blocks-form__sec > summary { cursor: pointer; font-weight: 700; padding: 2px 0 8px; }
 .blocks-form__sec:not([open]) > summary { padding-bottom: 0; }
-.blocks-form__sec-body { display: grid; gap: 12px; padding-bottom: 12px; min-width: 0; }
+.blocks-form__sec-body { display: grid; gap: 12px; padding: 4px 0 14px; min-width: 0; }
+/* page settings: one column, panels of other addons span the width */
+.blocks-form__sec-body .blocks-form, .blocks-form__sec-body .blocks-form__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.blocks-form__sec-body .blocks-form__field.is-half { grid-column: 1 / -1; }
+.blocks-form__sec-body .blocks-form__field { margin: 0; }
+.blocks-form__field > .blocks-form__check + .help-block { padding-left: 24px; }
 .blocks-form__repeater { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 0; }
 .blocks-form__repeater legend { font-weight: 700; padding: 0 4px; }
 .blocks-rep__list { display: grid; gap: 8px; margin-bottom: 8px; }
@@ -335,7 +340,7 @@ textarea.form-control, textarea.rex-input { resize: vertical; }
 .shortlinks__item code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .shortlinks__item small { color: var(--muted); font-size: 12px; }
 .shortlinks__item.is-expired code { text-decoration: line-through; color: var(--muted); }
-.shortlinks__add { display: flex; align-items: stretch; gap: 0; min-width: 0; }
+.shortlinks__add { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 0; min-width: 0; }
 .shortlinks__add > input[type=text] { flex: 1; min-width: 0; border-radius: 0 8px 8px 0; }
 .shortlinks__add > input[type=date] { width: auto; margin-left: 6px; }
 .shortlinks__add > .btn { margin-left: 6px; }
