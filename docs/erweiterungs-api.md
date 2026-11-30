@@ -92,7 +92,7 @@ und `CategoryHandler::edit()`. `isFieldAllowed()` des Schemas gilt auch hier.
 
 **Panels sind Meta-Schemas des Cores.** Ein AddOn legt Felder für Artikel so an wie für das Backend auch. fluid zeigt
 sie auf der Website in den Seiteneinstellungen. Gespeichert wird über `ArticleHandler::edit(…, $meta)`, also mit
-allen Extension Points des Cores. Beispiel routes:
+allen Extension Points des Cores. Beispiel (AddOn für SEO):
 
 ```php
 #[AsMetaSchema(MetaEntity::Article)]
@@ -193,9 +193,9 @@ Demo kommen nur durch, wenn fluid_demo die Aktion über `FLUID_API_ACTION` über
 | Art | Methoden | Wer liefert |
 |---|---|---|
 | `seo` | entfällt: SEO-Felder sind Meta-Schemas (Panels) | – |
-| `sites` | `sites(): list<{key, name, domains: list<{host, url, current}>}>`, `current()` | routes, yrewrite-Anbindung |
+| `sites` | `sites(): list<{key, name, domains: list<{host, url, current}>}>`, `current()` | yrewrite-Anbindung |
 | `sso` | `switchUrl(string $host, User $user): ?string` | routes |
-| `urls` | `record(string $table, int $id, ?int $language): ?string` | routes, später ein URL-AddOn |
+| `urls` | `record(string $table, int $id, ?int $language): ?string` | `RecordUrls`, später ein URL-AddOn |
 
 Gibt es mehrere Provider derselben Art, gewinnt der mit der höchsten `priority`. Ohne Provider blendet fluid den
 Bereich aus.

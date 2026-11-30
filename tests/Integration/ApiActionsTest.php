@@ -14,7 +14,7 @@ final class ApiActionsTest extends TestCase
         $all = ApiActions::all();
 
         self::assertSame([], ApiActions::$problems);
-        self::assertArrayHasKey('seo_advice', $all);
+        self::assertNotEmpty($all);
         foreach ($all as $action => $entry) {
             $method = new ReflectionMethod($entry['class'], $entry['method']);
             self::assertTrue($method->isStatic(), $action);

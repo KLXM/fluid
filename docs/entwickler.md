@@ -526,23 +526,16 @@ Extension::register('FLUID_KIT', static fn (ExtensionPoint $ep) => 'shop.example
 | `FLUID_MENU_ENTRIES` | Menüpunkte (`label`, `href`, `current`, `active`, `children`, `entry`) | `article`, `language`, `config` | Einträge im Menü ändern (siehe [Einträge im Menü](#einträge-im-menü)) |
 | `FLUID_LIST_TEMPLATES` | Vorlagen (Schlüssel => `name`, `options`, `tables`, `default`, `block`) | `table`, `block` | Listen-Vorlagen vordefinieren (siehe [Listen-Vorlagen](#listen-vorlagen)) |
 
-Das Routing hat eigene Extension Points als Klassen (wie der Core), Namespace `Klxm\Routes\ExtensionPoint`:
-
-| Klasse | Subject | Eigenschaften | Zweck |
-|---|---|---|---|
-| `ArticleMeta` | `PageMeta` | `article`, `match` | Meta-Angaben der Seite, bevor Eintrag und Overrides dazukommen (fluid trägt hier die SEO-Felder ein) |
-| `PageMetaResolved` | `PageMeta` | `article`, `match` | fertige Meta-Angaben kurz vor der Ausgabe – ändern, eigene Tags, JSON-LD |
-| `SitemapEntries` | Einträge (`loc`, `lastmod`, `alternates`, `images`) | `site`, `domain` | Adressen der sitemap.xml ergänzen, ändern, entfernen |
-| `RobotsTxt` | Text | `part` (`rules` bzw. `text`) | Regeln ersetzen (`rules`, fluid setzt hier den eigenen Text der Website) bzw. fertigen Text ergänzen |
-| `RoutesRebuilt` | – | `source` | Adressen wurden neu berechnet (Seiten bzw. eine Quelle) |
-
-Angemeldet wie im Core, z. B. als Methode mit `#[AsExtension]` – der Name kommt aus dem Typ des Parameters:
+Für den Seitenkopf gibt es `Klxm\Fluid\ExtensionPoint\PageMetaResolved` (Subject `PageMeta`, Eigenschaft `article`): fertige
+Angaben kurz vor der Ausgabe ändern oder Tags ergänzen. Danach läuft `YREWRITE_SEO_TAGS` von yrewrite.
 
 ```php
 #[AsExtension]
 public static function head(PageMetaResolved $ep): PageMeta
 {
-    return $ep->subject->add(HeadTag::meta('theme-color', '#1f7a4d'));
+    $ep->subject->tags['theme-color'] = '<meta name="theme-color" content="#1f7a4d">';
+
+    return $ep->subject;
 }
 ```
 
@@ -619,6 +612,24 @@ RecordUrls::$config = new RecordUrlConfig(tables: [
 Eigene Klassen implementieren `RecordUrl`; AddOns melden sie mit `#[AsFluidRecordUrl('rex_yf_project')]` an, der Eintrag
 des Projekts geht vor. `url()` liefert die Adresse (`null` = Standard), `current()` den Datensatz, den der Rewriter für die
 Anfrage gefunden hat – nach `PACKAGES_INCLUDED`. Menü, Links, Seitenkopf, Sitemap und Editor nutzen dieselbe Adresse.
+Alternativ im Backend unter **fluid → Adressen**. Dort stehen **Schemata** zur Wahl – Klassen mit `#[AsFluidUrlSchema]`, deren
+öffentliche Eigenschaften mit Formularfeldern des Cores die Einstellungen sind:
+
+```php
+#[AsFluidUrlSchema('shop.product', 'Shop-Artikel')]
+final class ProductSchema implements RecordUrlSchema
+{
+    #[Text('Trigger', required: true)]
+    public string $trigger = 'produkt';
+
+    public function recordUrl(): RecordUrl
+    {
+        return new RecordUrlPattern('{page}/' . $this->trigger . '/{slug}-{id}', 'product-id');
+    }
+}
+```
+
+Reihenfolge: `RecordUrls::$config` › `#[AsFluidRecordUrl]` › Backend. Einträge aus dem Code zeigt das Backend nur an.
 Fertige Anbindungen gibt es noch nicht: das URL-AddOn und Virtual URLs haben noch keine Fassung für REDAXO 6.
 
 ## Listen-Vorlagen
@@ -764,189 +775,26 @@ neben der Datenliste auch andere Elemente über den Extension Point `FLUID_DETAI
 
 ## Adressen, Domains, SEO
 
-Adressen, Websites und Domains, Weiterleitungen, Sitemap, robots.txt, llms.txt, Seitenkopf und SEO der Seiten kommen
-aus dem eigenständigen AddOn [klxm/routes](https://github.com/KLXM/routes) (Namespace `Klxm\Routes`, Doku dort unter
-„Für Entwickler“). fluid ist eine Oberfläche dafür: Seitenleiste „Websites & Domains“, „Weiterleitungen“, die
-SEO-Felder der Seiteneinstellungen, „SEO & KI“ und der Domain-Wechsel im Menü ⋯.
-Eingestellt wird er wie REDAXO 6 selbst im Code, ein Backend braucht er nicht.
+Adressen, Domains, Sprachpräfix, Weiterleitungen, `sitemap.xml`, `robots.txt` und die SEO-Felder kommen von
+[yrewrite](https://github.com/yakamara/yrewrite) 3 (Pflicht). fluid hat kein eigenes Routing.
 
-**So arbeitet er**
-
-- **Feste Adressen:** Jede Seite hat je Sprache einen Slug (Tabelle `rex_fluid_route`). Er entsteht beim Anlegen aus dem
-  Namen und bleibt beim Umbenennen gleich; ändern lässt er sich in den Seiteneinstellungen. Adresse = Slugs der
-  Elternseiten + eigener Slug. Gleiche Adressen werden durchnummeriert (`-2`, `-3` …); Umlaute und Akzente werden umschrieben
-  (`Café Müller` → `cafe-mueller`).
-- **Aufbau je Seite** (Seiteneinstellungen auf der Website, Spalten `own_path`/`hide` in `rex_fluid_route`):
-  „Eigene Adresse“ – der Slug ist die ganze Adresse ohne Elternseiten, auch mit `/` (`Routes::setAddress()`);
-  „In den Adressen der Unterseiten ausblenden“ für Menüpunkte – aus `/leistungen/beratung` wird `/beratung`, in allen
-  Sprachen (`Routes::setHidden()`). Kollisionen bekommen eine Nummer, alte Adressen eine Weiterleitung.
-- **Kurzlinks** (`Klxm\Routes\Shortlinks`): Weiterleitungen mit `origin = 'short'`, Code 302 (Ziel änderbar, jeder Klick
-  zählt), optional mit Ablaufdatum (`expires`, danach 404). Anlegen in den Seiteneinstellungen (Wunschadresse oder Code
-  ohne Verwechsler wie 0/o, 1/l) oder unter „Website → Weiterleitungen“ auch zu anderen Websites. Belegte Adressen (Seite,
-  Eintrag, Regel) werden abgelehnt.
-- **Extension Points** (Klassen in `Klxm\Routes\ExtensionPoint`, wie im Core): `ShortlinkPath` (Adresse eines neuen Kurzlinks
-  ändern, z. B. Präfix `/go/`), `ShortlinkAdded`, `ShortlinkDeleted`, `RedirectMatched` (Ziel einer Weiterleitung ändern,
-  z. B. Kampagnen-Parameter; `''` = nicht weiterleiten), `PageAddressChanged`, `UrlFormatChanged`, dazu wie bisher
-  `RoutesRebuilt`, `ArticleMeta`, `PageMetaResolved`, `SitemapEntries`, `RobotsTxt`.
-
-  ```php
-  #[AsExtension]
-  public static function shortlinkPrefix(ShortlinkPath $ep): string
-  {
-      return '/go' . $ep->subject;
-  }
-  ```
-- **Endung** (`UrlFormat`): auf der Website unter „Website → Adressen“ (Vorgabe des AddOns über `Router::defaults()`) oder
-  im Projekt per `Router::$config` – das Projekt gewinnt, die Oberfläche zeigt es dann nur an.
-- **Neu berechnet** wird nach jeder Strukturänderung (Artikel, Kategorien, Status, Sprachen – per `#[AsExtension]` am
-  Router). Geänderte Adressen online stehender Seiten bekommen automatisch eine 301-Weiterleitung (`redaxo://ID@Sprache`; Ziele ohne `@Sprache` – aus älteren Versionen – nehmen die Sprache
-  der aufgerufenen Adresse).
-- **Eine Adresse je Seite:** Andere Schreibweise, Schrägstrich am Ende, eine andere Endung, `/EN/` statt `/en/`, die
-  natürliche Adresse der Startseite (`/start`) und alte Links `?article_id=…` leiten per 301 auf die kanonische Adresse.
-  POST-Anfragen werden nie umgeleitet.
-- **Aufgelöst** wird bei `PACKAGES_INCLUDED` (früh), wenn alle AddOns geladen sind – ihre Quellen und Endpunkte sind dann
-  bekannt, egal in welcher Reihenfolge sie starten. Ablauf: frühe Endpunkte · Alias-Domain → 301 · Endpunkte · Gates ·
-  `?article_id` → 301 · Sprachpräfix · Endung weg · Seite, Eintrag einer Quelle oder Resolver · kanonische Adresse
-  prüfen · Weiterleitungen · 404 (mit Protokoll).
-- **Cache:** Die Adressen der Seiten liegen als PHP-Datei im Cache (`var/cache/routing/pages.php`, OPcache), die
-  Einträge jeder Quelle in einer eigenen Datei, die erst geladen wird, wenn eine Adresse der Quelle gebraucht wird. Eine
-  Adresse, die keine Seite ist, kostet eine indizierte Abfrage. `console cache:clear` leert ihn, er entsteht von selbst neu.
-
-**Einstellen** in `Project::configure()`:
-
-```php
-use Klxm\Routes\{Router, RoutingConfig, UrlFormat};
-use Klxm\Routes\Seo\{Head, HeadConfig, HeadTag};
-
-Router::$config = new RoutingConfig(
-    format: UrlFormat::mixed(),   // none() /a/b · slash() /a/b/ · html() /a/b.html · mixed() /a/ + /a/b.html · suffix('.htm')
-    cache: true,                  // Adressen als PHP-Datei im Cache
-    redirectBy: 'REDAXO',         // Kopfzeile X-Redirect-By ('' = keine)
-    enabled: true,                // false: Rewriter ganz aus (z. B. wenn yrewrite die Adressen übernimmt)
-);
-Head::$config = new HeadConfig(
-    siteName: null,               // og:site_name und Titel; fluid setzt den Namen aus Website → Allgemein
-    tags: [HeadTag::meta('theme-color', '#1f7a4d')],   // auf jeder Seite
-    twitterCard: 'summary_large_image',               // null = kein twitter:card
-);
-```
-
-Gespeichert wird immer ohne Endung – ein Wechsel des Formats braucht keinen Neuaufbau, alte Schreibweisen (auch `.html`
-und `.htm`) leiten per 301 um. Startseiten (`/`, `/en/`) haben nie eine Endung. Für ganz eigene Regeln lässt sich
-`UrlFormat` ableiten (`append()`, `strip()`).
-
-**Eigene Adressen für Einträge (Quellen)**
-
-News, Termine, Produkte … bekommen eine Adresse unter ihrer Seite – gespeichert wie Seiten (`rex_fluid_route_entry`),
-eindeutig gegen Seiten und andere Einträge, mit 301 nach einer Änderung (`route://quelle/ID`), in der Sitemap (mit
-hreflang und Bildern) und mit Canonical, hreflang, Open Graph und schema.org im Seitenkopf. Die Seite bekommt die
-Parameter des Eintrags (Request und `$_GET`) und gibt ihn aus; gibt es den Eintrag nicht mehr, kommt 404.
-
-Aus einer Tabelle (auch YForm) nur mit Attributen – REDAXO findet die Klasse selbst (`examples/routing/NewsRoutes.php`):
-
-```php
-#[AsRoutesSource('news', label: 'News')]
-#[FromTable('rex_news', page: 12, where: 'status = 1', param: 'news_id')]   // language: 'clang_id' – sonst alle Sprachen
-#[Slug('title')]            // withId: true → /aktuelles/titel-12
-#[Title('seo_title')]       // sonst die Slug-Spalte
-#[Description('teaser')]    // ohne HTML, gekürzt
-#[Image('image')]           // Datei(en) des Medienpools – die erste zählt
-#[Modified('updatedate')]   // Zeitstempel oder Datum
-final class NewsRoutes extends TableSource {}
-```
-
-Für alles andere eine eigene Quelle mit `entries()` (und optional `meta()`, `exists()`, `editable()`, `save()`):
-
-```php
-#[AsRoutesSource('events', label: 'Termine')]
-final class EventRoutes extends RouteSource
-{
-    public function entries(): iterable
-    {
-        foreach (Event::upcoming() as $e) {
-            yield new RouteEntry('events', (string) $e->id, $e->languageId, articleId: 7,
-                slug: $e->date->format('Y') . '/' . $e->title, params: ['event' => $e->id], modified: $e->updated);
-        }
-    }
-
-    public function meta(RouteEntry $entry): ?PageMeta
-    {
-        $e = Event::get((int) $entry->id);
-
-        return new PageMeta(title: $e->title, description: $e->teaser, image: $e->image, type: 'article');
-    }
-}
-```
-
-```php
-Router::urlFor('news', $id);            // Adresse (aktuelle Sprache), Router::urlFor('news', $id, 2) in Sprache 2
-Router::canonicalFor('news', $id, 1);   // absolut
-Routes::rebuildSource('news');          // nach dem Speichern (alle Einträge der Quelle)
-Routes::put($entry); Routes::remove('news', $id);   // einzelne Einträge
-Router::current()?->entry;              // Eintrag der aktuellen Adresse (oder null)
-```
-
-Konsole: `routing:rebuild` (Seiten und alle Quellen), `routing:rebuild --source=news`.
-
-**Bearbeiten auf der Website:** Spalten mit `#[Slug]`, `#[Title]`, `#[Description]` und `#[Image]` (Standard
-`editable: true`) zeigt fluid in den Seiteneinstellungen der Detailseite über den Feldern der Seite. Gespeichert wird
-bei YForm-Tabellen über die Record-API (Prüfungen und Zeitstempel der Tabelle greifen, Recht auf die Tabelle nötig),
-sonst über `RouteSource::save()`; danach wird die Quelle neu berechnet und der Editor springt auf die neue Adresse.
-
-**Dynamische Adressen** ohne Speicherung (z. B. die Detailseiten der Datenlisten `/seite/titel-ID`) liefern einen
-`RouteMatch` – mit kanonischer Adresse (abweichende Anfragen → 301), Parametern, Meta-Angaben und Sprachfassungen:
-
-```php
-Router::resolver(static function (string $path, int $lang, array $query): ?RouteMatch {
-    // $path ohne Sprachpräfix und Endung
-    return …matches… ? new RouteMatch($pageId, $lang, ['item' => $id], url: $canonical, meta: new PageMeta(title: …)) : null;
-});
-```
-
-**Seitenkopf** (`Klxm\Routes\Seo\Head`, im Template `Head::title()` und `Head::render()` – bzw. die Kurzformen
-`PageSettings::title()`/`head()`): Titel, Beschreibung, robots, Canonical, hreflang samt `x-default`, `og:type`,
-`og:url`, `og:title`, `og:description`, `og:site_name`, `og:locale` (+ `og:locale:alternate`), `og:image` mit Typ,
-Maßen und Alt-Text, `article:published_time`/`modified_time`, `twitter:card` und JSON-LD. Von X/Twitter kommt nur
-`twitter:card` – Titel, Text und Bild liest X aus Open Graph.
-
-Woher die Angaben kommen (leere Werte überschreiben nie): Seite (Name, Adresse, Sprachen) → `ArticleMeta` (fluid: SEO-Titel,
-Beschreibung bzw. Standard der Website, Bild, „nicht indexieren“) → Eintrag der Quelle bzw. `RouteMatch` → `Head::override()`
-(Blöcke; `PageSettings::override()` ist die Kurzform) → `PageMetaResolved` (fluid: Bild für soziale Netzwerke mit
-image_editor 1200 × 630 als JPEG um den Fokuspunkt, schema.org-@graph).
-
-Eigene Tags: `HeadTag::meta()`, `::property()`, `::link()`, `::html()` (nur aus Code) und `::remove('property:og:image')`.
-Gleicher Schlüssel ersetzt – so lässt sich jede Angabe des Rewriters überschreiben. Anmelden über `HeadConfig::$tags`
-(jede Seite), `Head::add()` (diese Anfrage) oder `$ep->subject->add()` in `PageMetaResolved`.
-
-**Domains, Sitemap, robots.txt**
-
-- Websites & Domains (Website → Websites & Domains, Recht `routes[sites]`): mehrere **Websites** mit Startpunkt,
-  Sprachen, 404-Seite, Titel-Vorlage, KI-Crawlern und llms.txt; je Website **Hauptdomain** (auch je Sprache),
-  **Varianten** (Stage, lokal – nie indexiert) und **Aliase** (301), https erzwingen. Landing-Page = Website „nur diese
-  Seite“, Spiegel = Canonical bleibt auf der Haupt-Website. Im Code per `#[AsRoutesSite]` (klxm/routes).
-- Menü ⋯ → **Domain wechseln**: dieselbe Seite auf einer anderen Domain, dort angemeldet (eine Anmeldung für alle
-  Domains, klxm/routes `Sso`). Menü ⋯ → **SEO & KI**: Hinweise für diese Seite und die ganze Website.
-- `sitemap.xml` je Website und Host: Seiten, die online sind (samt Eltern), nicht auf „nicht
-  indexieren“ stehen und deren Canonical auf diese Domain zeigt – mit `lastmod` (Änderungsdatum mit Uhrzeit), hreflang samt
-  `x-default` (Startsprache), bis zu fünf Bildern je Adresse (Vorschaubild der Seite, Bilder der veröffentlichten Blöcke),
-  den Einträgen der Quellen und den Detailseiten von Datenlisten. Ab 45 000 Adressen ein Sitemap-Index mit
-  `/sitemap-1.xml`, `/sitemap-2.xml` … Im Browser zeigt `/sitemap.xsl` die Adressen als Tabelle; Sitemap und robots.txt
-  kommen mit `Cache-Control: no-cache`. Ergänzen:
-
-  ```php
-  Sitemap::exclude(static fn (int $id, int $lang): bool => …);                    // Seite weglassen
-  Sitemap::images(static fn (int $id, int $lang): iterable => ['/media/x.jpg']);    // Bilder einer Seite
-  Sitemap::children(static fn (int $id, int $lang, string $loc): iterable => …);  // dynamische Adressen unter einer Seite
-  Extension::register(SitemapEntries::class, static fn (SitemapEntries $ep) => [...$ep->subject, ['loc' => 'https://example.org/extra', 'lastmod' => null, 'alternates' => []]]);
-  ```
-- `robots.txt` je Website mit Zeile „Sitemap:“ und Regeln für KI-Crawler (Einstellung der Website); eigener Text unter
-  Website → Recht & Suchmaschinen. Eine gesperrte Website (Einstellung „für Suchmaschinen sperren“, Varianten-Domains)
-  bekommt `Disallow: /`; Linkvorschauen dürfen dann wahlweise trotzdem lesen (`Robots::PREVIEW_BOTS`). Dazu `/llms.txt`
-  und die Markdown-Fassung jeder Seite (`/seite.md`) – siehe klxm/routes.
+- **`Klxm\Fluid\Address`**: `url()`, `canonical()`, `absolute()`, `languages()` (die Seite in allen Sprachen), `find()` (Seite zu
+  einem Pfad), `slugify()` (Regeln des Schemas von yrewrite).
+- **Seiteneinstellungen auf der Website** schreiben in die Spalten `yrewrite_*` des Artikels (Rechte `yrewrite[seo]`,
+  `yrewrite[url]`). yrewrite führt sie je Artikel, sie gelten für alle Sprachen. Eine Weiterleitung, die in yrewrite gesetzt ist,
+  bleibt unverändert.
+- **Seitenkopf** (`Klxm\Fluid\Seo\Head`, Kurzformen `PageSettings::title()`/`head()`): Seite und Felder von yrewrite → Datensatz der
+  Detailseite → `Head::override()` (Elemente) → Bild für soziale Netzwerke (image_editor) → `PageMetaResolved` →
+  `YREWRITE_SEO_TAGS`. Dazu schema.org.
+- **Sitemap:** Detailseiten von Datenlisten kommen über `YREWRITE_DOMAIN_SITEMAP` in die Sitemap von yrewrite.
+- **Startsprache ohne Präfix:** Einstellung der Domain in yrewrite („Startsprache ausblenden“).
+- **Dienste** mit eigener Adresse (Live, Kartenproxy, MCP …): `#[AsFluidEndpoint('/mein-dienst')]` an einer statischen Methode
+  `fn (string $rest): void`, Präfix mit `/*`, auch als Parameter (`param: 'mcp'`). Sie antworten vor yrewrite; Antwort mit
+  `Endpoints::respond()`.
+- **Umstieg von klxm/routes:** `console fluid:import:routes` (`--domain`, `--dry-run`, `--show-start-language`).
+- Der Editor schickt die ID der Seite mit: Hat sich die Adresse inzwischen geändert, speichert er nicht (404).
 - Erstes Bild im ersten Block der Seite: ohne Angabe im Kit sofort und mit `fetchpriority="high"` (Einstieg, LCP);
   `img(…, ['eager' => false])` im Kit hat Vorrang.
-- Weitere Sprachen bekommen ein Präfix (`/en/…`); die Sprachwahl zeigt nur Sprachen, in denen die Seite online ist
-  (`Router::alternates($article)` – auf der Adresse eines Eintrags dessen Sprachfassungen).
 
 ## Sprachen
 
@@ -1217,7 +1065,7 @@ Sprache und Fassung die letzten 40 (`Versions::KEEP`):
 
 Der MCP-Server liegt in [fluid_plus](https://github.com/KLXM/fluid_plus): `Klxm\FluidPlus\Mcp` (`Server`, `Access`,
 `Tools`, `Content`, `Tokens`), Endpunkt `POST /fluid-mcp` (ohne schöne Adressen `/index.php?fluid_mcp=1`), angemeldet mit
-`#[AsRoutesEndpoint]`, Backend-Seite **fluid plus → MCP**. Der Kern von fluid stellt nur die Wege
+`#[AsFluidEndpoint]`, Backend-Seite **fluid plus → MCP**. Der Kern von fluid stellt nur die Wege
 bereit, über die er schreibt (`BlockOps`, `Versions`, `Activity`, `Api::publish`).
 
 ## E-Mail
@@ -1459,41 +1307,21 @@ Umbau geht, gelten feste Regeln:
 
 | Baustein | Ordner | Meldet an | Braucht | Stand |
 |---|---|---|---|---|
-| **Routing** (schöne Adressen, Quellen, Domains, Weiterleitungen, 404-Protokoll, sitemap.xml, robots.txt, Seitenkopf) | AddOn `klxm/routes` | ArticleUrl, Strukturänderungen, `PACKAGES_INCLUDED` (alles per `#[AsExtension]`) | nur den Core | herauslösbar – kennt nichts von fluid |
-| SEO von fluid (SEO-Felder, Bild für soziale Netzwerke, schema.org) | `src/Seo/`, `PageSettings` | `ArticleMeta`, `PageMetaResolved` | Routing, Einstellungen von fluid | bleibt im Kern |
-| Suche (Loupe) | `src/Search/` | `RoutesRebuilt` | Routing, Block-Inhalte | herauslösbar nach dem Routing |
-| Karten (MapLibre, eigener Proxy) | `src/Maps/` | Endpunkt `/proxy/*`, Geo in schema.org | Routing, Einstellungen | herauslösbar |
+| SEO von fluid (SEO-Felder, Bild für soziale Netzwerke, schema.org) | `src/Seo/`, `PageSettings` | `PageMetaResolved`, `YREWRITE_SEO_TAGS` | yrewrite, Einstellungen von fluid | bleibt im Kern |
+| Suche (Loupe) | `src/Search/` | Strukturänderungen | Block-Inhalte | ausgelagert (fluid_plus) |
+| Karten (MapLibre, eigener Proxy) | `src/Maps/` | Endpunkt `/proxy/*`, Geo in schema.org | Einstellungen | herauslösbar |
 | Videos und Untertitel | AddOn video_editor (optional) | – | – | ausgelagert |
-| Datenlisten, Formulare, Postfach (YForm) | `src/Data/` | Resolver Detailseiten, Sitemap-Einträge | Routing, Blöcke, YForm | bleibt vorerst im Kern |
-| Blog | `src/Blog/` | Resolver `feed.xml`, RSS im Kopf (`PageMetaResolved`), schema.org | Routing, Seiteneinstellungen | herauslösbar |
+| Datenlisten, Formulare, Postfach (YForm) | `src/Data/` | Adressen der Datensätze, Sitemap-Einträge | Blöcke, YForm | bleibt vorerst im Kern |
+| Blog | `src/Blog/` | RSS (`?feed=rss`), RSS im Kopf (`PageMetaResolved`), schema.org | Seiteneinstellungen | herauslösbar |
 | MCP-Server | fluid_plus `src/Mcp/` | Endpunkt `/fluid-mcp` | Kern (Blöcke, Rechte) | ausgelagert (fluid_plus) |
 | E-Mail (Status, erneut senden, Layout, Aufbewahrung) | `src/Mail/` | Cronjob `fluid_mail_archive_purge` | Core-Mailer, Einstellungen, Kit (Farben) | herauslösbar |
 | Live, Präsenz | `src/Live.php`, `src/PresenceApi.php` | Endpunkte | Kern | bleibt im Kern |
 | Demo | eigenes AddOn [fluid_demo](https://github.com/KLXM/fluid_demo) | Gastzugang | Kern | eigenständig |
 | Bildeditor | eigenes AddOn [image_editor](https://github.com/KLXM/image_editor) | – | Core | eigenständig |
 
-**Haken des Routings** (`Klxm\Routes`) – Attribute werden über die Klassenerkennung des Cores gefunden,
-die Aufrufe gehen in `boot()` jedes AddOns (aufgelöst wird erst bei `PACKAGES_INCLUDED`):
-
-```php
-#[AsRoutesEndpoint('/mein-dienst')]                 // an einer statischen Methode fn (string $path, string $rest): void
-#[AsRoutesEndpoint('/dateien/*')]                   // Präfix, Rest als $rest
-#[AsRoutesEndpoint('/mcp', early: true, param: 'mcp')]   // vor der Domain-Umleitung, auch als ?mcp=…
-#[AsRoutesSource('news')]                      // Quelle eigener Adressen (RouteSource/TableSource)
-Router::endpoint('/x', fn (string $path, string $rest) => …);               // dasselbe ohne Attribut
-Router::resolver(fn (string $path, int $lang, array $query): ?RouteMatch => …);   // dynamische Adressen
-Router::onPage(fn (int $id, int $lang, array $query) => …);               // Seite gefunden (z. B. alte Parameter umleiten)
-Router::gate(fn (string $path) => …);                                       // vor der Seitensuche
-Router::keep('mein_param');                                                 // ?article_id=… mit diesem Parameter nicht umleiten
-Sources::add(new MeineQuelle());                                            // Quelle ohne Attribut
-```
-
-Antworten schicken Bausteine mit `Router::respond($body, $contentType)`, Weiterleitungen mit `Router::redirectTo($url, 301)`.
-
 **Herauslösen eines Bausteins** (Ablauf): Ordner in ein eigenes Paket verschieben (Namespace bleibt oder bekommt einen
 eigenen), `boot()` aus `FluidAddon::boot()` in die Addon-Klasse des neuen Pakets, Tabellen über `getOwnedSchema()` des
-neuen AddOns melden, Abhängigkeit in `composer.json` eintragen. Beim Routing: `Router::boot()` und `Schema::install()` in die
-Addon-Klasse, `Schema::TABLES` in `getOwnedSchema()`; alles andere hängt schon per Attribut am Core.
+neuen AddOns melden, Abhängigkeit in `composer.json` eintragen.
 
 ## Aufbau des AddOns
 

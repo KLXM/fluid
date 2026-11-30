@@ -2,7 +2,7 @@
 
 **fluid** (`klxm/fluid`, Namensraum `Klxm\Fluid`) ist der Kern für REDAXO 6: Bearbeiten direkt auf der Website,
 Blöcke als Module mit Feld-Attributen, Kit-System, Style-Editor (auch je Seite/Bereich: `Area`), Datensätze für
-YForm-Tabellen. Verlangt `redaxo/core` 6, `klxm/routes` (Adressen, Websites, SEO), `klxm/tiptap`, `klxm/navigation_array`,
+YForm-Tabellen. Verlangt `redaxo/core` 6, `yakamara/yrewrite` 3 (Adressen, Domains, SEO-Felder), `klxm/tiptap`, `klxm/nav`,
 `klxm/meta_extras`; YForm ist optional. Kits „NativeCSS“ mit allen Elementen, News, Suche, Diagramme und MCP-Server liegen in
 **fluid_plus** (`Klxm\FluidPlus\…`), das fluid verlangt – fluid kennt fluid_plus nicht. Ohne Kit (`BareKit`) bearbeitet
 fluid die Module und Templates des Projekts. Doku: `README.md`, `docs/entwickler.md`, `docs/erweiterungs-api.md`, `docs/umbau.md`.

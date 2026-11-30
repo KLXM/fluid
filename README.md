@@ -10,7 +10,7 @@ Websites ohne eigene Module mit.
 
 | Paket | Für wen | Was drin ist |
 |---|---|---|
-| **`klxm/fluid`** | Projekte mit eigenen Modulen und Templates | Bearbeiten auf der Website: Texte, Elemente, Layout, Entwurf und Versionen, Seitenbaum, Rollen, Design-Editor, Mehrsprachigkeit, Adressen über routes – [mehr](#fluid-allein) |
+| **`klxm/fluid`** | Projekte mit eigenen Modulen und Templates | Bearbeiten auf der Website: Texte, Elemente, Layout, Entwurf und Versionen, Seitenbaum, Rollen, Design-Editor, Mehrsprachigkeit, Adressen und SEO über yrewrite – [mehr](#fluid-allein) |
 | **`klxm/fluid_plus`** (zieht fluid mit) | komplette Websites aus fertigen Elementen | Kit „NativeCSS“ mit rund 30 Elementen und Design-Vorlagen, Formulare und Datenlisten (YForm), News, Suche, Diagramme, MCP-Server, Glossar – [mehr](#was-fluid_plus-dazu-bringt) |
 
 fluid kennt fluid_plus nicht; fluid_plus dockt über die [Erweiterungs-API](docs/erweiterungs-api.md) an.
@@ -19,7 +19,8 @@ fluid kennt fluid_plus nicht; fluid_plus dockt über die [Erweiterungs-API](docs
 
 | AddOn | Wofür | bei fluid |
 |---|---|---|
-| [routes](https://github.com/KLXM/routes) | schöne Adressen, mehrere Websites und Domains, Weiterleitungen, Kurzlinks, Sitemap, SEO und GEO | derzeit Pflicht |
+| [yrewrite](https://github.com/yakamara/yrewrite) (Yakamara) | Adressen, Domains, SEO-Felder, Sitemap | Pflicht |
+| [routes](https://github.com/KLXM/routes) | ergänzt yrewrite um GEO, Kurzlinks, Weiterleitungen mit Platzhaltern, 404-Protokoll und Hinweise | optional |
 | [tiptap](https://github.com/KLXM/tiptap) | Text-Editor | Pflicht |
 | [nav](https://github.com/KLXM/nav), meta_extras | Navigation, Alternativtexte und weitere Metadaten | Pflicht |
 | [YForm](https://github.com/yakamara/yform) (Yakamara) | Tabellen und Formulare | optional, für die YForm-Funktionen von fluid_plus |
@@ -72,9 +73,10 @@ Leiste oben auf der Seite:
 - **Wer arbeitet gerade wo:** In der Leiste und im Seitenbaum steht, wer eine Seite gerade bearbeitet. Hat jemand
   anderes inzwischen gespeichert, fragt fluid vor dem Speichern nach.
 - **Seiten:** Seitenbaum mit Ziehen, neue Seiten (leer, als Kopie, aus einer Vorlage), Seiteneinstellungen
-- **Adressen, Kurzlinks und SEO** über [routes](https://github.com/KLXM/routes): Endung wählen, eigene Adresse je Seite,
-  Menüpunkt in den Adressen der Unterseiten ausblenden, Kurzlinks mit Klicks und Ablaufdatum, alte Adressen leiten
-  weiter; Bereich „SEO & KI“ in den Seiteneinstellungen
+- **Adressen und SEO** über [yrewrite](https://github.com/yakamara/yrewrite): eigene Adresse, Titel, Beschreibung, Bild und
+  „nicht indexieren“ in den Seiteneinstellungen auf der Website – gespeichert in den Feldern von yrewrite
+- **Adressen von Datensätzen** frei festlegen (URL-Profil, Muster mit Trigger, eigene Klasse) – im Code oder im Backend unter
+  fluid → Adressen; Standard ist `?eintrag=ID`
 - **Bild an dieser Stelle:** je Verwendung Effekt, Darstellung und Ausschnitt mit Zoom – das Bild im Medienpool bleibt
   unverändert; mit [image_editor](https://github.com/KLXM/image_editor) auch Zuschneiden und Drehen auf der Website
 - **Design-Editor:** Farben, Schriften (selbst gehostet) und Formen mit Kontrastprüfung, live auf der Seite; auch ein
@@ -268,7 +270,7 @@ direkt von GitHub:
 
 ```bash
 composer config repositories.yform '{"type": "vcs", "url": "https://github.com/yakamara/yform", "no-api": true}'
-composer require yakamara/yform:6.x-dev@dev klxm/fluid_plus:^1.0@beta   # alles: fluid, Kits, routes …
+composer require yakamara/yform:6.x-dev@dev klxm/fluid_plus:^1.0@beta   # alles: fluid, Kits …
 # oder nur der Kern (Bearbeiten auf der Website, eigene Module und Templates):
 # composer require klxm/fluid:^1.0@beta
 
@@ -276,11 +278,11 @@ php bin/console migrate
 ```
 
 YForm ist das einzige externe AddOn, das fluid nutzt, und auch das ist optional: Ohne YForm fehlen nur Formulare,
-Datenlisten und das Postfach. Adressen, Domains und SEO kommen aus [klxm/routes](https://github.com/KLXM/routes).
-Die Bearbeitung auf der Website baut darauf auf, etwa beim Domainwechsel, bei der Anmeldung über alle Domains und bei
-den SEO-Hinweisen. routes und yrewrite erfüllen dieselbe Aufgabe und lassen sich deshalb nicht gemeinsam installieren.
-Ein Projekt mit yrewrite kann fluid daher erst nach einem Wechsel zu routes nutzen. Mehr dazu steht unter
-[routes und yrewrite](https://github.com/KLXM/routes/blob/main/README.de.md#routes-und-yrewrite). Für die Bildbearbeitung auf der
+Datenlisten und das Postfach. Adressen, Domains und SEO-Felder kommen von
+[yrewrite](https://github.com/yakamara/yrewrite) 3 (Pflicht, wird mitinstalliert). Nach der Installation in yrewrite die Domain
+anlegen, die `.htaccess` setzen und bei Bedarf „Startsprache ausblenden“ wählen – dann entfällt z. B. `/de/`. Projekte mit
+klxm/routes übernehmen ihre Daten mit `php bin/console fluid:import:routes` (Domain, SEO-Angaben, Weiterleitungen, alte
+Adressen; `--dry-run` zeigt es vorher, die Tabellen von routes bleiben). Für die Bildbearbeitung auf der
 Website gibt es das AddOn [image_editor](https://github.com/KLXM/image_editor) (optional, das
 Installationsskript nimmt es mit), für Videos das AddOn [video_editor](https://github.com/KLXM/video_editor) (optional,
 braucht für Web-Fassungen und Standbilder ffmpeg):
@@ -466,8 +468,8 @@ und das Design von fluid kommen zwei Zeilen dazu – `<html <?= KitHead::htmlAtt
 `<?= KitHead::render() ?>` (Titel, SEO, Styles und Skripte des Kits; Entwickler-Referenz → „Eigenes Template“).
 
 **Navigation:** fluid baut sein Menü mit [nav](https://github.com/KLXM/nav) – im eigenen Template genauso nutzbar
-(`new Nav(depth: 1)->walk(…)`). Auf einer eigenen Website (klxm/routes) beginnt das Menü bei ihrem Startpunkt, die anderen
-Websites fehlen; Einträge von Datenlisten mit „Einträge im Menü zeigen“ stehen unter ihrer Übersichtsseite.
+(`new Nav(depth: 1)->walk(…)`). Je Domain (yrewrite) beginnt das Menü bei ihrem Startpunkt, die anderen
+Domains fehlen; Einträge von Datenlisten mit „Einträge im Menü zeigen“ stehen unter ihrer Übersichtsseite.
 
 ```php
 use Klxm\Nav\Nav;
