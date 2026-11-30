@@ -124,7 +124,7 @@ repo() {   # Name, lokale Quelle (optional), GitHub-Adresse
   fi
 }
 repo yform "${YFORM_SOURCE:-}" "$YFORM_REPO"
-# nav (KLXM) – Navigation, Abhängigkeit von fluid
+# nav (KLXM) – Navigation, Abhängigkeit von fluid plus
 repo nav "${NAV_SOURCE:-}" "$NAV_REPO"
 repo fluid "${FLUID_SOURCE:-}" "$FLUID_REPO"
 PACKAGES="yakamara/yform:6.x-dev@dev klxm/fluid:*@dev"

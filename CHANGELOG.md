@@ -11,6 +11,7 @@
 - **Seiteneinstellungen aufgeräumt:** alle Bereiche, auch die von AddOns, als einheitliche Akkordeons in voller Breite.
 - Backend: fluid zeigt seine Reiter (Status, Adressen, Hilfe).
 - Neu für AddOns: `FLUID_PAGE_SETTINGS`.
+- **nav und meta_extras sind in fluid nicht mehr Pflicht**, nur noch in fluid plus: Navigation und Umgang mit Alternativtexten entscheidet das Projekt. Ohne meta_extras gilt der Titel des Mediums. Ohne nav fehlen „nicht im Menü“ im Seitenbaum und Einträge von Datenlisten im Menü.
 - **Entfällt mit routes:** Reiter „Adressen“, „Websites & Domains“ und „Weiterleitungen“ in der Website-Leiste, Kurzlinks, „SEO & KI“, Domainwechsel mit Anmeldung, llms.txt/Markdown, IndexNow, Seitentyp (Kurzlinks, „SEO & KI“, Domainwechsel, llms.txt/Markdown und IndexNow gibt es mit dem AddOn routes, jetzt eine Ergänzung zu yrewrite, und fluid plus weiter). Alte Adressen leitet yrewrite weiter, wenn die Domain es vorsieht. Außerdem entfallen, `route://`-Quellen.
 
 ## 1.0.0-beta.49 – 2026-11-30

@@ -3,8 +3,6 @@
 namespace Klxm\Fluid\Data;
 
 use Klxm\Fluid\Address;
-use Klxm\Nav\ExtensionPoint\NavItemGenerated;
-use Klxm\Nav\NavItem;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\ExtensionPoint\Extension;
@@ -126,35 +124,6 @@ final class MenuEntries
         }
 
         return $menu;
-    }
-
-    /**
-     * klxm/nav ({@see NavItemGenerated}): the entries as virtual items below their overview page – in every navigation
-     * (menus, `flatten()`, JSON), on the first two levels like the menu of the kits.
-     */
-    public static function navItem(NavItemGenerated $ep): NavItem
-    {
-        $item = $ep->subject;
-        if ($item->level > 1 || !$item->element instanceof Category || !YFormBridge::available()) {
-            return $item;
-        }
-        $entries = self::items($item->id, $item->element->languageId);
-        if ([] === $entries) {
-            return $item;
-        }
-        $map = static function (array $e, int $level) use (&$map, $item): NavItem {
-            return NavItem::virtual(
-                (string) $e['label'],
-                (string) $e['href'],
-                $level,
-                (bool) $e['current'],
-                array_map(static fn (array $c): NavItem => $map($c, $level + 1), array_values((array) ($e['children'] ?? []))),
-                ['entry' => (int) ($e['entry'] ?? 0)],
-                parentId: $item->id,
-            );
-        };
-
-        return $item->withChildren([...$item->children, ...array_map(static fn (array $e): NavItem => $map($e, $item->level + 1), $entries)]);
     }
 
     /** Breadcrumbs of an entry with chapter tree: parent chapters [[title, address], …] (without the entry itself) */

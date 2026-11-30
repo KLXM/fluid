@@ -38,7 +38,13 @@ final class Structure
     {
         $cat = Category::get($categoryId);
 
-        return null !== $cat && NavMeta::of($cat)->navHidden;
+        return null !== $cat && self::canHide() && NavMeta::of($cat)->navHidden;
+    }
+
+    /** „Nicht im Menü“ is a meta field of klxm/nav (optional) */
+    public static function canHide(): bool
+    {
+        return class_exists(NavMeta::class);
     }
 
     private static function setHidden(int $categoryId, int $languageId, bool $hidden): void
@@ -133,6 +139,9 @@ final class Structure
                 case 'tree_menu':
                     if ($isCat) {
                         // Menu item: only hide from the menu or show again – position, subpages and status remain
+                        if (!self::canHide()) {
+                            throw new ApiError(I18n::rawMsg('fluid_structure_hide_needs_nav'));
+                        }
                         $hide = !self::isHidden($a->id);
                         self::setHidden($a->id, $languageId, $hide);
                         $msg = I18n::rawMsg($hide ? 'fluid_structure_menu_hidden' : 'fluid_structure_menu_shown', $a->name);

@@ -344,6 +344,10 @@ final class DemoCommand extends AbstractCommand
             if (is_string($v) && preg_match('~^/([a-z0-9-]+)(#[\w-]+)?$~', $v, $m) && null !== ($target = $ids[$m[1]] ?? $existing($m[1]))) {
                 return 'redaxo://' . $target . ($m[2] ?? '');
             }
+            if (is_string($v) && str_contains($v, 'href="/')) {   // links in texts: follow the page when its address changes
+                return (string) preg_replace_callback('~href="/([a-z0-9-]+)(#[\w-]+)?"(?![^>]*data-link)~', static fn (array $m): string => null !== ($target = $ids[$m[1]] ?? $existing($m[1]))
+                    ? $m[0] . ' data-link="redaxo://' . $target . ($m[2] ?? '') . '"' : $m[0], $v);
+            }
 
             return $v;
         };
@@ -461,6 +465,11 @@ final class DemoCommand extends AbstractCommand
         $mapLinks = static function (mixed $v) use (&$mapLinks, $ids): mixed {
             if (is_array($v)) {
                 return array_map($mapLinks, $v);
+            }
+
+            if (is_string($v) && str_contains($v, 'href="/')) {
+                return (string) preg_replace_callback('~href="/([a-z0-9-]+)(#[\w-]+)?"(?![^>]*data-link)~', static fn (array $m): string => isset($ids[$m[1]])
+                    ? $m[0] . ' data-link="redaxo://' . $ids[$m[1]] . ($m[2] ?? '') . '"' : $m[0], $v);
             }
 
             return is_string($v) && preg_match('~^/([a-z0-9-]+)(#[\w-]+)?$~', $v, $m) && isset($ids[$m[1]]) ? 'redaxo://' . $ids[$m[1]] . ($m[2] ?? '') : $v;
@@ -589,7 +598,7 @@ final class DemoCommand extends AbstractCommand
             if ($existing = Media::get($name)) {
                 // existing demo images: add missing alt text (meta_extras)
                 $alt = self::MEDIA_TEXTS[$name][1] ?? '';
-                if ('' !== $alt) {
+                if ('' !== $alt && class_exists(Alt::class)) {
                     foreach (Language::getAllIds() as $languageId) {
                         if (null === Alt::of($name, $languageId) && !Alt::isDecorative($existing)) {
                             MediaHandler::edit($name, $languageId, [], ['alt' => $alt]);
@@ -602,7 +611,7 @@ final class DemoCommand extends AbstractCommand
             copy($file, $tmp);
             [$title, $alt] = self::MEDIA_TEXTS[$name] ?? [pathinfo($name, PATHINFO_FILENAME), ''];
             // Alt text (meta_extras, per language – all languages get the text) for screen readers and img()/picture()
-            $res = MediaHandler::add(['category_id' => null, 'title' => $title, 'file' => new File($tmp)], '' !== $alt ? ['alt' => $alt] : [], subindexing: false);
+            $res = MediaHandler::add(['category_id' => null, 'title' => $title, 'file' => new File($tmp)], '' !== $alt && class_exists(Alt::class) ? ['alt' => $alt] : [], subindexing: false);
             @unlink($tmp);
             Media::clearInstances($name);   // forget „not present“ from the check above
             $added[] = $name;

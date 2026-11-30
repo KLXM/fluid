@@ -1,6 +1,6 @@
 {
     "name": "klxm/fluid",
-    "description": "Blöcke mit Feldschema und Bearbeiten direkt auf der Website für REDAXO 6",
+    "description": "Editing right on the website for REDAXO 6: elements with field schemas, drafts and versions",
     "homepage": "https://github.com/KLXM/fluid",
     "type": "redaxo-addon",
     "license": "MIT",
@@ -32,8 +32,6 @@
     "require": {
         "php": "^8.5",
         "redaxo/core": "^6.0@dev",
-        "klxm/nav": "^1.0@dev",
-        "klxm/meta_extras": "^1.0@dev",
         "klxm/tiptap": "^1.0@dev",
         "yakamara/yrewrite": "^3.0@dev"
     },
@@ -49,9 +47,11 @@
         "phpunit/phpunit": "^12.5 || ^13.1"
     },
     "suggest": {
-        "yakamara/yform": "Formulare, Datenlisten, Postfach und das Feld „Fluid-Blöcke“ (YForm 6)",
-        "klxm/image_editor": "Bilder auf der Website zuschneiden, drehen, Fokuspunkt setzen",
-        "klxm/video_editor": "Videos: Web-Fassungen, Poster und Standbild, Untertitel (auch SRT) und Text zum Video"
+        "klxm/meta_extras": "Alt texts and decorative images in the media pool",
+        "klxm/nav": "Navigation, hiding pages from the menu in the page tree and records in the menu",
+        "yakamara/yform": "Forms, data lists, inbox and the field for fluid blocks (YForm 6)",
+        "klxm/image_editor": "Crop, rotate and focus images on the website",
+        "klxm/video_editor": "Videos: web versions, posters, subtitles and transcript"
     },
     "autoload": {
         "psr-4": {

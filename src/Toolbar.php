@@ -123,6 +123,8 @@ final class Toolbar
             'groupOrder' => array_map(static fn (string $g): string => I18n::rawMsg('fluid_block_group_' . $g), ['header', 'content', 'media', 'layout', 'data', 'website']),
             't' => Locale::scriptTexts(),
             'seo' => false,
+            // „nicht im Menü“ in the page tree: meta field of klxm/nav (optional)
+            'navHide' => Structure::canHide(),
             'domains' => null,
             // Website settings (sidebar „Website“): admins only
             'site' => !$guest && [] !== ($siteTabs = SiteAdmin::tabs($user)) ? ['tabs' => $siteTabs] : null,

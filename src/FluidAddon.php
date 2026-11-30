@@ -3,7 +3,7 @@
 namespace Klxm\Fluid;
 
 use Klxm\Fluid\Http\AsFluidEndpoint;
-use Klxm\Fluid\Data\MenuEntries;
+use Klxm\Fluid\Data\NavEntries;
 use Klxm\Nav\ExtensionPoint\NavItemGenerated;
 use Override;
 use Redaxo\Core\Addon\Addon;
@@ -139,7 +139,9 @@ final class FluidAddon extends Addon
         Lock::boot();
         // klxm/nav: entries of a data list with detail page as items below their overview page (start and other
         // domains come from yrewrite)
-        Extension::register(NavItemGenerated::class, MenuEntries::navItem(...));
+        if (class_exists(NavItemGenerated::class)) {   // optional
+            Extension::register(NavItemGenerated::class, NavEntries::item(...));
+        }
         // Seiten des AddOns (Status, MCP …)
         if (Core::isBackend() && str_starts_with(Request::get('page', 'string'), 'fluid')) {
             Asset::addCssFile($this->getAssetsUrl('backend.css'));

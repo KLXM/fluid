@@ -2318,3 +2318,4 @@ fluid_url_missing = Schema nicht mehr vorhanden
 fluid_url_settings_title = {0}: {1}
 fluid_url_new = Adressen einer Tabelle festlegen
 fluid_panel_navigation = Navigation
+fluid_structure_hide_needs_nav = Dafür fehlt das AddOn nav.

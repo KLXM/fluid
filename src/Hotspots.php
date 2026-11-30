@@ -2,7 +2,7 @@
 
 namespace Klxm\Fluid;
 
-use Klxm\Meta\Alt;
+use Klxm\Fluid\Media\AltText;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\MediaPool\Media;
@@ -389,7 +389,7 @@ final class Hotspots
             }
         }
         $label = trim((string) ($o['label'] ?? ''));
-        $alt = Alt::attribute($file);
+        $alt = AltText::attribute($file);
         $img = img($file, (string) ($o['sizes'] ?? '(min-width: 1280px) 1200px, 100vw'), ['class' => 'cms-hs__img'] + (isset($o['eager']) ? ['eager' => (bool) $o['eager']] : []));
 
         $pins = $areas = $list = '';

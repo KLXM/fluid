@@ -7,7 +7,7 @@ use Klxm\Fluid\Editing;
 use Klxm\Fluid\ExtensionPoint\PageMetaResolved;
 use Klxm\Fluid\Settings;
 use Klxm\ImageEditor\ImageEditor;
-use Klxm\Meta\Alt;
+use Klxm\Fluid\Media\AltText;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
@@ -97,7 +97,7 @@ final class Head
         // networks: 1200 × 630 as JPEG around the focal point (LinkedIn can't handle WebP)
         if (null !== $m->image && '' !== $m->image && 1 !== preg_match('~^https?://~i', $m->image) && class_exists(ImageEditor::class)
             && ($media = Media::get($m->image)) && null !== ($share = ImageEditor::shareUrl($media->fileName))) {
-            $m->imageAlt ??= Alt::of($media) ?: null;
+            $m->imageAlt ??= AltText::of($media) ?: null;
             $m->image = Address::absolute($share);
             $m->imageType = 'image/jpeg';
             $m->imageWidth = 1200;
@@ -181,7 +181,7 @@ final class Head
             'type' => (string) ($m->imageType ?? $media?->type),
             'width' => (string) ($m->imageWidth ?? $media?->width),
             'height' => (string) ($m->imageHeight ?? $media?->height),
-            'alt' => (string) ($m->imageAlt ?? (null !== $media && class_exists(Alt::class) ? Alt::of($media) : '')),
+            'alt' => (string) ($m->imageAlt ?? (null !== $media ? AltText::of($media) : '')),
         ], static fn (string $v): bool => '' !== $v && '0' !== $v);
     }
 

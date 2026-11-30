@@ -22,7 +22,8 @@ fluid kennt fluid_plus nicht; fluid_plus dockt über die [Erweiterungs-API](docs
 | [yrewrite](https://github.com/yakamara/yrewrite) (Yakamara) | Adressen, Domains, SEO-Felder, Sitemap | Pflicht |
 | [routes](https://github.com/KLXM/routes) | ergänzt yrewrite um GEO, Kurzlinks, Weiterleitungen mit Platzhaltern, 404-Protokoll und Hinweise | optional |
 | [tiptap](https://github.com/KLXM/tiptap) | Text-Editor | Pflicht |
-| [nav](https://github.com/KLXM/nav), meta_extras | Navigation, Alternativtexte und weitere Metadaten | Pflicht |
+| meta_extras | Alternativtexte und weitere Metadaten | Pflicht nur in fluid plus, in fluid optional (ohne: Titel des Mediums) |
+| [nav](https://github.com/KLXM/nav) | Navigation | Pflicht nur in fluid plus, in fluid optional (Einträge von Datenlisten im Menü, „nicht im Menü“ im Seitenbaum) |
 | [YForm](https://github.com/yakamara/yform) (Yakamara) | Tabellen und Formulare | optional, für die YForm-Funktionen von fluid_plus |
 | [image_editor](https://github.com/KLXM/image_editor) | Bilder zuschneiden und drehen, Fokuspunkt, Ausschnitt je Format | optional |
 | [video_editor](https://github.com/KLXM/video_editor) | Web-Fassungen, Poster, Untertitel (auch SRT), Text zum Video | optional |
@@ -265,7 +266,7 @@ Installation neu auf (Ordner und Datenbank löschen, Skript erneut starten).
 ## fluid in ein bestehendes Projekt einbauen
 
 Du hast schon ein REDAXO-6-Projekt (`composer create-project redaxo/project:6.x-dev`)? Dann reichen drei Schritte.
-fluid, nav (Navigation), meta_extras (Alternativtexte) und TipTap (Text-Editor) kommen von Packagist, YForm 6
+fluid, yrewrite (Adressen) und TipTap (Text-Editor) kommen von Packagist, YForm 6
 direkt von GitHub:
 
 ```bash
@@ -467,7 +468,7 @@ Entwurf, Rechten und Historie.
 und das Design von fluid kommen zwei Zeilen dazu – `<html <?= KitHead::htmlAttributes() ?>>` und im Kopf
 `<?= KitHead::render() ?>` (Titel, SEO, Styles und Skripte des Kits; Entwickler-Referenz → „Eigenes Template“).
 
-**Navigation:** fluid baut sein Menü mit [nav](https://github.com/KLXM/nav) – im eigenen Template genauso nutzbar
+**Navigation:** fluid plus baut sein Menü mit [nav](https://github.com/KLXM/nav) – im eigenen Template genauso nutzbar
 (`new Nav(depth: 1)->walk(…)`). Je Domain (yrewrite) beginnt das Menü bei ihrem Startpunkt, die anderen
 Domains fehlen; Einträge von Datenlisten mit „Einträge im Menü zeigen“ stehen unter ihrer Übersichtsseite.
 

@@ -145,7 +145,8 @@ final class YRewriteImportCommand extends AbstractCommand
             }
             $forwards += self::forward($domainId, ltrim($old . '/feed.xml', '/'), 0, 0, $page . (str_contains($page, '?') ? '&' : '?') . 'feed=rss') ? 1 : 0;
         }
-        // with klxm/routes installed the rules simply stay there
+        // with klxm/routes installed the rules simply stay there; those of the former main website apply to all domains
+        $sql->setQuery("UPDATE rex_routes_redirect SET site = '' WHERE site = 'main'");
         foreach (class_exists(\Klxm\Routes\Redirects::class) ? [] : $sql->getArray("SELECT * FROM rex_routes_redirect WHERE active = 1 AND (expires IS NULL OR expires > NOW()) AND site IN ('', 'main')") as $row) {
             $source = trim((string) $row['source'], '/');
             $target = (string) $row['target'];

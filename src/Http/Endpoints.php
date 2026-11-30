@@ -6,9 +6,13 @@ use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
+use Redaxo\Core\ExtensionPoint\ExtensionPoint;
+use Redaxo\Core\Language\Language;
+use Yakamara\YRewrite\Domain;
 use Yakamara\YRewrite\YRewrite;
 
 use function header;
+use function is_array;
 use function ltrim;
 use function rawurldecode;
 use function str_ends_with;
@@ -40,6 +44,23 @@ final class Endpoints
                 [$entry['class'], $entry['method']]($rest);
             }
         }
+    }
+
+    /**
+     * yrewrite knows no page `index.php` and answers 404 – but the front controller is the address of API functions
+     * (`index.php?rex-api-call=…`, e.g. subtitles, cookie consent): it is the start page.
+     *
+     * @internal
+     */
+    #[AsExtension('YREWRITE_PREPARE')]
+    public static function frontController(ExtensionPoint $ep): mixed
+    {
+        $domain = $ep->getParam('domain');
+        if ('index.php' !== $ep->getParam('url') || !$domain instanceof Domain || is_array($ep->subject)) {
+            return $ep->subject;
+        }
+
+        return ['article_id' => $domain->getStartId(), 'clang' => Language::getCurrentId()];
     }
 
     /**
