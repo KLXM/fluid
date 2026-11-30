@@ -60,9 +60,10 @@ final class Toolbar
         $perm = $user->getComplexPerm('modules');
         // Detail view of a record (/page/title-ID): edit, view, working version stay on the entry
         $entry = Request::get(Data\Detail::PARAM, 'int', 0);
-        $entryTitle = $entry > 0 && ($cfg = Data\Detail::config($article->id, $article->languageId)) ? Data\Detail::title($cfg, $entry) : null;
+        $cfg = $entry > 0 ? Data\Detail::config($article->id, $article->languageId) : null;
+        $entryTitle = null !== $cfg ? Data\Detail::title($cfg, $entry) : null;
         $here = static fn (array $params = []): string => null !== $entryTitle
-            ? Data\Detail::url(Url::article($article->id, $article->languageId, $params), $entryTitle, $entry)
+            ? Data\Detail::url(Url::article($article->id, $article->languageId, $params), $entryTitle, $entry, $cfg)
             : Url::article($article->id, $article->languageId, $params);
         $modules = [];
         foreach (BlockModule::all() as $key => $module) {
@@ -138,7 +139,7 @@ final class Toolbar
             'scripts' => [],
             // Language switch (2+ languages): open the page in another language in the same mode; „leer“ = no blocks yet
             'languages' => count(Language::getAll()) > 1 ? array_map(static fn (array $l) => $l + [
-                'href' => Url::article($article->id, $l['id'], $editing ? [Editing::PARAM => 1] : []),
+                'href' => self::languageUrl($article->id, $l['id'], $editing ? [Editing::PARAM => 1] : [], null !== $entryTitle ? $entry : 0),
                 'empty' => !Sql::factory()->getArray('SELECT id FROM rex_article_slice WHERE article_id = ? AND language_id = ? LIMIT 1', [$article->id, $l['id']]),
             ], Router::alternates($article, !$guest)) : null,   // guests: only languages in which the page is online
             // Inquiry inbox: only if there are forms with YForm tables
@@ -191,6 +192,20 @@ final class Toolbar
         }
 
         return $out;
+    }
+
+    /**
+     * The page in another language – with the same record on a detail page, if it exists there.
+     *
+     * @param array<string, int> $params
+     */
+    private static function languageUrl(int $articleId, int $languageId, array $params, int $entry): string
+    {
+        $url = Url::article($articleId, $languageId, $params);
+        $config = $entry > 0 ? Data\Detail::config($articleId, $languageId) : null;
+        $title = null !== $config ? Data\Detail::title($config, $entry) : null;
+
+        return null !== $title ? Data\Detail::url($url, $title, $entry, $config) : $url;
     }
 
     /** Style editor: schema of the page's kit (administration only) */

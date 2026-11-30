@@ -86,7 +86,7 @@ final class LinkApi extends ApiFunction
                 if (!$match((string) $title, $page->name)) {
                     continue;
                 }
-                $out[] = ['ref' => 'detail://' . $pid . '/' . $eid, 'label' => (string) $title, 'meta' => $page->name, 'url' => Detail::url($pageUrl, (string) $title, (int) $eid)];
+                $out[] = ['ref' => 'detail://' . $pid . '/' . $eid, 'label' => (string) $title, 'meta' => $page->name, 'url' => Detail::url($pageUrl, (string) $title, (int) $eid, $cfg)];
                 if (count($out) >= 60) {
                     return $out;
                 }

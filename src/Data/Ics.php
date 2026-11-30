@@ -116,7 +116,7 @@ final class Ics
         $textF = YFormBridge::field($t, (string) ($cfg['text_field'] ?? ''), [Textarea::class]);
         $title = $titleF ? YFormBridge::text($row, $titleF) : '#' . $entryId;
         $text = $textF ? trim((string) preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags(YFormBridge::text($row, $textF)), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) : '';
-        $url = Router::absolute(Detail::url(Router::url($articleId, $languageId), $title, $entryId));
+        $url = Router::absolute(Detail::url(Router::url($articleId, $languageId), $title, $entryId, $cfg));
 
         return self::event([
             'uid' => 'fluid-' . $t->definition->name . '-' . $entryId . '@' . (string) (parse_url($url, PHP_URL_HOST) ?: 'localhost'),

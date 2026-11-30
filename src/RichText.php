@@ -112,7 +112,7 @@ final class RichText
             $cfg = Detail::config((int) $r[1], $lang);
             $title = null !== $cfg ? Detail::title($cfg, (int) $r[2]) : null;
 
-            return null === $title ? '#' : Detail::url(Router::url((int) $r[1], $lang), $title, (int) $r[2]) . ($r[3] ?? '');
+            return null === $title ? '#' : Detail::url(Router::url((int) $r[1], $lang), $title, (int) $r[2], $cfg) . ($r[3] ?? '');
         }
         if (preg_match('~^route://([\w.-]+)/([^/#]+)(#[\w-]+)?$~', $ref, $r)) {
             $url = Router::urlFor($r[1], rawurldecode($r[2]));

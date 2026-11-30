@@ -97,7 +97,7 @@ final class RecordApi
         $cfg = Detail::config($article->id, $article->languageId);
         $page = Router::url($article->id, $article->languageId, [Editing::PARAM => 1]);   // stay in edit mode
 
-        return $cfg && $cfg['table'] === $table->definition->name ? Detail::url($page, $title, (int) $record->id) : $page;
+        return $cfg && $cfg['table'] === $table->definition->name ? Detail::url($page, $title, (int) $record->id, $cfg) : $page;
     }
 
     // ------------------------------------------------------------------ Output

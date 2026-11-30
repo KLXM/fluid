@@ -200,19 +200,20 @@ final class Knowledge
      */
     public static function toc(Block $b, array $d, Table $t, string $pageUrl): string
     {
-        $tree = self::tree($t, $d + ['_language' => Language::getCurrentId()]);
+        $d += ['_language' => Language::getCurrentId(), '_article' => $b->articleId];
+        $tree = self::tree($t, $d);
         if ([] === $tree['roots']) {
             return '';
         }
         $areas = $t instanceof KnowledgeTable ? $t->areas() : [];
-        $item = static function (int $id) use (&$item, $tree, $pageUrl): string {
+        $item = static function (int $id) use (&$item, $tree, $pageUrl, $d): string {
             $n = $tree['nodes'][$id];
             $kids = '';
             foreach ($n['children'] as $c) {
                 $kids .= $item($c);
             }
 
-            return '<li class="kn-toc__item kn-toc__item--' . min(3, (int) $n['depth']) . '"><a href="' . escape(Detail::url($pageUrl, $n['title'], $n['id'])) . '">'
+            return '<li class="kn-toc__item kn-toc__item--' . min(3, (int) $n['depth']) . '"><a href="' . escape(Detail::url($pageUrl, $n['title'], $n['id'], $d)) . '">'
                 . '<span class="kn-toc__n">' . escape($n['number']) . '</span><span class="kn-toc__t">' . escape($n['title']) . '</span></a>'
                 . ('' !== $kids ? '<ol class="kn-toc__list" role="list">' . $kids . '</ol>' : '') . '</li>';
         };
@@ -240,11 +241,12 @@ final class Knowledge
     public static function detail(Block $b, array $d, Table $t, Record $row, string $pageUrl): string
     {
         Kit::active()->markUsed('@knowledge');
-        $tree = self::tree($t, $d + ['_language' => Language::getCurrentId()]);
+        $d += ['_language' => Language::getCurrentId(), '_article' => $b->articleId];
+        $tree = self::tree($t, $d);
         $id = (int) $row->id;
         $node = $tree['nodes'][$id] ?? ['number' => '', 'title' => (string) $row->get('title'), 'children' => [], 'depth' => 0];
         $style = isset(self::STYLES[(string) ($d['knowledge_style'] ?? '')]) ? (string) $d['knowledge_style'] : 'magazin';
-        $url = static fn (array $n): string => Detail::url($pageUrl, (string) $n['title'], (int) $n['id']);
+        $url = static fn (array $n): string => Detail::url($pageUrl, (string) $n['title'], (int) $n['id'], $d);
         $areas = $t instanceof KnowledgeTable ? $t->areas() : [];
         $area = $t->hasField('area') ? (string) $row->get('area') : '';
         $areaLabel = '' !== $area ? ($areas[$area] ?? $area) : '';
@@ -408,7 +410,7 @@ final class Knowledge
         $tree = self::tree($t, $cfg);
         $collection = ['@type' => 'Collection', '@id' => $page . '#collection', 'name' => $article->name, 'url' => $page];
         $entry = (int) Request::get(Detail::PARAM, 'int', 0);
-        $abs = static fn (array $n): string => Router::absolute(Detail::url(Router::url($article->id, $article->languageId), (string) $n['title'], (int) $n['id']));
+        $abs = static fn (array $n): string => Router::absolute(Detail::url(Router::url($article->id, $article->languageId), (string) $n['title'], (int) $n['id'], $cfg));
         foreach ($data['@graph'] as $i => $node) {
             if (($node['@type'] ?? '') !== 'WebPage') {
                 continue;

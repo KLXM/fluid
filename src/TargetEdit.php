@@ -4,6 +4,7 @@ namespace Klxm\Fluid;
 
 use Klxm\Fluid\Data\Detail;
 use Klxm\Fluid\Data\YFormBridge;
+use Klxm\Fluid\RecordUrl\RecordUrls;
 use Klxm\Routes\Router;
 use Klxm\Routes\Routes;
 use Redaxo\Core\Content\Article;
@@ -13,6 +14,8 @@ use Redaxo\Core\Translation\I18n;
 use Throwable;
 
 use function array_key_exists;
+use function html_entity_decode;
+use function parse_str;
 use function parse_url;
 use function preg_match;
 use function preg_replace;
@@ -27,6 +30,7 @@ use function substr;
 use function trim;
 
 use const PHP_URL_PATH;
+use const PHP_URL_QUERY;
 
 /**
  * „Ziel bearbeiten“: small action on cards and tiles pointing to another page or a record (from KLXM Studio).
@@ -111,14 +115,24 @@ final class TargetEdit
         $path = Router::config()->format->strip($path);
         $id = Routes::find($path, $languageId);
         if (null !== $id) {
-            return self::page(Article::get($id, $languageId));
+            parse_str((string) parse_url(html_entity_decode($ref), PHP_URL_QUERY), $query);
+            $config = [] !== $query ? Detail::config($id, $languageId) : null;
+            $entryId = null !== $config ? RecordUrls::fromQuery((string) $config['table'], $query) : 0;
+
+            return $entryId > 0 ? self::entry($id, $languageId, $entryId) : self::page(Article::get($id, $languageId));
         }
-        // Detailseite einer Datenliste: /{seite}/{titel}-{id}
+        // Address of an earlier version: /{seite}/{titel}-{id}
         $match = Detail::match($path, $languageId);
         if (null === $match) {
             return null;
         }
-        [$pageId, $entryId] = $match;
+
+        return self::entry($match[0], $languageId, $match[1]);
+    }
+
+    /** @return array{kind: 'entry', title: string, href: string}|null */
+    private static function entry(int $pageId, int $languageId, int $entryId): ?array
+    {
         $config = Detail::config($pageId, $languageId);
         $table = null !== $config ? YFormBridge::table((string) $config['table']) : null;
         $href = null !== $table ? YFormBridge::editUrl($table, $entryId) : null;   // checks the edit permission

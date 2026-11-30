@@ -66,7 +66,7 @@ final class MenuEntries
             if (Knowledge::is($t)) {
                 $tree = Knowledge::tree($t, $cfg);
                 $active = $here > 0 ? [...array_column(Knowledge::ancestors($tree, $here), 'id'), $here] : [];
-                $node = static function (array $n, int $depth) use (&$node, $tree, $m, $active, $here, $page): array {
+                $node = static function (array $n, int $depth) use (&$node, $tree, $m, $active, $here, $page, $cfg): array {
                     $kids = [];
                     if ('two' === $m['mode'] && 0 === $depth) {
                         foreach (array_slice($n['children'], 0, $m['limit']) as $c) {
@@ -74,7 +74,7 @@ final class MenuEntries
                         }
                     }
 
-                    return ['label' => ('' !== $n['number'] ? $n['number'] . ' ' : '') . $n['title'], 'href' => Detail::url($page, $n['title'], $n['id']),
+                    return ['label' => ('' !== $n['number'] ? $n['number'] . ' ' : '') . $n['title'], 'href' => Detail::url($page, $n['title'], $n['id'], $cfg),
                         'current' => $n['id'] === $here, 'active' => in_array($n['id'], $active, true), 'children' => $kids, 'entry' => $n['id']];
                 };
                 $out = [];
@@ -88,7 +88,7 @@ final class MenuEntries
                 $out = [];
                 foreach ($rows as $r) {
                     $title = $titleF ? YFormBridge::text($r, $titleF) : '#' . $r->id;
-                    $out[] = ['label' => '' !== $title ? $title : '#' . $r->id, 'href' => Detail::url($page, $title, (int) $r->id), 'current' => (int) $r->id === $here,
+                    $out[] = ['label' => '' !== $title ? $title : '#' . $r->id, 'href' => Detail::url($page, $title, (int) $r->id, $cfg), 'current' => (int) $r->id === $here,
                         'active' => (int) $r->id === $here, 'children' => [], 'entry' => (int) $r->id];
                 }
             }
@@ -168,6 +168,6 @@ final class MenuEntries
         $page = Router::url($articleId, $languageId);
         $tree = Knowledge::tree($t, $cfg);
 
-        return array_map(static fn (array $n) => [$n['title'], Detail::url($page, $n['title'], $n['id'])], Knowledge::ancestors($tree, $entry));
+        return array_map(static fn (array $n) => [$n['title'], Detail::url($page, $n['title'], $n['id'], $cfg)], Knowledge::ancestors($tree, $entry));
     }
 }
