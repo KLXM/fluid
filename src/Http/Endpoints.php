@@ -11,6 +11,7 @@ use Redaxo\Core\Language\Language;
 use Yakamara\YRewrite\Domain;
 use Yakamara\YRewrite\YRewrite;
 
+use function class_exists;
 use function header;
 use function is_array;
 use function ltrim;
@@ -40,7 +41,9 @@ final class Endpoints
             }
             $rest = self::rest($endpoint->path, $path) ?? (null !== $endpoint->param && $request->query->has($endpoint->param) ? '' : null);
             if (null !== $rest) {
-                YRewrite::init();   // addresses in the answer; yrewrite itself may come later
+                if (class_exists(YRewrite::class)) {
+                    YRewrite::init();   // addresses in the answer; yrewrite itself may come later
+                }
                 [$entry['class'], $entry['method']]($rest);
             }
         }

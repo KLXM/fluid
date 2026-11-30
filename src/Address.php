@@ -6,9 +6,11 @@ use Redaxo\Core\Content\Article;
 use Redaxo\Core\Core;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Language\Language;
+use Redaxo\Core\Util\Str;
 use Yakamara\YRewrite\YRewrite;
 
 use function array_key_first;
+use function class_exists;
 use function ltrim;
 use function preg_match;
 use function reset;
@@ -21,9 +23,15 @@ use function strip_tags;
 use function substr;
 use function trim;
 
-/** Addresses of pages – from the core and yrewrite; fluid has no routing of its own. */
+/** Addresses of pages – from the core and, if installed, yrewrite; fluid has no routing of its own. */
 final class Address
 {
+    /** Is yrewrite installed (clean addresses, domains, SEO fields)? */
+    public static function yrewrite(): bool
+    {
+        return class_exists(YRewrite::class);
+    }
+
     /** Base path of the website without a slash at the end ('' in the web root) */
     public static function base(): string
     {
@@ -62,7 +70,7 @@ final class Address
     /** Canonical, absolute address of a page */
     public static function canonical(int $articleId, int $languageId): string
     {
-        return self::absolute(str_replace('&amp;', '&', YRewrite::getFullUrlByArticleId($articleId, $languageId)));
+        return self::absolute(self::yrewrite() ? str_replace('&amp;', '&', YRewrite::getFullUrlByArticleId($articleId, $languageId)) : self::url($articleId, $languageId));
     }
 
     /**
@@ -91,6 +99,9 @@ final class Address
      */
     public static function find(string $path): ?array
     {
+        if (!self::yrewrite()) {
+            return null;
+        }
         $path = ltrim($path, '/');
         $domain = YRewrite::getCurrentDomain() ?? YRewrite::getDefaultDomain();
         foreach ([$domain, YRewrite::getDefaultDomain()] as $d) {
@@ -120,7 +131,7 @@ final class Address
     /** Part of an address from a name */
     public static function slugify(string $text): string
     {
-        return trim(YRewrite::getScheme()->normalize(strip_tags($text), Language::getCurrentId()), '-');
+        return self::yrewrite() ? trim(YRewrite::getScheme()->normalize(strip_tags($text), Language::getCurrentId()), '-') : Str::normalize(strip_tags($text), '-');
     }
 
     private static function origin(): string

@@ -40,7 +40,7 @@ final class PageSettings
      */
     public static function get(int $articleId, int $languageId): array
     {
-        $a = Article::get($articleId, $languageId);
+        $a = Address::yrewrite() ? Article::get($articleId, $languageId) : null;   // without yrewrite there are no SEO fields
         $v = static fn (string $key): string => trim((string) $a?->getValue($key));
 
         return ['description' => $v('yrewrite_description'), 'image' => $v('yrewrite_image'), 'noindex' => in_array((int) $v('yrewrite_index'), [-1, 2], true),
@@ -85,6 +85,11 @@ final class PageSettings
             } else {
                 ArticleHandler::changeStatus($article->id, $article->languageId, $online ? 1 : 0);
             }
+        }
+        if (!Address::yrewrite()) {
+            ArticleCache::delete($article->id);
+
+            return;
         }
         // a setting fluid does not know (index always; noindex, follow) stays as long as „nicht indexieren“ is not changed
         $index = (int) ($article->getValue('yrewrite_index') ?? 0);

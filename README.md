@@ -19,7 +19,7 @@ fluid kennt fluid_plus nicht; fluid_plus dockt über die [Erweiterungs-API](docs
 
 | AddOn | Wofür | bei fluid |
 |---|---|---|
-| [yrewrite](https://github.com/yakamara/yrewrite) (Yakamara) | Adressen, Domains, SEO-Felder, Sitemap | Pflicht |
+| [yrewrite](https://github.com/yakamara/yrewrite) (Yakamara) | Adressen, Domains, SEO-Felder, Sitemap | Pflicht nur in fluid plus, in fluid optional und empfohlen (ohne: Adressen des Cores, keine SEO-Felder) |
 | [routes](https://github.com/KLXM/routes) | ergänzt yrewrite um GEO, Kurzlinks, Weiterleitungen mit Platzhaltern, 404-Protokoll und Hinweise | optional |
 | [tiptap](https://github.com/KLXM/tiptap) | Text-Editor | Pflicht |
 | meta_extras | Alternativtexte und weitere Metadaten | Pflicht nur in fluid plus, in fluid optional (ohne: Titel des Mediums) |
@@ -266,7 +266,7 @@ Installation neu auf (Ordner und Datenbank löschen, Skript erneut starten).
 ## fluid in ein bestehendes Projekt einbauen
 
 Du hast schon ein REDAXO-6-Projekt (`composer create-project redaxo/project:6.x-dev`)? Dann reichen drei Schritte.
-fluid, yrewrite (Adressen) und TipTap (Text-Editor) kommen von Packagist, YForm 6
+fluid und TipTap (Text-Editor) kommen von Packagist, YForm 6
 direkt von GitHub:
 
 ```bash
@@ -278,15 +278,13 @@ composer require yakamara/yform:6.x-dev@dev klxm/fluid_plus:^1.0@beta   # alles:
 php bin/console migrate
 ```
 
-YForm ist das einzige externe AddOn, das fluid nutzt, und auch das ist optional: Ohne YForm fehlen nur Formulare,
-Datenlisten und das Postfach. Adressen, Domains und SEO-Felder kommen von
-[yrewrite](https://github.com/yakamara/yrewrite) 3 (Pflicht, wird mitinstalliert). Nach der Installation in yrewrite die Domain
+**fluid** verlangt nur REDAXO 6 und TipTap, alles andere ist optional. **fluid plus** ist das volle Paket: yrewrite, YForm, nav,
+meta_extras, glossary, image_editor, video_editor und routes kommen mit. Adressen, Domains und SEO-Felder kommen von
+[yrewrite](https://github.com/yakamara/yrewrite) 3 (fluid plus bringt es mit, für fluid allein: `composer require yakamara/yrewrite:^3.0@dev`). Nach der Installation in yrewrite die Domain
 anlegen, die `.htaccess` setzen und bei Bedarf „Startsprache ausblenden“ wählen – dann entfällt z. B. `/de/`. Projekte mit
 klxm/routes übernehmen ihre Daten mit `php bin/console fluid:import:routes` (Domain, SEO-Angaben, Weiterleitungen, alte
-Adressen; `--dry-run` zeigt es vorher, die Tabellen von routes bleiben). Für die Bildbearbeitung auf der
-Website gibt es das AddOn [image_editor](https://github.com/KLXM/image_editor) (optional, das
-Installationsskript nimmt es mit), für Videos das AddOn [video_editor](https://github.com/KLXM/video_editor) (optional,
-braucht für Web-Fassungen und Standbilder ffmpeg):
+Adressen; `--dry-run` zeigt es vorher, die Tabellen von routes bleiben). Für fluid allein gibt es Bild- und
+Videobearbeitung auf der Website als eigene AddOns (video_editor braucht für Web-Fassungen und Standbilder ffmpeg):
 
 ```bash
 composer require klxm/image_editor:^1.0@beta && php bin/console migrate

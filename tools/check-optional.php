@@ -12,7 +12,7 @@
  *     if (!class_exists(Elternklasse::class)) { return; }
  */
 
-$optional = ['Yakamara\\YForm\\', 'Klxm\\Nav\\'];
+$optional = ['Yakamara\\YForm\\', 'Klxm\\Nav\\', 'Yakamara\\YRewrite\\'];
 $root = dirname(__DIR__);
 $problems = [];
 

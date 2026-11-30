@@ -501,6 +501,9 @@ final class Api
      */
     private static function seoGroups(Article $article, array $s, callable $f): string
     {
+        if (!Address::yrewrite()) {
+            return '';   // SEO and address fields belong to yrewrite
+        }
         $user = Editing::user();
         $group = static fn (string $title, string $body, bool $open): string => '<details class="blocks-form__sec"' . ($open ? ' open' : '') . '><summary>' . $title . '</summary>'
             . '<div class="blocks-form__sec-body">' . $body . '</div></details>';
@@ -535,7 +538,7 @@ final class Api
     private static function pageSave(Article $article, User $user): array
     {
         $now = PageSettings::get($article->id, $article->languageId);
-        $seo = self::may($user, 'yrewrite[seo]');
+        $seo = Address::yrewrite() && self::may($user, 'yrewrite[seo]');
         // without the right the fields are not in the form: keep them
         PageSettings::save($article, Request::post('name', 'string', ''), Request::post('online', 'bool', false),
             $seo ? Request::post('description', 'string', '') : $now['description'], $seo ? Request::post('image', 'string', '') : $now['image'],

@@ -112,9 +112,9 @@ $COMPOSER create-project redaxo/project:6.x-dev "$DIR" --no-interaction --quiet
 cd "$DIR"
 ok "REDAXO 6 in ./$DIR"
 
-# ------------------------------------------------------------------ 3. YForm 6, fluid, image_editor
+# ------------------------------------------------------------------ 3. fluid, fluid_plus
 
-b "3/7 YForm 6, fluid und fluid_plus hinzufügen (image_editor, falls verfügbar)"
+b "3/7 fluid hinzufügen (mit fluid_plus das volle Paket)"
 repo() {   # Name, lokale Quelle (optional), GitHub-Adresse
   if [ -n "$2" ]; then
     $COMPOSER config "repositories.$1" "{\"type\": \"path\", \"url\": \"$2\", \"options\": {\"symlink\": false}}"
@@ -123,19 +123,15 @@ repo() {   # Name, lokale Quelle (optional), GitHub-Adresse
     $COMPOSER config "repositories.$1" "{\"type\": \"vcs\", \"url\": \"$3\", \"no-api\": true}"
   fi
 }
-repo yform "${YFORM_SOURCE:-}" "$YFORM_REPO"
-# nav (KLXM) – Navigation, Abhängigkeit von fluid plus
-repo nav "${NAV_SOURCE:-}" "$NAV_REPO"
 repo fluid "${FLUID_SOURCE:-}" "$FLUID_REPO"
-PACKAGES="yakamara/yform:6.x-dev@dev klxm/fluid:*@dev"
+PACKAGES="klxm/fluid:*@dev"
 # fluid_plus: Kit „NativeCSS“ mit den Elementen und den Demo-Inhalten (fluid:demo liest sie aus dem Kit)
-if [ "$PLUS" = 1 ]; then
+if [ "$PLUS" = 1 ]; then   # das volle Paket: bringt yrewrite, YForm, nav, routes, image_editor, video_editor … mit
+  repo yform "${YFORM_SOURCE:-}" "$YFORM_REPO"
+  [ -z "${NAV_SOURCE:-}" ] || repo nav "$NAV_SOURCE" "$NAV_REPO"
+  [ -z "${IMAGE_EDITOR_SOURCE:-}" ] || repo image_editor "$IMAGE_EDITOR_SOURCE" "$IMAGE_EDITOR_REPO"
   repo fluid_plus "${FLUID_PLUS_SOURCE:-}" "$FLUID_PLUS_REPO"
-  PACKAGES="$PACKAGES klxm/fluid_plus:*@dev"
-fi
-if [ -n "${IMAGE_EDITOR_SOURCE:-}" ] || git ls-remote "$IMAGE_EDITOR_REPO" >/dev/null 2>&1; then
-  repo image_editor "${IMAGE_EDITOR_SOURCE:-}" "$IMAGE_EDITOR_REPO"
-  PACKAGES="$PACKAGES klxm/image_editor:*@dev"
+  PACKAGES="$PACKAGES yakamara/yform:6.x-dev@dev klxm/fluid_plus:*@dev"
 fi
 # shellcheck disable=SC2086
 $COMPOSER require $PACKAGES --no-interaction --quiet

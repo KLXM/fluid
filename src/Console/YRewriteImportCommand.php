@@ -49,6 +49,11 @@ final class YRewriteImportCommand extends AbstractCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+        if (!Address::yrewrite()) {
+            $io->error('yrewrite is not installed.');
+
+            return 1;
+        }
         if (!Table::get('rex_routes_path')->exists()) {
             $io->error('No tables of klxm/routes.');
 

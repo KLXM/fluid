@@ -779,7 +779,8 @@ neben der Datenliste auch andere Elemente über den Extension Point `FLUID_DETAI
 ## Adressen, Domains, SEO
 
 Adressen, Domains, Sprachpräfix, Weiterleitungen, `sitemap.xml`, `robots.txt` und die SEO-Felder kommen von
-[yrewrite](https://github.com/yakamara/yrewrite) 3 (Pflicht). fluid hat kein eigenes Routing.
+[yrewrite](https://github.com/yakamara/yrewrite) 3 (in fluid plus Pflicht, in fluid optional). fluid hat kein eigenes Routing; ohne yrewrite
+gelten die Adressen des Cores, SEO-Felder und Sitemap fehlen.
 
 - **`Klxm\Fluid\Address`**: `url()`, `canonical()`, `absolute()`, `languages()` (die Seite in allen Sprachen), `find()` (Seite zu
   einem Pfad), `slugify()` (Regeln des Schemas von yrewrite).

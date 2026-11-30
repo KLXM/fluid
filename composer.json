@@ -32,8 +32,7 @@
     "require": {
         "php": "^8.5",
         "redaxo/core": "^6.0@dev",
-        "klxm/tiptap": "^1.0@dev",
-        "yakamara/yrewrite": "^3.0@dev"
+        "klxm/tiptap": "^1.0@dev"
     },
     "conflict": {
         "klxm/routes": "<1.0.0-beta.13",
@@ -47,6 +46,7 @@
         "phpunit/phpunit": "^12.5 || ^13.1"
     },
     "suggest": {
+        "yakamara/yrewrite": "Clean addresses, domains, sitemap and the SEO fields in the page settings",
         "klxm/meta_extras": "Alt texts and decorative images in the media pool",
         "klxm/nav": "Navigation, hiding pages from the menu in the page tree and records in the menu",
         "yakamara/yform": "Forms, data lists, inbox and the field for fluid blocks (YForm 6)",

@@ -68,18 +68,18 @@ final class Head
         if (isset(self::$resolved[$key])) {
             return self::$resolved[$key];
         }
-        $seo = new Seo($article->id, $article->languageId);
-        $index = (int) ($article->getValue(Seo::$metaIndexField) ?? Seo::$indexSettingDefault);
-        $title = trim((string) $article->getValue(Seo::$metaTitleField));
+        $seo = Address::yrewrite() ? new Seo($article->id, $article->languageId) : null;
+        $index = null !== $seo ? (int) ($article->getValue(Seo::$metaIndexField) ?? Seo::$indexSettingDefault) : 0;
+        $title = null !== $seo ? trim((string) $article->getValue(Seo::$metaTitleField)) : '';
         $m = new PageMeta(
             title: $article->name,
-            documentTitle: '' !== $title ? $seo->getTitle() : null,
+            documentTitle: '' !== $title ? $seo?->getTitle() : null,
             siteName: Settings::name(),
-            description: $seo->getDescription() ?: (trim((string) Settings::get('default_meta_description', '')) ?: null),
-            image: $seo->getImage() ?: null,
-            url: Address::absolute(str_replace('&amp;', '&', $seo->getCanonicalUrl())),
+            description: $seo?->getDescription() ?: (trim((string) Settings::get('default_meta_description', '')) ?: null),
+            image: $seo?->getImage() ?: null,
+            url: null !== $seo ? Address::absolute(str_replace('&amp;', '&', $seo->getCanonicalUrl())) : Address::canonical($article->id, $article->languageId),
             locale: Language::get($article->languageId)->code ?? null,
-            alternates: array_map(static fn (string $u): string => Address::absolute(str_replace('&amp;', '&', $u)), $article->id === Article::getCurrentId() ? $seo->getHrefLangs() : []),
+            alternates: array_map(static fn (string $u): string => Address::absolute(str_replace('&amp;', '&', $u)), $article->id === Article::getCurrentId() ? $seo?->getHrefLangs() ?? self::languageUrls($article) : []),
             robots: match (true) {
                 1 === $index, 0 === $index && $article->isOnline() => 'index, follow',
                 2 === $index => 'noindex, follow',
@@ -105,6 +105,12 @@ final class Head
         }
 
         return self::$resolved[$key] = Extension::dispatch(new PageMetaResolved($m, $article));
+    }
+
+    /** @return array<string, string> language versions without yrewrite */
+    private static function languageUrls(Article $article): array
+    {
+        return array_column(Address::languages($article), 'url', 'code');
     }
 
     /** Title of the browser tab: yrewrite's title, else „Seite – Website“ (start page: website) */

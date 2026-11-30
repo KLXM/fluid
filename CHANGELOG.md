@@ -2,7 +2,7 @@
 
 ## 1.0.0-beta.50 – 2026-11-30
 
-- **yrewrite statt routes:** fluid verlangt `yakamara/yrewrite` ^3 und bringt kein eigenes Routing mehr mit. Adressen, Domains, SEO-Felder, `sitemap.xml` und `robots.txt` kommen von yrewrite; `YREWRITE_SEO_TAGS` wirkt auch auf den Seitenkopf von fluid. Die Seiteneinstellungen auf der Website schreiben in die Felder von yrewrite (Rechte `yrewrite[seo]`, `yrewrite[url]`) – sie gelten für alle Sprachen einer Seite.
+- **yrewrite statt routes:** fluid bringt kein eigenes Routing mehr mit. yrewrite 3 ist in fluid plus Pflicht, in fluid optional und empfohlen (ohne yrewrite: Adressen des Cores, keine SEO-Felder). Adressen, Domains, SEO-Felder, `sitemap.xml` und `robots.txt` kommen von yrewrite; `YREWRITE_SEO_TAGS` wirkt auch auf den Seitenkopf von fluid. Die Seiteneinstellungen auf der Website schreiben in die Felder von yrewrite (Rechte `yrewrite[seo]`, `yrewrite[url]`) – sie gelten für alle Sprachen einer Seite.
 - **Adressen von Datensätzen:** fluid schreibt selbst nichts um, der Standard ist `{Seite}?eintrag={ID}`. Mit `RecordUrls::$config` oder `#[AsFluidRecordUrl]` gibt das Projekt je Tabelle (und Seite) an, welche Adressen ein Rewriter liefert: Schlüssel eines URL-Profils, Muster mit Trigger (`{page}/projekt/{slug}`) oder eigener Code. Neu im Backend: **fluid → Adressen** mit Schemata, die AddOns und Projekte frei definieren (`#[AsFluidUrlSchema]`). **Vorläufig**, bis es für REDAXO 6 eine allgemeine Lösung gibt, bevorzugt das URL-AddOn. Siehe docs/entwickler.md.
 - **Umstieg:** `console fluid:import:routes` übernimmt Domain (Startsprache ohne Präfix), SEO-Angaben, Weiterleitungen und alte Adressen aus klxm/routes.
 - Eigene Dienst-Adressen (Live, Anwesenheit, Kartenproxy, Kalenderdateien, Rechtstexte) melden sich mit `#[AsFluidEndpoint]` an.
@@ -11,6 +11,7 @@
 - **Seiteneinstellungen aufgeräumt:** alle Bereiche, auch die von AddOns, als einheitliche Akkordeons in voller Breite.
 - Backend: fluid zeigt seine Reiter (Status, Adressen, Hilfe).
 - Neu für AddOns: `FLUID_PAGE_SETTINGS`.
+- **fluid verlangt nur noch den Core und tiptap**, fluid plus ist das volle Paket.
 - **nav und meta_extras sind in fluid nicht mehr Pflicht**, nur noch in fluid plus: Navigation und Umgang mit Alternativtexten entscheidet das Projekt. Ohne meta_extras gilt der Titel des Mediums. Ohne nav fehlen „nicht im Menü“ im Seitenbaum und Einträge von Datenlisten im Menü.
 - **Entfällt mit routes:** Reiter „Adressen“, „Websites & Domains“ und „Weiterleitungen“ in der Website-Leiste, Kurzlinks, „SEO & KI“, Domainwechsel mit Anmeldung, llms.txt/Markdown, IndexNow, Seitentyp (Kurzlinks, „SEO & KI“, Domainwechsel, llms.txt/Markdown und IndexNow gibt es mit dem AddOn routes, jetzt eine Ergänzung zu yrewrite, und fluid plus weiter). Alte Adressen leitet yrewrite weiter, wenn die Domain es vorsieht. Außerdem entfallen, `route://`-Quellen.
 
