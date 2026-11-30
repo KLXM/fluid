@@ -2,6 +2,7 @@
 
 ## 1.0.0-beta.51 – 2026-11-30
 
+- Poster der Videos als WebP statt AVIF: entstehen beim ersten Aufruf viel schneller.
 - **Seiten und Bilder warten nicht mehr auf offene Editor-Tabs:** Live-Updates und Anwesenheit halten keine Verbindung mehr offen. Jede belegte einen PHP-Prozess für bis zu 20 Sekunden; bei kleinem PHP-FPM-Pool warteten Bilder und Seiten so lange. Jetzt fragt der Browser alle 10 Sekunden nach. Für Server mit großem Pool: `Live::$config = new LiveConfig(stream: true)`.
 
 ## 1.0.0-beta.50 – 2026-11-30

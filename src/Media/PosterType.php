@@ -2,11 +2,12 @@
 
 namespace Klxm\Fluid\Media;
 
+use Intervention\Image\Format;
+use Override;
 use Redaxo\Core\MediaManager\AsMediaType;
 use Redaxo\Core\MediaManager\MediaContext;
 use Redaxo\Core\MediaManager\MediaType;
 use Redaxo\Core\MediaManager\NegotiatesFormat;
-use Redaxo\Core\MediaManager\NegotiatesImageFormats;
 
 /**
  * Media manager type „fluid_poster“: chosen poster image of a video, scaled down to at most 1600 px, AVIF/WebP
@@ -20,8 +21,6 @@ use Redaxo\Core\MediaManager\NegotiatesImageFormats;
 #[AsMediaType('fluid_poster', maxSize: 1600)]
 final readonly class PosterType implements MediaType, NegotiatesFormat
 {
-    use NegotiatesImageFormats;
-
     public function __construct(
         private int $maxSize,
     ) {}
@@ -29,5 +28,12 @@ final readonly class PosterType implements MediaType, NegotiatesFormat
     public function process(MediaContext $context): void
     {
         $context->image->scaleDown($this->maxSize, $this->maxSize);
+    }
+
+    /** WebP only: encoding AVIF takes seconds on the first request */
+    #[Override]
+    public function negotiableFormats(): array
+    {
+        return [Format::WEBP];
     }
 }
