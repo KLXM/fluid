@@ -232,7 +232,8 @@
   };
 
   /*
-   * Previews limited in height (form.css): mark overflowing ones (fade out at the bottom), make them keyboard scrollable
+   * Previews limited in height (form.css): mark overflowing ones (fade out at the bottom), scrollable only on intent,
+   * make them keyboard scrollable
    * (tabindex, name) and offer „Ganze Vorschau“ to expand. Check again when the size changes (charts,
    * images loading later).
    */
@@ -273,6 +274,15 @@
       if (body.querySelector('.fluid-be-grid')) return;
       check(body);
       if (ro) { ro.observe(body); if (body.firstElementChild) ro.observe(body.firstElementChild); }
+      // scroll only on intent: mouse rests 600 ms on the preview, or a click/tap inside – otherwise the page scrolls on
+      let rest = 0;
+      const stop = () => { clearTimeout(rest); body.classList.remove('is-scrolling'); };
+      body.addEventListener('pointerenter', (e) => {
+        if ('mouse' === e.pointerType) rest = setTimeout(() => body.classList.add('is-scrolling'), 600);
+      });
+      body.addEventListener('pointerleave', (e) => { if ('mouse' === e.pointerType) stop(); });
+      body.addEventListener('pointerdown', () => { clearTimeout(rest); body.classList.add('is-scrolling'); });
+      document.addEventListener('pointerdown', (e) => { if (!body.contains(e.target)) stop(); });
     });
   };
 
