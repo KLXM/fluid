@@ -1,0 +1,11 @@
+/* Main navigation: the fluid drop as icon (single colour mask, takes the colour of the menu entry) */
+.rex-icon.fluid-icon-drop::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1.15em;
+    vertical-align: -.2em;
+    background: currentColor;
+    -webkit-mask: url(icons/drop.svg) center / contain no-repeat;
+    mask: url(icons/drop.svg) center / contain no-repeat;
+}

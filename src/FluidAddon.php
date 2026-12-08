@@ -112,7 +112,7 @@ final class FluidAddon extends Addon
     public function getPages(): iterable
     {
         $main = new MainPage('addons', 'fluid', 'fluid');
-        $main->setIcon('rex-icon fa-pen-to-square');
+        $main->setIcon('rex-icon fluid-icon-drop');   // assets/backend-nav.css
         $main->setRequiredPermissions('admin');
         $main->addSubpage(new Page('status', I18n::msg('fluid_backend_page_status')));
         $main->addSubpage(new Page('addresses', I18n::msg('fluid_backend_page_addresses')));
@@ -141,6 +141,10 @@ final class FluidAddon extends Addon
         // domains come from yrewrite)
         if (class_exists(NavItemGenerated::class)) {   // optional
             Extension::register(NavItemGenerated::class, NavEntries::item(...));
+        }
+        // main navigation on every backend page: the fluid drop as icon
+        if (Core::isBackend()) {
+            Asset::addCssFile($this->getAssetsUrl('backend-nav.css'));
         }
         // Seiten des AddOns (Status, MCP …)
         if (Core::isBackend() && str_starts_with(Request::get('page', 'string'), 'fluid')) {
