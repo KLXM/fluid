@@ -297,9 +297,9 @@ Danach entweder auf der Website „Erste Schritte“ nutzen oder in der Konsole:
 # Beispiel-Tabellen der Demo (optional, für Daten/Presse/Projekte)
 mkdir -p src/YForm && cp vendor/klxm/fluid/examples/yform/*.php src/YForm/ && php bin/console migrate
 
-# Beispiel-Module ohne fluid-Felder und derselbe Hinweis als Block (optional, für die Seite „Native Module“)
+# Beispiel-Module ohne fluid-Felder, derselbe Hinweis als Block und ein Markdown-Block (optional, für die Seite „Native Module“)
 mkdir -p src/Module src/Block && cp vendor/klxm/fluid/examples/module/*.php src/Module/ \
-  && cp vendor/klxm/fluid/examples/block/Hinweis.php src/Block/
+  && cp vendor/klxm/fluid/examples/block/{Hinweis,Markdown}.php src/Block/
 
 # komplette Demo mit Bildern und Design „REDAXO · Blau“
 php bin/console fluid:demo --set=redaxo6 --media --design=redaxo

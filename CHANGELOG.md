@@ -1,8 +1,9 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta.55 – 2026-12-08
 
 - Markdown-Felder (`RichText` mit Markdown-Profil) lassen sich jetzt auch direkt auf der Seite bearbeiten, nicht nur in der Seitenleiste. `$b->edit('feld', 'rich', 'tiptap.markdown')` (in Blockklassen `$this->edit(…)`) gibt dafür den gespeicherten Markdown-Text mit.
+- Neues Beispiel `examples/block/Markdown.php`: ein Block, dessen Text als Markdown gespeichert und direkt auf der Seite bearbeitet wird.
 
 ## 1.0.0-beta.54 – 2026-12-08
 
