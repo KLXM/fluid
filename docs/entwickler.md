@@ -865,6 +865,21 @@ Stelle, die Werkzeugleiste schwebt darüber, Änderungen landen wie bei allen Fe
   mit der Auswahl von fluid (`FrontendPicker`, an TipTap als `RexTiptap.pick`).
 - **Seitenleiste im Shadow DOM:** fluid lädt `tiptap.css` in seinen Shadow Root und wandelt `textarea[data-tiptap]`
   nach dem Einfügen um (`RexTiptap.upgrade()`).
+- **Eigenes Profil je Feld:** `#[RichText('Text', profile: 'tiptap.markdown')]` nimmt statt `tiptap.fluid` ein anderes
+  Profil, mitgeliefert (`tiptap.simple`, `tiptap.markdown`) oder eine eigene Profilklasse (`#[AsTiptapProfile]`). In der
+  Ausgabe dasselbe Profil angeben, auf der Seite bearbeitbar mit `$b->edit()`:
+
+  ```php
+  #[RichText('Notiz', profile: 'tiptap.markdown')]
+  public string $note = '';
+
+  // Ausgabe: Markdown wird HTML, bereinigt nach dem Profil
+  <div<?= $b->edit('note', 'rich', 'tiptap.markdown') ?>><?= RichText::html($b->data['note'], 'tiptap.markdown') ?></div>
+  ```
+
+  Gespeichert wird, was das Profil liefert (bei Markdown-Profilen Markdown). Felder mit Markdown-Profil bearbeitet man nur
+  in der Seitenleiste, nicht direkt auf der Seite. fluids Textformate aus dem Kit und `data-link` gelten nur für
+  `tiptap.fluid`; andere Profile lösen Links und Medien über TipTap auf (`Tiptap::render()`).
 
 ## Bild an dieser Stelle
 

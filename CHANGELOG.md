@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Text-Editor: Ein Feld `RichText` kann ein eigenes TipTap-Profil haben, z. B. `profile: 'tiptap.markdown'` oder eine eigene Profilklasse (#11). Seitenleiste und Backend nutzen dieses Profil, die Ausgabe `RichText::html($text, $profil)` ebenso. Auf der Seite bearbeitet man solche Felder mit `$b->edit('feld', 'rich', $profil)`, Markdown-Felder nur in der Seitenleiste.
+- Backend: Die Hilfeseite nutzt die Komponente `Section` des Cores statt des veralteten Fragments.
+
 ## 1.0.0-beta.53 – 2026-12-02
 
 - Backend: Begrenzte Vorschauen in der Slice-Liste fangen das Mausrad nicht mehr ab. Sie scrollen erst, wenn die Maus kurz darauf ruht, man hineinklickt oder -tippt oder sie mit der Tastatur fokussiert; sonst scrollt die Seite weiter.

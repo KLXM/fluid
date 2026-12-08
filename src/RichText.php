@@ -4,6 +4,7 @@ namespace Klxm\Fluid;
 
 use Klxm\Fluid\Data\Detail;
 use Klxm\Fluid\Tiptap\FluidProfile;
+use Klxm\Tiptap\Mode;
 use Klxm\Tiptap\Tiptap;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Language\Language;
@@ -23,8 +24,15 @@ use const ENT_QUOTES;
  */
 final class RichText
 {
-    public static function html(?string $html): string
+    /**
+     * @param string|null $profile TipTap profile of the field (RichText field with `profile:`); other profiles than
+     *                             fluid's are rendered by klxm/tiptap (Markdown, own sanitizing and classes)
+     */
+    public static function html(?string $html, ?string $profile = null): string
     {
+        if (!self::isFluid($profile)) {
+            return Tiptap::render($html, $profile);
+        }
         $html = trim((string) $html);
         if ('' === $html) {
             return '';
@@ -77,6 +85,24 @@ final class RichText
 
             return '<a href="' . htmlspecialchars($url, ENT_QUOTES) . '"' . $attrs . '>';
         }, $html);
+    }
+
+    /** Name of the TipTap profile of a field: its own one, otherwise fluid's */
+    public static function profileName(?string $profile): string
+    {
+        return null !== $profile && '' !== $profile ? $profile : FluidProfile::NAME;
+    }
+
+    /** Does the field use fluid's profile (HTML with fluid's links and text formats)? */
+    public static function isFluid(?string $profile): bool
+    {
+        return FluidProfile::NAME === self::profileName($profile);
+    }
+
+    /** Can the field be edited directly on the page? Not with Markdown profiles (stored as Markdown, shown as HTML) */
+    public static function inline(?string $profile): bool
+    {
+        return self::isFluid($profile) || Mode::Markdown !== Tiptap::profile(self::profileName($profile))->mode;
     }
 
     /**

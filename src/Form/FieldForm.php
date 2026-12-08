@@ -259,7 +259,8 @@ final class FieldForm
 
         $input = match ($type) {
             'textarea' => '<textarea class="rex-input" id="' . $id . '" name="' . $n . '" rows="' . (int) ($f['rows'] ?? 3) . '"' . $req . $max . $ph . '>' . escape((string) $value) . '</textarea>',
-            'richtext' => '<textarea class="rex-input" id="' . $id . '" name="' . $n . '" rows="8" data-tiptap="' . FluidProfile::NAME . '"' . $req . '>' . escape(RichText::forEditor((string) $value)) . '</textarea>',
+            'richtext' => '<textarea class="rex-input" id="' . $id . '" name="' . $n . '" rows="8" data-tiptap="' . escape(RichText::profileName($f['profile'] ?? null)) . '"' . $req . '>'
+                . escape(RichText::isFluid($f['profile'] ?? null) ? RichText::forEditor((string) $value) : (string) $value) . '</textarea>',
             'select' => !empty($f['multiple'])
                 ? self::select($name . '[]', (array) ($f['options'] ?? []), is_array($value) ? array_map('strval', $value) : [], ['id' => $id, 'multiple' => ''])
                 : self::select($name, (array) ($f['options'] ?? []), (string) $value, ['id' => $id], !$req || isset($f['placeholder']), (string) ($f['placeholder'] ?? '–')),

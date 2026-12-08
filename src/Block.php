@@ -113,11 +113,15 @@ final class Block
     /**
      * Makes a field editable directly on the website in edit mode.
      * Dotted path for lists: `items.0.title`. Mode: `plain` (single line), `lines` (multi-line), `rich` (formatting).
+     * `$profile`: TipTap profile of a RichText field with `profile:` – Markdown fields are edited only in the sidebar.
      */
-    public function edit(string $path, string $mode = 'plain'): string
+    public function edit(string $path, string $mode = 'plain', ?string $profile = null): string
     {
         if (!Editing::active() || '' !== $this->readonly()) {
             return '';   // locked or without module permission: not editable directly on the page
+        }
+        if ('rich' === $mode && !RichText::isFluid($profile)) {
+            return RichText::inline($profile) ? ' data-edit="' . escape($path) . '" data-edit-mode="rich" data-edit-profile="' . escape($profile) . '"' : '';
         }
 
         return ' data-edit="' . escape($path) . '"' . ('plain' !== $mode ? ' data-edit-mode="' . escape($mode) . '"' : '');
