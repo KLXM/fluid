@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.58 – 2026-12-08
+
+- Backend: Hilfe und Entwickler-Referenz sind getrennte Reiter („Hilfe“, „Entwickler“), jeweils mit Inhaltsverzeichnis. Links zwischen beiden Dokumenten öffnen den passenden Reiter.
+
 ## 1.0.0-beta.57 – 2026-12-08
 
 - Backend-Hilfe: Inhaltsverzeichnis in der Seitenleiste (ab 1200 px Breite), wie auf den Doku-Seiten des Kerns.
