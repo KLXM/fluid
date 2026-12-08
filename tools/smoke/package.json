@@ -1,0 +1,11 @@
+{
+    "private": true,
+    "type": "module",
+    "description": "Smoke test for the backend pages of the KLXM addons and the website (Playwright)",
+    "scripts": {
+        "smoke": "node smoke.mjs"
+    },
+    "devDependencies": {
+        "playwright": "1.62.1"
+    }
+}

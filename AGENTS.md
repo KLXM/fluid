@@ -59,3 +59,8 @@ Extension Points beginnen mit `FLUID_` (Liste in `docs/entwickler.md` → „Ext
 - Neue Texte in beiden lang-Dateien; Eintrag in `CHANGELOG.md`; Doku in `docs/entwickler.md` bzw. `README.md`.
 - Commits klein, Betreff englisch; Commits von KI-Assistenten enden mit einer `Co-Authored-By:`-Zeile.
   Kein Push und kein Release ohne Auftrag.
+
+## Rauchtest
+
+Nach Core-Updates (neue Meldung in #10) und vor Releases: `tools/smoke/` (siehe README dort) – Backend-Seiten aller
+KLXM-AddOns und die Website mit Playwright, dazu die PHPStan-Regel des Cores gegen doppelt escapte Übersetzungen.

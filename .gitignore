@@ -10,3 +10,4 @@
 /.claude/*
 !/.claude/skills/
 /.phpunit.cache
+/tools/smoke/node_modules/
