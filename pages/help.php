@@ -11,5 +11,12 @@ foreach ([I18n::rawMsg('fluid_backend_page_help') => 'README.md', I18n::rawMsg('
     $md = (string) @file_get_contents(dirname(__DIR__) . '/' . $file);
     $md = (string) preg_replace('~^\s*!\[[^\]]*\]\([^)]*\)\s*$~m', '', $md);
     $md = (string) preg_replace('~\|\s*!\[[^\]]*\]\([^)]*\)\s*\|\s*!\[[^\]]*\]\([^)]*\)\s*\|~', '', $md);
-    echo new Section(title: $title, body: Html::raw('<div class="rex-docs"><article class="rex-docs-content">' . Markdown::factory()->parse($md) . '</article></div>'))->render();
+    // table of contents (h2/h3) in the sidebar from 1200px like the core docs page; malformed headings: text only
+    try {
+        [$toc, $html] = Markdown::factory()->parseWithToc($md, 2, 3);
+    } catch (RuntimeException) {
+        [$toc, $html] = ['', Markdown::factory()->parse($md)];
+    }
+    $sidebar = '' !== $toc ? '<div class="rex-docs-sidebar"><nav class="rex-nav-toc">' . $toc . '</nav></div>' : '';
+    echo new Section(title: $title, body: Html::raw('<div class="rex-docs">' . $sidebar . '<article class="rex-docs-content">' . $html . '</article></div>'))->render();
 }
