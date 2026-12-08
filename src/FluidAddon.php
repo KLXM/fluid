@@ -117,6 +117,7 @@ final class FluidAddon extends Addon
         $main->addSubpage(new Page('status', I18n::msg('fluid_backend_page_status')));
         $main->addSubpage(new Page('addresses', I18n::msg('fluid_backend_page_addresses')));
         $main->addSubpage(new Page('help', I18n::msg('fluid_backend_page_help')));
+        $main->addSubpage(new Page('developer', I18n::msg('fluid_backend_page_developer'))->setSubPath($this->getPath('pages/help.php')));
         if (!Core::getUser()?->admin) {
             $main->setHidden();
         }

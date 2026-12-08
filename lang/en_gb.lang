@@ -73,6 +73,7 @@ fluid_backend_page_title = Editing on the website
 fluid_backend_page_status = Status
 fluid_backend_page_mcp = MCP
 fluid_backend_page_help = Help
+fluid_backend_page_developer = Developers
 fluid_backend_help_developer = Developer reference
 fluid_backend_edit_on_website = Edit on the website
 fluid_backend_csrf_expired = Session expired – please try again.
