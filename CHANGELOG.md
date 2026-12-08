@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.56 – 2026-12-08
+
+- Backend-Hilfe: Der Text steht wieder untereinander. Seit beta.54 fehlte die Hülle `.rex-docs-content`, die der Kern erwartet, und jeder Absatz wurde zu einer eigenen Spalte.
+- Backend-Menü: fluid hat jetzt den Tropfen aus dem Logo als Symbol (einfarbig, übernimmt die Farbe des Menüeintrags).
+
 ## 1.0.0-beta.55 – 2026-12-08
 
 - Markdown-Felder (`RichText` mit Markdown-Profil) lassen sich jetzt auch direkt auf der Seite bearbeiten, nicht nur in der Seitenleiste. `$b->edit('feld', 'rich', 'tiptap.markdown')` (in Blockklassen `$this->edit(…)`) gibt dafür den gespeicherten Markdown-Text mit.
