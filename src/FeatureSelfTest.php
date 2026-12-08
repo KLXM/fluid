@@ -32,6 +32,8 @@ use const JSON_UNESCAPED_UNICODE;
  *  - List templates: template fields, applying, unchanged without template, missing template, prefix of the YForm fields,
  *    templates from the extension point.
  *  - Menu: settings „Einträge im Menü“, without a setting the menu stays unchanged.
+ *  - Core fragments: the column view in the backend (Backend\SliceGrid) still overrides deprecated core fragments – fails
+ *    loudly as soon as the core removes or renames them, so the next core update shows it before the backend breaks.
  *  - Knowledge: chapter tree (numbers, custom numbers, reading order, loops, missing parent chapters), previous/next, sections.
  *
  * @internal
@@ -52,6 +54,7 @@ final class FeatureSelfTest
             'Knowledge' => static fn () => new self()->run('knowledge'),
             'Record addresses' => static fn () => new self()->run('recordUrls'),
             'Template head' => static fn () => new self()->run('kitHead'),
+            'Core fragments (backend grid)' => static fn () => new self()->run('coreFragments'),
         ];
     }
 
@@ -74,6 +77,27 @@ final class FeatureSelfTest
         } else {
             $this->fails[] = $label . ': ' . json_encode($got, JSON_UNESCAPED_UNICODE) . ' instead of ' . json_encode($want, JSON_UNESCAPED_UNICODE);
         }
+    }
+
+    // ------------------------------------------------------------------ Core fragments (Backend\SliceGrid)
+
+    /**
+     * Backend\SliceGrid overrides core/structure/content/slice_list.php (variable `content`) and parses module_select.php.
+     * The core deprecated the fragment system („removed before the 6.0 release“); when it goes, SliceGrid needs the
+     * replacement of the new content editor.
+     */
+    private function coreFragments(): void
+    {
+        $hint = ' – Backend\SliceGrid needs adapting to the new content editor';
+        $fragment = 'Redaxo\Core\View\Fragment';
+        $this->eq('Fragment class with addDirectory()' . $hint, class_exists($fragment) && method_exists($fragment, 'addDirectory'), true);
+        $core = dirname((string) new \ReflectionClass(\Redaxo\Core\Core::class)->getFileName(), 2);
+        foreach (['slice_list', 'module_select'] as $name) {
+            $this->eq('Core fragment ' . $name . '.php' . $hint, is_file($core . '/fragments/core/structure/content/' . $name . '.php'), true);
+        }
+        $page = (string) @file_get_contents($core . '/pages/structure/content.edit.php');
+        $this->eq('Content page renders slice_list.php with `content`' . $hint, str_contains($page, "'core/structure/content/slice_list.php'") && str_contains($page, "setVar('content'"), true);
+        $this->eq('Own override of slice_list.php', is_file(FluidAddon::instance()->getPath('fragments/core/structure/content/slice_list.php')), true);
     }
 
     // ------------------------------------------------------------------ Permissions
