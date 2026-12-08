@@ -99,10 +99,10 @@ final class RichText
         return FluidProfile::NAME === self::profileName($profile);
     }
 
-    /** Can the field be edited directly on the page? Not with Markdown profiles (stored as Markdown, shown as HTML) */
-    public static function inline(?string $profile): bool
+    /** Does the field store Markdown (profile in Markdown mode)? Edited on the page with its source, see Block::edit() */
+    public static function isMarkdown(?string $profile): bool
     {
-        return self::isFluid($profile) || Mode::Markdown !== Tiptap::profile(self::profileName($profile))->mode;
+        return !self::isFluid($profile) && Mode::Markdown === Tiptap::profile(self::profileName($profile))->mode;
     }
 
     /**

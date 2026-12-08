@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Markdown-Felder (`RichText` mit Markdown-Profil) lassen sich jetzt auch direkt auf der Seite bearbeiten, nicht nur in der Seitenleiste. `$b->edit('feld', 'rich', 'tiptap.markdown')` (in Blockklassen `$this->edit(…)`) gibt dafür den gespeicherten Markdown-Text mit.
+
 ## 1.0.0-beta.54 – 2026-12-08
 
 - Text-Editor: Ein Feld `RichText` kann ein eigenes TipTap-Profil haben, z. B. `profile: 'tiptap.markdown'` oder eine eigene Profilklasse (#11). Seitenleiste und Backend nutzen dieses Profil, die Ausgabe `RichText::html($text, $profil)` ebenso. Auf der Seite bearbeitet man solche Felder mit `$b->edit('feld', 'rich', $profil)`, Markdown-Felder nur in der Seitenleiste.

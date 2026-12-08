@@ -2827,7 +2827,7 @@
     try {
       await ttLoad();
       const sec = el.closest('[data-block]');
-      const inst = TT.inline(el, el.dataset.editProfile || 'tiptap.fluid', { value: el.dataset.editProfile ? el.innerHTML : forEditor(el.innerHTML), label: el.dataset.editLabel || t('text') });
+      const inst = TT.inline(el, el.dataset.editProfile || 'tiptap.fluid', { value: el.dataset.editValue ?? (el.dataset.editProfile ? el.innerHTML : forEditor(el.innerHTML)), label: el.dataset.editLabel || t('text') });
       if (!inst) return;
       el.removeAttribute('tabindex');
       el.addEventListener('rex-tiptap:change', (e) => {

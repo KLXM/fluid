@@ -877,8 +877,9 @@ Stelle, die Werkzeugleiste schwebt darüber, Änderungen landen wie bei allen Fe
   <div<?= $b->edit('note', 'rich', 'tiptap.markdown') ?>><?= RichText::html($b->data['note'], 'tiptap.markdown') ?></div>
   ```
 
-  Gespeichert wird, was das Profil liefert (bei Markdown-Profilen Markdown). Felder mit Markdown-Profil bearbeitet man nur
-  in der Seitenleiste, nicht direkt auf der Seite. fluids Textformate aus dem Kit und `data-link` gelten nur für
+  Gespeichert wird, was das Profil liefert (bei Markdown-Profilen Markdown). Auch Markdown-Felder bearbeitet man direkt
+  auf der Seite: Die Seite zeigt das HTML, `$b->edit()` gibt den gespeicherten Markdown-Text mit (`data-edit-value`),
+  und der Editor startet damit. fluids Textformate aus dem Kit und `data-link` gelten nur für
   `tiptap.fluid`; andere Profile lösen Links und Medien über TipTap auf (`Tiptap::render()`).
 
 ## Bild an dieser Stelle

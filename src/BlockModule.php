@@ -298,10 +298,11 @@ abstract class BlockModule extends Module
     /**
      * Makes a field editable directly on the page in edit mode (attribute on the element).
      * Path with dots for lists: `items.0.title`. Mode: `plain`, `lines` (multi-line), `rich` (formatting).
+     * `$profile`: TipTap profile of a RichText field with `profile:` (Markdown fields stay Markdown).
      */
-    final protected function edit(string $path, string $mode = 'plain'): string
+    final protected function edit(string $path, string $mode = 'plain', ?string $profile = null): string
     {
-        return $this->context()->edit($path, $mode);
+        return $this->context()->edit($path, $mode, $profile);
     }
 
     /** The kit's view (views/{type}.php), overridable via FLUID_BLOCK_VIEW */

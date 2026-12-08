@@ -113,7 +113,8 @@ final class Block
     /**
      * Makes a field editable directly on the website in edit mode.
      * Dotted path for lists: `items.0.title`. Mode: `plain` (single line), `lines` (multi-line), `rich` (formatting).
-     * `$profile`: TipTap profile of a RichText field with `profile:` – Markdown fields are edited only in the sidebar.
+     * `$profile`: TipTap profile of a RichText field with `profile:`. Markdown fields get their stored source
+     * (`data-edit-value`): the page shows the HTML, the editor starts with the Markdown.
      */
     public function edit(string $path, string $mode = 'plain', ?string $profile = null): string
     {
@@ -121,10 +122,26 @@ final class Block
             return '';   // locked or without module permission: not editable directly on the page
         }
         if ('rich' === $mode && !RichText::isFluid($profile)) {
-            return RichText::inline($profile) ? ' data-edit="' . escape($path) . '" data-edit-mode="rich" data-edit-profile="' . escape($profile) . '"' : '';
+            $attrs = ' data-edit="' . escape($path) . '" data-edit-mode="rich" data-edit-profile="' . escape((string) $profile) . '"';
+
+            return RichText::isMarkdown($profile) ? $attrs . ' data-edit-value="' . escape((string) $this->value($path)) . '"' : $attrs;
         }
 
         return ' data-edit="' . escape($path) . '"' . ('plain' !== $mode ? ' data-edit-mode="' . escape($mode) . '"' : '');
+    }
+
+    /** Value of a field by dotted path (`items.0.text`), null if missing */
+    private function value(string $path): mixed
+    {
+        $v = $this->data;
+        foreach (explode('.', $path) as $key) {
+            if (!is_array($v) || !array_key_exists($key, $v)) {
+                return null;
+            }
+            $v = $v[$key];
+        }
+
+        return is_scalar($v) ? $v : null;
     }
 
     /**
