@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.57 – 2026-12-08
+
+- Backend-Hilfe: Inhaltsverzeichnis in der Seitenleiste (ab 1200 px Breite), wie auf den Doku-Seiten des Kerns.
+
 ## 1.0.0-beta.56 – 2026-12-08
 
 - Backend-Hilfe: Der Text steht wieder untereinander. Seit beta.54 fehlte die Hülle `.rex-docs-content`, die der Kern erwartet, und jeder Absatz wurde zu einer eigenen Spalte.
