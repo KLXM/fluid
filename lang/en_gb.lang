@@ -228,6 +228,9 @@ fluid_backend_grid_view_tree = Tree
 fluid_backend_grid_column = Column {0}
 fluid_backend_grid_empty = empty
 fluid_backend_grid_duplicate = Duplicate
+fluid_backend_grid_copy = Copy
+fluid_backend_grid_cut = Cut
+fluid_backend_grid_paste = Paste below
 fluid_backend_grid_add_in_column = Block in column {0}
 
 # core

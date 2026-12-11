@@ -16,6 +16,10 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Asset;
 use Redaxo\Core\View\Fragment;
 
@@ -34,7 +38,6 @@ use function preg_replace;
 use function Redaxo\Core\View\escape;
 use function str_contains;
 use function str_replace;
-use function strip_tags;
 
 /**
  * Backend slice list like the website: the blocks of a layout sit side by side in their columns in the layout
@@ -220,8 +223,9 @@ final class SliceGrid
     }
 
     /**
-     * Buttons of a column block as icons (pencil, trash, status) – title and buttons fit into one line of the
-     * narrow column. The label remains for screen readers (hidden_label) and as tooltip.
+     * Actions of a fluid block in the slice header (core {@see SliceMenu}): duplicate, copy, cut and paste below go to
+     * the core's menu of further actions; copy, cut and paste are run by assets/slice-grid.js (clipboard as on the
+     * website). In a narrow layout column, editing is an icon and deleting moves into the menu as well.
      */
     public static function compactMenu(SliceMenu $ep): void
     {
@@ -229,35 +233,27 @@ final class SliceGrid
         if (null === $slice || !Module::exists($slice->moduleKey)) {
             return;
         }
-        // duplicate (also without script); assets/slice-grid.js adds copy, cut, paste in the "⋯" menu
         $article = Article::get($slice->articleId, $slice->languageId);
         if (null !== $article && $ep->hasPerm) {
             self::$opsUrl ??= BlockOpsApi::url($article, $slice->contentSectionId);
-            $ep->additionalActions[] = [
-                'hidden_label' => I18n::msg('fluid_backend_grid_duplicate'), 'icon' => 'duplicate',
-                'url' => self::$opsUrl . '&fluid_op=duplicate&slice_id=' . $slice->id . '#slice' . $slice->id,
-                'attributes' => ['title' => I18n::rawMsg('fluid_backend_grid_duplicate'), 'data-fluid-op' => 'duplicate', 'data-slice' => (string) $slice->id],
-            ];
+            $op = static fn (string $name): HtmlAttributes => new HtmlAttributes(['data-fluid-op' => $name, 'data-slice' => (string) $slice->id]);
+            $ep->additionalActions[] = new Action(new Translatable('fluid_backend_grid_duplicate'), self::$opsUrl . '&fluid_op=duplicate&slice_id=' . $slice->id . '#slice' . $slice->id,
+                IconName::Duplicate, attributes: $op('duplicate'));
+            $ep->additionalActions[] = new Action(new Translatable('fluid_backend_grid_copy'), attributes: $op('copy'));
+            $ep->additionalActions[] = new Action(new Translatable('fluid_backend_grid_cut'), attributes: $op('cut'));
+            $ep->additionalActions[] = new Action(new Translatable('fluid_backend_grid_paste'), disabled: true, attributes: $op('paste'));
         }
         $parent = Layout::parentOf($slice);
         if (null === $parent || !self::showsGrid($parent)) {
             return;
         }
-        $icon = static function (array $action, string $name): array {
-            if ([] === $action || !isset($action['label'])) {
-                return $action;
-            }
-            $label = (string) $action['label'];
-            unset($action['label']);
-            $action['hidden_label'] = $label;
-            $action['icon'] = $name;
-            $action['attributes'] = ['title' => strip_tags($label)] + (array) ($action['attributes'] ?? []);
-
-            return $action;
-        };
-        $ep->menuEditAction = $icon($ep->menuEditAction, 'edit');
-        $ep->menuDeleteAction = $icon($ep->menuDeleteAction, 'delete');
-        $ep->menuStatusAction = $icon($ep->menuStatusAction, 1 === $slice->status ? 'online' : 'offline');
+        if (null !== $ep->editAction) {
+            $ep->editAction->hiddenLabel = true;
+        }
+        if (null !== $ep->deleteAction) {
+            $ep->additionalActions[] = $ep->deleteAction;
+            $ep->deleteAction = null;
+        }
     }
 
     /** Column for a new block form (adding in a column) – or null */
