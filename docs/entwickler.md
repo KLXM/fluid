@@ -161,7 +161,7 @@ nichts) und ist solange kein Pflichtfeld. Die Bedingung steuert nur das Formular
 zeigt. Dieselbe Gliederung mit `#[Fieldset]` gilt auch für Meta-Schemas in den Seiteneinstellungen (Panels).
 
 **Block** (`#[AsFluidBlock]`): `icon`, `group`, `help`, `label` (Standard: Name aus `AsModule`), `variants` (Darstellungen,
-erste = Standard), `variantHelp`, `nestable` (`true` oder Liste der Varianten), `background`, `requires` (`'yform'`),
+erste = Standard), `variantHelp`, `nestable` (`true` oder Liste der Varianten), `background`, `requires` (`'yform'` oder Name eines AddOns, z. B. `'maps'`),
 `reload` (Teil der Seite ohne Neuladen aktualisieren), `jsonld` (strukturierte Daten, z. B.
 `['type' => 'faq', 'items' => 'items', 'question' => 'q', 'answer' => 'a']`), `drags` (Greifer auf der Seite:
 `[['field' => 'measure', 'target' => '.prose', 'class' => 'prose--m-{v}', 'label' => 'Textbreite']]`).
@@ -1003,8 +1003,14 @@ Datensätze: außerhalb der Struktur, echte Spalten für Datum und Schlagworte, 
 
 ## Karten
 
-MapLibre GL und OpenFreeMap über den eigenen Proxy `/proxy/ofm/…` (Cache im Cache-Ordner des AddOns). Besucher verbinden
-sich nicht mit Dritten. Detailkacheln gibt es nur rund um Orte, die auf der Website als Karte vorkommen.
+Karten liefert das AddOn [maps](https://github.com/KLXM/maps) (`klxm/maps`, MapLibre GL, alle Anfragen über den eigenen
+Server). fluid selbst hat keine Karten mehr, nutzt maps aber, wenn es installiert ist:
+
+- Feldtyp `geo` (`#[Geo]`, „Breite, Länge“): im Editor mit den Knöpfen „Karte wählen“ (Picker von maps) und „Aus Adresse
+  ermitteln“, im Backend als Picker-Feld von maps. Ohne maps ein einfaches Textfeld.
+- `Klxm\Fluid\Geo`: `parse()`, `format()`, `site()` (Standort der Website), `siteAddress()`, `geocode()` (nur mit maps),
+  `maps()` (ist maps installiert?). Der Standort steht als `GeoCoordinates` im schema.org-Knoten der Organisation.
+- Karten im Kit: das Element „Karte“ von fluid plus gibt `Klxm\Maps\Maps::map()` aus.
 
 ## Rechtstexte
 
@@ -1329,7 +1335,7 @@ Umbau geht, gelten feste Regeln:
 |---|---|---|---|---|
 | SEO von fluid (SEO-Felder, Bild für soziale Netzwerke, schema.org) | `src/Seo/`, `PageSettings` | `PageMetaResolved`, `YREWRITE_SEO_TAGS` | yrewrite, Einstellungen von fluid | bleibt im Kern |
 | Suche (Loupe) | `src/Search/` | Strukturänderungen | Block-Inhalte | ausgelagert (fluid_plus) |
-| Karten (MapLibre, eigener Proxy) | `src/Maps/` | Endpunkt `/proxy/*`, Geo in schema.org | Einstellungen | herauslösbar |
+| Standort | `src/Geo.php` | Geo in schema.org; Karten über klxm/maps | Einstellungen | Karten ausgelagert (maps) |
 | Videos und Untertitel | AddOn video_editor (optional) | – | – | ausgelagert |
 | Datenlisten, Formulare, Postfach (YForm) | `src/Data/` | Adressen der Datensätze, Sitemap-Einträge | Blöcke, YForm | bleibt vorerst im Kern |
 | Blog | `src/Blog/` | RSS (`?feed=rss`), RSS im Kopf (`PageMetaResolved`), schema.org | Seiteneinstellungen | herauslösbar |

@@ -5,7 +5,6 @@ namespace Klxm\Fluid;
 use InvalidArgumentException;
 use Klxm\Fluid\Form\FieldForm;
 use Klxm\Fluid\Form\Picker;
-use Klxm\Fluid\Maps\Maps;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Http\Request;
@@ -58,7 +57,7 @@ final class SiteAdmin
                 $tab = 'languages';
                 break;
             case 'geocode':
-                return ['results' => Maps::geocode(Request::post('q', 'string', ''))];
+                return ['results' => Geo::geocode(Request::post('q', 'string', ''))];
         }
 
         return ['html' => self::render($tab, Request::post('lang', 'int', 0) ?: Language::getStartId()), 'tab' => $tab, 'tabs' => self::tabs($user), 'message' => $msg, 'reload' => in_array($action, ['site_save', 'language_save'], true)];

@@ -173,6 +173,8 @@ final class Toolbar
             . '<script src="' . escape($addon->getAssetsUrl('form.js') . '?v=' . self::version('form.js')) . '" defer></script>'
             // TipTap: loader, plugins (fluid: tiptap-fluid.js) and profiles – before editor.js, which uses RexTiptap
             . Tiptap::assets(true)
+            // klxm/maps: picker for the field type „geo“ (window.VectorMaps.openPicker, editor.js)
+            . (Geo::maps() ? \Klxm\Maps\Maps::assets() : '')
             . '<script src="' . escape($addon->getAssetsUrl('editor/editor.js') . '?v=' . self::version('editor/editor.js')) . '" defer></script>'
             . (null !== ($config['presence'] ?? null) ? '<script type="module" src="' . escape((string) $config['presence']['js']) . '"></script>' : '');
 

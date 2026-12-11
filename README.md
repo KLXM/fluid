@@ -496,7 +496,6 @@ MIT – siehe [LICENSE](LICENSE).
   [NativeCSS](https://github.com/skerbis/nativecss) – für NativeCSS erzeugt (gerenderte Szenen, synthetisierte Musik,
   eigene Untertitel), MIT, © Thomas Skerbis / KLXM Crossmedia; Herkunft in `demo/assets/media/README.md` von NativeCSS; Foto Wohnzimmer: Curtis Adams,
   [Pexels](https://www.pexels.com/photo/empty-living-room-6835103/) (Pexels-Lizenz), „Vorher“ für die Demo flau bearbeitet
-- Karten: [MapLibre GL JS](https://maplibre.org) (BSD-3), [OpenFreeMap](https://openfreemap.org), Daten © OpenStreetMap-Mitwirkende (ODbL)
 - Suche: [Loupe](https://github.com/loupe-php/loupe) (MIT)
 - Kit „NativeCSS“: [NativeCSS](https://github.com/skerbis/nativecss) von Thomas Skerbis / KLXM Crossmedia (MIT, in `kits/native/assets/ncss/` von fluid_plus, Stand in `VERSION.txt` – 1.5.0, bis auf eine lokale Änderung an `js/video-player.js` unverändert; aktualisieren mit `fluid:kit:ncss-update`; Schriften der Darstellungs-Einstellungen unter SIL Open Font License, `ncss/fonts/*/OFL.txt`)
 - Das REDAXO-Logo in der Demo gehört dem REDAXO-Projekt; es kommt aus dem Core und wird nur in der Demo verwendet.

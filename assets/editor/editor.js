@@ -1607,6 +1607,13 @@
         if (src) { src.value = pre.dataset.prefillSource; src.focus(); src.scrollIntoView({ block: 'center' }); }
         return;
       }
+      const pick = e.target.closest('[data-geo-map]');
+      if (pick) {
+        // klxm/maps: picker in a native dialog (top layer), the input lives in this shadow root
+        const input = pick.closest('.blocks-geo').querySelector('[data-geo]');
+        try { await window.VectorMaps?.ready; await window.VectorMaps?.openPicker(input); } catch (err) { say(err.message, true); }
+        return;
+      }
       const geo = e.target.closest('[data-geocode]');
       if (geo) {
         const f = geo.closest('form');

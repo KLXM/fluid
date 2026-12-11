@@ -8,6 +8,7 @@ use Klxm\Fluid\Data\ListTemplates;
 use Klxm\Fluid\Data\YFormBridge;
 use Klxm\Fluid\Editing;
 use Klxm\Fluid\FluidAddon;
+use Klxm\Fluid\Geo;
 use Klxm\Fluid\Hotspots;
 use Klxm\Fluid\Lock;
 use Klxm\Fluid\Perm;
@@ -287,9 +288,8 @@ final class FieldForm
                 : '<p class="rex-field-note">' . I18n::msg(YFormBridge::available() ? 'fluid_form_no_form' : 'fluid_form_yform_required') . '</p>',
             'time' => '<input class="rex-input" type="time" id="' . $id . '" name="' . $n . '" value="' . escape((string) $value) . '"' . $req . '>',
             'date' => '<input class="rex-input" type="date" id="' . $id . '" name="' . $n . '" value="' . escape((string) $value) . '"' . $req . '>',
-            // Location „Breite, Länge“ with geocoding from the address fields (website settings)
-            'geo' => '<div class="blocks-geo rex-input-group"><input class="rex-input" type="text" id="' . $id . '" name="' . $n . '" value="' . escape((string) $value) . '" placeholder="51.4512, 6.6263" pattern="^-?\\d{1,2}(\\.\\d+)?,\\s*-?\\d{1,3}(\\.\\d+)?$" data-geo>'
-                . '<span class="rex-input-group-actions"><button type="button" class="blocks-btn rex-button" data-variant="field" data-geocode>' . I18n::msg('fluid_form_geocode') . '</button></span></div>',
+            // Location „Breite, Länge“ – with klxm/maps: map picker and search from the address fields
+            'geo' => self::geo($id, $n, (string) $value, $backend),
             'url' => '<input class="rex-input" type="url" id="' . $id . '" name="' . $n . '" value="' . escape((string) $value) . '"' . $req . $ph . ' placeholder="https://…">',
             'link' => Picker::link(self::nameId($name), $name, (string) $value, $backend),
             'repeater' => self::repeater($f, is_array($value) ? $value : [], $name, $backend, $byProp),
@@ -431,6 +431,31 @@ final class FieldForm
      * @param array<array-key, mixed> $options
      * @param array<string, string> $attrs
      */
+    /**
+     * Location „Breite, Länge“. With klxm/maps: in the backend the input becomes a picker of maps (map + search),
+     * on the website (editor in a shadow root) the buttons open the picker via JS and search from the address fields.
+     */
+    private static function geo(string $id, string $n, string $value, bool $backend): string
+    {
+        $attrs = ['class' => 'rex-input', 'type' => 'text', 'id' => $id, 'name' => $n, 'value' => $value, 'placeholder' => '51.4512, 6.6263',
+            'pattern' => '^-?\\d{1,2}(\\.\\d+)?,\\s*-?\\d{1,3}(\\.\\d+)?$', 'data-geo' => ''];
+        if (Geo::maps() && $backend) {
+            $attrs += \Klxm\Maps\Maps::pickerAttributes();
+        }
+        $input = '<input';
+        foreach ($attrs as $k => $v) {
+            $input .= ' ' . $k . ('' === $v ? '' : '="' . escape((string) $v) . '"');
+        }
+        $input .= '>';
+        if (!Geo::maps() || $backend) {
+            return $input;
+        }
+
+        return '<div class="blocks-geo rex-input-group">' . $input . '<span class="rex-input-group-actions">'
+            . '<button type="button" class="blocks-btn rex-button" data-variant="field" data-geo-map>' . I18n::msg('fluid_form_geo_map') . '</button>'
+            . '<button type="button" class="blocks-btn rex-button" data-variant="field" data-geocode>' . I18n::msg('fluid_form_geocode') . '</button></span></div>';
+    }
+
     private static function select(string $name, array $options, string|array $value, array $attrs = [], bool $empty = false, string $emptyLabel = '–'): string
     {
         $selected = is_array($value) ? $value : [$value];

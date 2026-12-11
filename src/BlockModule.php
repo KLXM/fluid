@@ -130,13 +130,13 @@ abstract class BlockModule extends Module
         return (string) (static::definition()['label'] ?? static::name());
     }
 
-    /** Required addons available? (#[AsFluidBlock(requires: …)], e.g. 'yform') – otherwise the block is missing from the picker */
+    /** Required addon available? (#[AsFluidBlock(requires: …)], e.g. 'yform', 'maps') – otherwise the block is missing from the picker */
     public static function available(): bool
     {
-        return match (static::definition()['requires'] ?? null) {
+        return match ($requires = static::definition()['requires'] ?? null) {
             null => true,
             'yform' => Data\YFormBridge::available(),
-            default => false,
+            default => \Redaxo\Core\Addon\Addon::exists((string) $requires),
         };
     }
 

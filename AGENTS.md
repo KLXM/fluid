@@ -19,7 +19,7 @@ fluid die Module und Templates des Projekts. Doku: `README.md`, `docs/entwickler
 | `src/Data/` | YForm-Anbindung: `YFormBridge`, Feld `FluidBlocks`, Datensätze (`RecordApi`, `FluidStatus`, `RecordVersions`), Postfach |
 | `src/Extension/` | Erweiterungs-API für andere AddOns: `#[AsFluidApi]`, `#[AsFluidDialog]`, `#[AsFluidPanel]`, `#[AsFluidSelfTest]` |
 | `src/Console/` | `fluid:kit:create`, `fluid:selftest`, `fluid:demo`, `fluid:upgrade:defaults`, `fluid:upgrade:slices` |
-| `src/Seo/`, `Legal/`, `Mail/`, `Media/`, `Maps/`, `Picker/`, `Tiptap/` | Teilbereiche |
+| `src/Seo/`, `Legal/`, `Mail/`, `Media/`, `Picker/`, `Tiptap/` | Teilbereiche |
 | `assets/` | Editor (`editor/`), Formulare, TipTap-Plugin, Picker; `lang/` Sprachdateien; `pages/` Backend; `migrations/` |
 | `examples/` | Vorlagen: eigener Block (`block/`), Modul (`module/`), YForm-Tabellen (`yform/`), Adressen (`routing/`) |
 

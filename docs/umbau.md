@@ -265,7 +265,7 @@ fluid_plus). Bis auf den Wechsel zu NativeCSS muss die Demo danach aussehen wie 
 | **2 fluid_plus anlegen** | neues Paket `klxm/fluid_plus`; Kits (Kit „fluid“ geht in NativeCSS auf), Blog, YForm-Funktionen, Suche, Glossar, Diagramme, Hotspots, Anbindung an routes (`SiteAdmin`, `src/Seo`), MCP-Werkzeuge ziehen um und docken über die Erweiterungs-API an; fluid.klxm.de auf NativeCSS | offen |
 | **2b Minimal-Kit und kleine Demo** | Minimal-Kit und kleine Demo in fluid (siehe Pakete); `fluid:demo` ohne fluid_plus nutzt sie | offen |
 | **3 fluid ohne routes** | übrige Endpunkte (Live, Anwesenheit, Rechtstexte) auf `AsApiFunction`, Adressen nur über den Core, Provider für Websites und Domains; `require klxm/routes` und `conflict yrewrite` raus aus fluid; Test mit yrewrite | offen |
-| **4 vector_maps** | REDAXO-6-Fassung, nimmt `src/Maps` auf | offen |
+| **4 maps** | REDAXO-6-Fassung von vector_maps als `klxm/maps`, nimmt `src/Maps` auf | läuft (Dezember 2026) |
 | **5 MCP** | nach dem Token-PR an yakamara/api: Werkzeuge als `#[McpTool]` in fluid_plus, eigener Server fällt weg | wartet auf Yakamara |
 | **6 Aufräumen** | Sprachdateien ausdünnen, Doku, Weg zu 1.0 | offen |
 
@@ -285,7 +285,7 @@ fluid_plus). Bis auf den Wechsel zu NativeCSS muss die Demo danach aussehen wie 
 | `src/Chart` | fluid_plus ✓ (beta.27) |
 | `src/Seo`, `SiteAdmin`, Domainwechsel, SSO | fluid_plus (Anbindung an routes) |
 | `src/Mcp` | fluid_plus |
-| `src/Maps` | vector_maps |
+| `src/Maps` | maps (`klxm/maps`); in fluid bleibt `src/Geo.php` |
 | `VideoLinks` | bis consent_kit in fluid_plus |
 | Demo-Inhalte, `DemoCommand --set=redaxo6` | fluid_demo |
 

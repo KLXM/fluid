@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.60 – 2026-12-11
+
+- **Karten ausgelagert in das neue AddOn [maps](https://github.com/KLXM/maps)** (`klxm/maps`, REDAXO-6-Fassung von vector_maps). fluid hat keinen eigenen Karten-Block, Proxy (`/proxy/*`) und MapLibre mehr (`src/Maps`, `assets/vendor/maplibre`, `css/map.css`, `js/map.mjs` entfallen).
+- Feldtyp `geo` („Breite, Länge“): Mit maps öffnet „Karte wählen“ den Picker (Karte mit Suche), „Aus Adresse ermitteln“ sucht über maps. Im Backend wird das Feld zum Picker-Feld von maps. Ohne maps ist es ein einfaches Textfeld.
+- Neu `Klxm\Fluid\Geo` (`parse()`, `format()`, `site()`, `siteAddress()`, `geocode()`, `maps()`) statt `Klxm\Fluid\Maps\Maps`. Der Standort der Website steht weiter im schema.org-Knoten der Organisation.
+- `#[AsFluidBlock(requires: …)]` nimmt jetzt jeden AddOn-Namen (z. B. `'maps'`): Fehlt das AddOn, steht das Element nicht in der Auswahl.
+- **Bruch:** Eigener Code mit `Klxm\Fluid\Maps\Maps` stellt auf `Klxm\Fluid\Geo` bzw. `Klxm\Maps\Maps` um.
+
 ## 1.0.0-beta.59 – 2026-12-11
 
 - Angepasst an REDAXO-Core #6853 (Aktionen im Slice-Kopf): Verdoppeln, Kopieren, Ausschneiden und Einfügen darunter stehen jetzt im Menü „…“ des Cores, das eigene Menü „⋯“ entfällt. Blöcke in Layout-Spalten zeigen Bearbeiten als Symbol, Löschen liegt dort im Menü.

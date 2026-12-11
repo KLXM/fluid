@@ -196,9 +196,9 @@ final class FluidAddon extends Addon
         }
         unset($mime);
 
-        // Endpoints (live, presence, map proxy, calendar files, legal texts): Http\Endpoints (#[AsFluidEndpoint]).
+        // Endpoints (live, presence, calendar files, legal texts): Http\Endpoints (#[AsFluidEndpoint]).
         // Addresses, domains, SEO fields, sitemap.xml and robots.txt: yrewrite.
-        Maps\Maps::boot();
+        Geo::boot();                // location of the website in schema.org (maps: klxm/maps)
         Data\Knowledge::boot();      // Wissensbereich: schema.org
         if (class_exists(\Yakamara\YForm\Table\Table::class)) {
             Data\RecordVersions::boot();   // versions of records with blocks or status

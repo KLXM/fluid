@@ -51,7 +51,8 @@
         "klxm/nav": "Navigation, hiding pages from the menu in the page tree and records in the menu",
         "yakamara/yform": "Forms, data lists, inbox and the field for fluid blocks (YForm 6)",
         "klxm/image_editor": "Crop, rotate and focus images on the website",
-        "klxm/video_editor": "Videos: web versions, posters, subtitles and transcript"
+        "klxm/video_editor": "Videos: web versions, posters, subtitles and transcript",
+        "klxm/maps": "Map picker and address search for the field type geo; maps in kits"
     },
     "autoload": {
         "psr-4": {
