@@ -5,10 +5,9 @@
  */
 (() => {
   /*
-   * Menu „⋯“ on every fluid block (core header): duplicate, copy, cut, paste below – clipboard
-   * as on the website (localStorage „fluid-clipboard“, also across pages). Cut deletes the original only
-   * after pasting (Backend\BlockOpsApi). Column blocks: floating bar with title tab, „Bearbeiten“ and „⋯“ –
-   * move arrows stay visible, core status and delete are in the menu (moved, confirmation via data-confirm as before).
+   * Actions of a fluid block in the core's menu of further actions (Backend\SliceGrid::compactMenu): duplicate,
+   * copy, cut, paste below – clipboard as on the website (localStorage „fluid-clipboard“, also across pages). Cut
+   * deletes the original only after pasting (Backend\BlockOpsApi). Column blocks: floating bar with title tab.
    */
   const CLIP = 'fluid-clipboard';
   const clip = () => { try { return JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch { return null; } };
@@ -22,20 +21,12 @@
     clearTimeout(t.timer);
     t.timer = setTimeout(() => { t.hidden = true; }, 3500);
   };
-  const item = (label, op) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'menuitem');
-    b.dataset.fluidOp = op;
-    b.innerHTML = '<span class="fluid-be-menu__label"></span>';
-    b.firstChild.textContent = label;
-    return b;
-  };
   const refreshPaste = () => {
     const c = clip();
     document.querySelectorAll('[data-fluid-op="paste"]').forEach((b) => {
       b.disabled = !c;
-      b.firstChild.textContent = c ? `${c.cut ? 'Verschieben hierher' : 'Einfügen darunter'}: „${c.label}“` : 'Einfügen darunter';
+      b.dataset.label ??= b.textContent.trim();
+      b.textContent = c ? `${c.cut ? 'Verschieben hierher' : b.dataset.label}: „${c.label}“` : b.dataset.label;
     });
   };
   const doOp = async (op, slice) => {
@@ -51,7 +42,7 @@
         if (op === 'cut') entry.cut = { article: +p.get('article_id'), language: +p.get('language'), slice: +slice };
         localStorage.setItem(CLIP, JSON.stringify(entry));
         refreshPaste();
-        toast(op === 'cut' ? `„${d.label}“ ausgeschnitten – an der neuen Stelle über ⋯ → Verschieben hierher.` : `„${d.label}“ kopiert – über ⋯ → Einfügen darunter, auch auf einer anderen Seite oder auf der Website.`);
+        toast(op === 'cut' ? `„${d.label}“ ausgeschnitten – an der neuen Stelle über … → Verschieben hierher.` : `„${d.label}“ kopiert – über … → Einfügen darunter, auch auf einer anderen Seite oder auf der Website.`);
       } catch { toast('Kopieren hat nicht geklappt.', true); }
       return;
     }
@@ -74,105 +65,13 @@
   };
 
   const bars = () => {
-    let n = 0;
     document.querySelectorAll('.rex-slice-output > .rex-section > .rex-section-header').forEach((h) => {
-      if (h.dataset.fluidBar) return;
-      const dup = h.querySelector('[data-fluid-op="duplicate"]');
-      if (!dup) return;   // not a fluid block
-      h.dataset.fluidBar = '1';
-      const slice = dup.dataset.slice;
-      const inCol = !!h.closest('.fluid-be-list');
-      const opts = h.querySelector('.rex-section-options');
-      const all = [...opts.querySelectorAll('a[href], button')];
-      const edit = all.find((a) => /[?&]function=edit/.test(a.getAttribute('href') || ''));
-      const id = 'fluid-be-m' + (++n) + '-' + slice;
-      const more = document.createElement('button');
-      more.type = 'button';
-      more.className = 'fluid-be-more';
-      more.setAttribute('aria-haspopup', 'menu');
-      more.setAttribute('aria-expanded', 'false');
-      more.setAttribute('aria-controls', id);
-      more.title = 'Weitere Aktionen';
-      more.innerHTML = '<span aria-hidden="true">⋯</span><span class="rex-u-visually-hidden">Weitere Aktionen</span>';
-      const list = document.createElement('div');
-      list.className = 'fluid-be-menu';
-      list.id = id;
-      list.setAttribute('role', 'menu');
-      list.hidden = true;
-      const asItem = (a) => {
-        a.setAttribute('role', 'menuitem');
-        const hidden = a.querySelector('.rex-u-visually-hidden');
-        if (hidden) {
-          hidden.classList.replace('rex-u-visually-hidden', 'fluid-be-menu__label');
-          hidden.textContent = hidden.textContent.trim().replace(/^Modul .*? (Nach (oben|unten) verschieben)$/, '$1');
-        }
-        a.removeAttribute('title');
-        return a;
-      };
-      // clipboard group
-      dup.closest('.rex-button-group')?.remove();
-      list.append(asItem(dup), item('Kopieren', 'copy'), item('Ausschneiden', 'cut'), item('Einfügen darunter', 'paste'));
-      if (inCol && edit) {
-        // column block: remaining core buttons into the menu
-        // move stays visible (often needed), status and delete into the menu
-        const arrows = all.filter((a) => a.querySelector('.rex-icon-up, .rex-icon-down'));
-        const rest = all.filter((a) => a !== edit && a !== dup && !arrows.includes(a));
-        if (rest.length) {
-          const sep = document.createElement('hr');
-          sep.className = 'fluid-be-menu__sep';
-          list.append(sep, ...rest.map(asItem));
-        }
-        const wrap = document.createElement('div');
-        wrap.className = 'fluid-be-acts';
-        edit.classList.add('fluid-be-edit');
-        const move = document.createElement('div');
-        move.className = 'fluid-be-move';
-        move.append(...arrows);
-        wrap.append(edit, move, more, list);
-        opts.replaceWith(wrap);
-        h.classList.add('fluid-be-bar');
-      } else {
-        const wrap = document.createElement('div');
-        wrap.className = 'fluid-be-acts fluid-be-acts--inline';
-        wrap.append(more, list);
-        opts.append(wrap);
-      }
-      const close = () => { list.hidden = true; more.setAttribute('aria-expanded', 'false'); };
-      more.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const open = list.hidden;
-        document.querySelectorAll('.fluid-be-menu:not([hidden])').forEach((m) => { m.hidden = true; });
-        refreshPaste();
-        list.hidden = !open;
-        more.setAttribute('aria-expanded', String(open));
-        if (open) list.querySelector('[role=menuitem]:not([disabled])')?.focus();
-      });
-      list.addEventListener('click', (e) => {
-        const b = e.target.closest('button[data-fluid-op]');
-        if (!b) return;
-        close();
-        doOp(b.dataset.fluidOp, slice);
-      });
-      list.addEventListener('keydown', (e) => {
-        const items = [...list.querySelectorAll('[role=menuitem]:not([disabled])')];
-        const i = items.indexOf(document.activeElement);
-        if (e.key === 'Escape') { e.preventDefault(); close(); more.focus(); }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
-      });
-      // close when focus leaves the block – not during a click in the menu (Safari does not focus buttons on
-      // click, relatedTarget is then empty and the menu would close before the click)
-      let pressing = false;
-      more.parentElement.addEventListener('pointerdown', () => { pressing = true; });
-      document.addEventListener('pointerup', () => { setTimeout(() => { pressing = false; }, 0); });
-      h.closest('.rex-slice-output').addEventListener('focusout', (e) => {
-        if (pressing || h.contains(e.relatedTarget)) return;
-        close();
-      });
+      if (h.closest('.fluid-be-list') && h.querySelector('[data-fluid-op]')) h.classList.add('fluid-be-bar');
     });
     document.addEventListener('click', (e) => {
-      if (e.target.closest?.('.fluid-be-acts')) return;
-      document.querySelectorAll('.fluid-be-menu:not([hidden])').forEach((m) => { m.hidden = true; m.previousElementSibling?.setAttribute('aria-expanded', 'false'); });
+      const b = e.target.closest?.('button[data-fluid-op]');
+      if (!b || b.disabled) return;
+      doOp(b.dataset.fluidOp, b.dataset.slice);
     });
     addEventListener('storage', (e) => { if (e.key === CLIP) refreshPaste(); });   // copied in another tab
     refreshPaste();

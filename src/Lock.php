@@ -12,6 +12,7 @@ use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Component\StatusToggle;
 
 use function array_key_exists;
 use function in_array;
@@ -142,9 +143,10 @@ final class Lock
             if (null === $row || !self::locked(BlockModule::stored((string) $row['data'])['tunes'])) {
                 return;
             }
-            $ep->menuEditAction = [];
-            $ep->menuDeleteAction = [];
-            $ep->menuStatusAction = [];
+            // locked: no editing, deleting or switching; the state stays visible
+            $ep->editAction = null;
+            $ep->deleteAction = null;
+            $ep->status = null === $ep->status ? null : new StatusToggle($ep->status->label, $ep->status->on);
         });
     }
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.59 – 2026-12-11
+
+- Angepasst an REDAXO-Core #6853 (Aktionen im Slice-Kopf): Verdoppeln, Kopieren, Ausschneiden und Einfügen darunter stehen jetzt im Menü „…“ des Cores, das eigene Menü „⋯“ entfällt. Blöcke in Layout-Spalten zeigen Bearbeiten als Symbol, Löschen liegt dort im Menü.
+- Gesperrte Blöcke zeigen ihren Status weiter an, lassen sich aber nicht umschalten; Bearbeiten und Löschen fehlen wie bisher.
+- Verlangt REDAXO-Core 6.x ab #6853 (10.12.2026).
+
 ## 1.0.0-beta.58 – 2026-12-08
 
 - Backend: Hilfe und Entwickler-Referenz sind getrennte Reiter („Hilfe“, „Entwickler“), jeweils mit Inhaltsverzeichnis. Links zwischen beiden Dokumenten öffnen den passenden Reiter.
