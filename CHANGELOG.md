@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta.61 – 2026-12-12
 
 - **Arbeitsversion über den Core** (REDAXO-Core #6852, „Artikel in der Arbeitsversion bearbeiten und als Ganzes veröffentlichen“): Veröffentlichen und Verwerfen nutzen `ArticleRevision::publish()` / `discard()` des Cores. Veröffentlichte Blöcke behalten dabei ihre ID, und der Core kennt die Seiten mit unveröffentlichten Änderungen (Liste im Backend, `ArticleRevision::findChanged()`).
 - Bearbeiten auf der Website startet die Arbeitsversion mit dem Live-Stand (`ArticleRevision::prepare()`), wie die Inhaltsseite im Backend. Vorher konnte eine leere Arbeitsversion beim Veröffentlichen die Live-Blöcke ersetzen.
