@@ -40,7 +40,9 @@ final class Versions
 
     /** History types → lang keys of their labels */
     public const array TYPES = ['fluid_save' => 'fluid_versions_saved', 'fluid_published' => 'fluid_versions_published', 'fluid_publish' => 'fluid_versions_before_publish',
-        'fluid_restore' => 'fluid_versions_before_restore', 'fluid_discard' => 'fluid_versions_before_discard'];
+        'fluid_restore' => 'fluid_versions_before_restore', 'fluid_discard' => 'fluid_versions_before_discard',
+        // saved by the core (ArticleRevision): before publishing, discarding and restoring the working version
+        'work_to_live' => 'fluid_versions_before_publish', 'work_discard' => 'fluid_versions_before_discard', 'work_restore' => 'fluid_versions_before_restore'];
 
     // ------------------------------------------------------------------ versions view (like KLXM Studio: timeline, preview, comparison)
 
@@ -50,7 +52,7 @@ final class Versions
     private const int MERGE = 120;
 
     /** Columns that make up the content of a block (for comparing states and checking them for equality) */
-    private const array META = ['id', 'slice_id', 'article_id', 'language_id', 'revision', 'priority', 'createdate', 'updatedate', 'createuser', 'updateuser', 'history_type', 'history_date', 'history_user'];
+    private const array META = ['id', 'slice_id', 'article_id', 'language_id', 'revision', 'priority', 'createdate', 'updatedate', 'createuser', 'updateuser', 'history_type', 'history_date', 'history_user', 'live_id'];
 
     /** @var array{revision: int, date: ?string}|null state shown by the current request */
     public static ?array $preview = null;
@@ -59,18 +61,22 @@ final class Versions
     public static array $marks = [];
 
     /**
-     * Publish: make the working version live ($copy), archive the state that goes live – and clear the intermediate
-     * states of the working version. The previous live version is saved first if it is not yet in the archive.
-     *
-     * @param callable(): void $copy copies the working version into the live version
+     * Publish: the core makes the working version live (ArticleRevision::publish) and clears the intermediate states of
+     * the working version. With the history of the core it also saves the previous live version (work_to_live);
+     * without it fluid archives the previous state and the one that goes live.
      */
-    public static function publish(int $articleId, int $languageId, callable $copy): void
+    public static function publish(int $articleId, int $languageId): void
     {
+        if (true === Core::getConfig('article_history', false)) {
+            ArticleRevision::publish($articleId, $languageId);
+
+            return;
+        }
         if (!self::archived($articleId, $languageId)) {
             // one second earlier: the history tells states apart only by their timestamp
             self::snapshot($articleId, $languageId, ArticleRevision::LIVE, 'fluid_publish', date(Sql::FORMAT_DATETIME, time() - 1));
         }
-        $copy();
+        ArticleRevision::publish($articleId, $languageId);
         // one state per publish – unless it went live unchanged (then it is already in the archive)
         if (!self::archived($articleId, $languageId)) {
             self::snapshot($articleId, $languageId, ArticleRevision::LIVE, 'fluid_published');
@@ -177,15 +183,27 @@ final class Versions
         self::snapshot($articleId, $languageId, $target, 'fluid_restore');
         $sql->setQuery('DELETE FROM rex_article_slice WHERE article_id = ? AND language_id = ? AND revision = ?', [$articleId, $languageId, $target]);
         $cols = array_map(static fn ($c) => $c->name, Table::get('rex_article_slice')->getColumns());
+        // slices of the working version keep their live counterpart (live_id), as far as it still exists – then
+        // publishing updates the live slices in place instead of replacing them
+        $live = [];
+        if (ArticleRevision::WORK === $target) {
+            foreach ($sql->getArray('SELECT id FROM rex_article_slice WHERE article_id = ? AND language_id = ? AND revision = ?', [$articleId, $languageId, ArticleRevision::LIVE]) as $r) {
+                $live[(int) $r['id']] = true;
+            }
+        }
         foreach ($rows as $row) {
             if (0 === (int) $row['slice_id']) {
                 continue;   // marker „empty page“
             }
             $ins = Sql::factory()->setTable('rex_article_slice');
             foreach ($cols as $c) {
-                if ('id' !== $c && array_key_exists($c, $row)) {
+                if ('id' !== $c && 'live_id' !== $c && array_key_exists($c, $row)) {
                     $ins->setValue($c, $row[$c]);
                 }
+            }
+            if (in_array('live_id', $cols, true)) {
+                $liveId = ArticleRevision::LIVE === $fromRevision ? (int) $row['slice_id'] : (int) ($row['live_id'] ?? 0);
+                $ins->setValue('live_id', ArticleRevision::WORK === $target && isset($live[$liveId]) ? $liveId : null);
             }
             $ins->setValue('revision', $target)->insert();
             if ($slice = ArticleSlice::getArticleSliceById((int) $ins->getLastId(), $languageId, $target)) {
@@ -193,6 +211,7 @@ final class Versions
             }
         }
         ArticleCache::delete($articleId, $languageId);
+        FluidAddon::contentChanged($articleId, $languageId, 'fluid_restore');
     }
 
     /** @return array{revision: int, date: ?string}|null */
@@ -365,12 +384,7 @@ final class Versions
 
     private static function hasChanges(Article $article): bool
     {
-        $sig = static fn (int $rev): string => md5((string) json_encode(array_map(
-            static fn (array $r) => array_diff_key($r, array_flip(self::META)),
-            Sql::factory()->getArray('SELECT * FROM rex_article_slice WHERE article_id = ? AND language_id = ? AND revision = ? ORDER BY content_section_id, priority', [$article->id, $article->languageId, $rev]),
-        )));
-
-        return $sig(ArticleRevision::WORK) !== $sig(ArticleRevision::LIVE);
+        return ArticleRevision::hasChanges($article->id, $article->languageId);
     }
 
     /** Time values of a state: day (timeline group), time, ago, at, ts, hm (clock), dm (calendar sheet) */

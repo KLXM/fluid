@@ -11,6 +11,7 @@ use Redaxo\Core\Addon\OwnedSchema;
 use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\Backend\MainPage;
 use Redaxo\Core\Backend\Page;
+use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\ArticleSliceHistory;
 use Redaxo\Core\Content\ExtensionPoint\ArticleContentRendering;
@@ -256,6 +257,7 @@ final class FluidAddon extends Addon
             $article = $ep->content;
             $article->eval = true;
             $article->sliceRevision = self::revision();
+            self::prepare($article->articleId, $article->languageId);
         });
 
         // Versions: preview of a revision (?fluid_version=…) – only with permission for the page, without toolbar, never cached
@@ -315,6 +317,28 @@ final class FluidAddon extends Addon
 
             return Toolbar::inject($html);
         }, ExtensionLevel::Late);
+    }
+
+    /**
+     * Starts the working version with the live content before it is edited on the website, like the content page of
+     * the backend does (only when the working version is edited).
+     */
+    public static function prepare(int $articleId, int $languageId): void
+    {
+        if (ArticleRevision::WORK === self::revision()) {
+            ArticleRevision::prepare($articleId, $languageId);
+        }
+    }
+
+    /**
+     * Slices changed without the ContentHandler (order, restored states): tell the core, which keeps its state of
+     * the working version up to date (unpublished changes), and other addons.
+     */
+    public static function contentChanged(int $articleId, int $languageId, string $action): void
+    {
+        if (null !== $article = Article::get($articleId, $languageId)) {
+            Extension::dispatch(new ArticleContentUpdated($article, $action));
+        }
     }
 
     /** Revision edited on the website: working version if enabled – otherwise live */

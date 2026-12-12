@@ -60,6 +60,7 @@ final class BlockOps
             $upd->setQuery('UPDATE rex_article_slice SET priority = ? WHERE id = ?', [++$prio, $id]);
         }
         ArticleCache::delete($article->id, $article->languageId);
+        FluidAddon::contentChanged($article->id, $article->languageId, 'fluid_order');
     }
 
     /**
@@ -77,6 +78,7 @@ final class BlockOps
         foreach ($ids as $i => $id) {
             $sql->setQuery('UPDATE rex_article_slice SET priority = ? WHERE id = ?', [$i + 1, $id]);
         }
+        FluidAddon::contentChanged($slice->articleId, $slice->languageId, 'fluid_order');
     }
 
     /** Drags a block (top level) before another; $before = 0 → to the end */

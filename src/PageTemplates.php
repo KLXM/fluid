@@ -98,7 +98,7 @@ final class PageTemplates
         $work = FluidAddon::revision();
         ContentHandler::copyContent($fromId, $toId, $languageId, $languageId, $work);
         if (ArticleRevision::LIVE !== $work) {
-            ArticleRevision::copyContent($toId, $languageId, $work, ArticleRevision::LIVE);
+            ArticleRevision::publish($toId, $languageId);
         }
         ArticleCache::delete($toId, $languageId);
     }

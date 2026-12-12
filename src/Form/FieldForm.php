@@ -311,7 +311,7 @@ final class FieldForm
                 . ('' !== $help ? '<p class="rex-field-note" id="' . $id . '-note">' . escape($help) . '</p>' : '');
         }
         if ('repeater' === $type || 'hotspots' === $type) {
-            return '<fieldset class="' . ($backend ? 'rex-field" data-layout="vertical' : 'blocks-form__repeater') . '"><legend class="rex-field-label">' . escape($label) . '</legend>' . $input
+            return '<fieldset class="' . ($backend ? 'rex-field' : 'blocks-form__repeater') . '"><legend class="rex-field-label">' . escape($label) . '</legend>' . $input
                 . ('' !== $help ? '<p class="rex-field-note">' . escape($help) . '</p>' : '') . '</fieldset>';
         }
 

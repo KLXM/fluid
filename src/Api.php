@@ -151,6 +151,8 @@ final class Api
         if (null !== $need && !Perm::can($user, $need)) {
             Perm::require($user, $need);
         }
+        // the working version starts with the live content before the first change (core: ArticleRevision::prepare)
+        FluidAddon::prepare($article->id, $article->languageId);
         // Detail view of a record (Data\Detail): blocks like the data list are re-rendered with the entry
         if (($entry = Request::post(Data\Detail::PARAM, 'int', 0)) > 0) {
             Core::getRequest()->query->set(Data\Detail::PARAM, (string) $entry);
@@ -274,16 +276,7 @@ final class Api
         if (ArticleRevision::LIVE === FluidAddon::revision()) {
             return ['draft' => false, 'workVersion' => false];
         }
-        $hash = static function (int $rev) use ($article): string {
-            $rows = Sql::factory()->getArray(
-                'SELECT module, content_section_id, status, data FROM rex_article_slice WHERE article_id = ? AND language_id = ? AND revision = ? ORDER BY content_section_id, priority',
-                [$article->id, $article->languageId, $rev],
-            );
-
-            return md5(json_encode($rows));
-        };
-
-        return ['draft' => $hash(ArticleRevision::LIVE) !== $hash(FluidAddon::revision()), 'workVersion' => true];
+        return ['draft' => ArticleRevision::hasChanges($article->id, $article->languageId), 'workVersion' => true];
     }
 
     /** @return array{html: string, label: string} */
@@ -420,6 +413,7 @@ final class Api
             $upd->setQuery('UPDATE rex_article_slice SET priority = ? WHERE id = ?', [++$prio, $id]);
         }
         ArticleCache::delete($article->id, $article->languageId);
+        FluidAddon::contentChanged($article->id, $article->languageId, 'fluid_order');
 
         return [];
     }
@@ -453,9 +447,8 @@ final class Api
         if (ArticleRevision::LIVE === FluidAddon::revision()) {
             return [];
         }
-        // Going live = state in the archive; intermediate states of the working version are cleared (Versions::publish)
-        Versions::publish($article->id, $article->languageId,
-            static fn () => ArticleRevision::copyContent($article->id, $article->languageId, ArticleRevision::WORK, ArticleRevision::LIVE));
+        // the core publishes the working version as a whole; the archive keeps the states (Versions::publish)
+        Versions::publish($article->id, $article->languageId);
         ArticleCache::delete($article->id, $article->languageId);
         Live::touch('page:' . $article->id);   // live channel of the page (e.g. custom JavaScript of kits)
         Activity::log('publish', $article->id);   // FLUID_CONTENT_CHANGED (e.g. search index)
@@ -468,8 +461,11 @@ final class Api
         if (ArticleRevision::LIVE === FluidAddon::revision()) {
             return [];
         }
-        Versions::snapshot($article->id, $article->languageId, ArticleRevision::WORK, 'fluid_discard');
-        ArticleRevision::copyContent($article->id, $article->languageId, ArticleRevision::LIVE, ArticleRevision::WORK);
+        // with the history of the core, discarding saves the changes itself (work_discard)
+        if (true !== Core::getConfig('article_history', false)) {
+            Versions::snapshot($article->id, $article->languageId, ArticleRevision::WORK, 'fluid_discard');
+        }
+        ArticleRevision::discard($article->id, $article->languageId);
         Activity::log('discard', $article->id);
 
         return ['reload' => true];

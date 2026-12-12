@@ -1,5 +1,14 @@
 # Changelog
 
+## Unveröffentlicht
+
+- **Arbeitsversion über den Core** (REDAXO-Core #6852, „Artikel in der Arbeitsversion bearbeiten und als Ganzes veröffentlichen“): Veröffentlichen und Verwerfen nutzen `ArticleRevision::publish()` / `discard()` des Cores. Veröffentlichte Blöcke behalten dabei ihre ID, und der Core kennt die Seiten mit unveröffentlichten Änderungen (Liste im Backend, `ArticleRevision::findChanged()`).
+- Bearbeiten auf der Website startet die Arbeitsversion mit dem Live-Stand (`ArticleRevision::prepare()`), wie die Inhaltsseite im Backend. Vorher konnte eine leere Arbeitsversion beim Veröffentlichen die Live-Blöcke ersetzen.
+- Versionen: Mit dem Verlauf des Cores (`article_history`) speichert der Core den Stand vor dem Veröffentlichen und vor dem Verwerfen selbst – fluid legt keine doppelten Einträge mehr an. Die Einträge des Cores erscheinen mit denselben Bezeichnungen. Wiederhergestellte Stände behalten die Verbindung zu ihren Live-Blöcken.
+- Reihenfolge ändern und Stände wiederherstellen melden die Änderung an den Core (`ArticleContentUpdated`), damit sein Hinweis auf unveröffentlichte Änderungen stimmt.
+- Formulare im Backend: Beschriftungen stehen im Core jetzt immer über den Feldern (#6871), `data-layout="vertical"` entfällt.
+- **Verlangt** REDAXO-Core 6.x ab #6852 (`ArticleRevision::copyContent()` gibt es nicht mehr).
+
 ## 1.0.0-beta.60 – 2026-12-11
 
 - **Karten ausgelagert in das neue AddOn [maps](https://github.com/KLXM/maps)** (`klxm/maps`, REDAXO-6-Fassung von vector_maps). fluid hat keinen eigenen Karten-Block, Proxy (`/proxy/*`) und MapLibre mehr (`src/Maps`, `assets/vendor/maplibre`, `css/map.css`, `js/map.mjs` entfallen).
