@@ -32,6 +32,7 @@
     "require": {
         "php": "^8.5",
         "redaxo/core": "^6.0@dev",
+        "klxm/fonts": "^1.0@dev",
         "klxm/tiptap": "^1.0@dev"
     },
     "conflict": {

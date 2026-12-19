@@ -2,7 +2,7 @@
 
 **fluid** (`klxm/fluid`, Namensraum `Klxm\Fluid`) ist der Kern für REDAXO 6: Bearbeiten direkt auf der Website,
 Blöcke als Module mit Feld-Attributen, Kit-System, Style-Editor (auch je Seite/Bereich: `Area`), Datensätze für
-YForm-Tabellen. Verlangt `redaxo/core` 6 und `klxm/tiptap`; optional `yakamara/yrewrite` 3 (Adressen, Domains, SEO-Felder), `klxm/nav`,
+YForm-Tabellen. Verlangt `redaxo/core` 6, `klxm/tiptap` und `klxm/fonts` (Schriften, lädt über `klxm/proxy`); optional `yakamara/yrewrite` 3 (Adressen, Domains, SEO-Felder), `klxm/nav`,
 `klxm/meta_extras` und YForm. Kits „NativeCSS“ mit allen Elementen, News, Suche, Diagramme und MCP-Server liegen in
 **fluid_plus** (`Klxm\FluidPlus\…`), das fluid verlangt – fluid kennt fluid_plus nicht. Ohne Kit (`BareKit`) bearbeitet
 fluid die Module und Templates des Projekts. Doku: `README.md`, `docs/entwickler.md`, `docs/erweiterungs-api.md`, `docs/umbau.md`.
@@ -15,7 +15,7 @@ fluid die Module und Templates des Projekts. Doku: `README.md`, `docs/entwickler
 | `src/BlockModule.php`, `Block.php`, `BlockData.php`, `BlockOps.php` | Blöcke: Basis aller Elemente (ein Modul des Cores), Ausgabe, Änderungen |
 | `src/Field/` | Feld-Attribute (gleichnamige Unterklassen der Core-Felder + `RichText`, `Link`, `Icon` …), `AsFluidBlock`, `VisibleIf`, `Design`, `BlockSchema` |
 | `src/Kit.php`, `AsFluidKit.php`, `BareKit.php`, `KitHead.php` | Kits: Anmeldung, Vererbung (`Kit::DEFAULT` = `native`), Seitenkopf |
-| `src/Design.php`, `src/Area.php` | Style-Editor; eigener Stil je Seite oder Bereich (Konfiguration `areas`) |
+| `src/Design.php`, `src/Area.php`, `src/KitFonts.php` | Style-Editor; eigener Stil je Seite oder Bereich (Konfiguration `areas`); Schriften der Kits für klxm/fonts |
 | `src/Data/` | YForm-Anbindung: `YFormBridge`, Feld `FluidBlocks`, Datensätze (`RecordApi`, `FluidStatus`, `RecordVersions`), Postfach |
 | `src/Extension/` | Erweiterungs-API für andere AddOns: `#[AsFluidApi]`, `#[AsFluidDialog]`, `#[AsFluidPanel]`, `#[AsFluidSelfTest]` |
 | `src/Console/` | `fluid:kit:create`, `fluid:selftest`, `fluid:demo`, `fluid:upgrade:defaults`, `fluid:upgrade:slices` |

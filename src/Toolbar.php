@@ -3,11 +3,12 @@
 namespace Klxm\Fluid;
 
 use Klxm\Fluid\Extension\Dialogs;
-use Redaxo\Core\ApiFunction\ApiFunction;
 use Klxm\Fluid\Media\ImageEffect;
 use Klxm\Fluid\Media\ImageFit;
+use Klxm\Maps\Maps;
 use Klxm\Tiptap\Tiptap;
 use Klxm\Tiptap\TiptapAddon;
+use Redaxo\Core\ApiFunction\ApiFunction;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\Category;
@@ -117,6 +118,8 @@ final class Toolbar
             // Design: admins save; guests (e.g. demo) only preview in their own browser – the API rejects saving
             'design' => $user->admin || $guest ? self::designSchema($article) : null,
             'designSave' => $user->admin && !$guest,
+            // search and install fonts of the catalog in the style editor (klxm/fonts)
+            'fontsManage' => $user->admin && !$guest,
             // Language of the interface and the texts of the editor script (lang files, keys fluid_js_*)
             'locale' => I18n::getLocale(),
             // order of the block groups in the picker (labels in the editor's language)
@@ -174,7 +177,7 @@ final class Toolbar
             // TipTap: loader, plugins (fluid: tiptap-fluid.js) and profiles – before editor.js, which uses RexTiptap
             . Tiptap::assets(true)
             // klxm/maps: picker for the field type „geo“ (window.VectorMaps.openPicker, editor.js)
-            . (Geo::maps() ? \Klxm\Maps\Maps::assets() : '')
+            . (Geo::maps() ? Maps::assets() : '')
             . '<script src="' . escape($addon->getAssetsUrl('editor/editor.js') . '?v=' . self::version('editor/editor.js')) . '" defer></script>'
             . (null !== ($config['presence'] ?? null) ? '<script type="module" src="' . escape((string) $config['presence']['js']) . '"></script>' : '');
 

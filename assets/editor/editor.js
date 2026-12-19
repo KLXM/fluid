@@ -578,6 +578,17 @@
       } else if (tk.type === 'choice' || tk.type === 'font') {
         const opts = tk.type === 'font' ? Object.fromEntries(Object.entries(D.fonts).map(([k, f]) => [k, f.label])) : tk.options;
         input = `<select class="form-control" id="${id}" data-token="${esc(tk.name)}">${Object.entries(opts || {}).map(([k, l]) => `<option value="${esc(k)}"${String(v) === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+        // fonts of the Google Fonts catalog: search and install on the server (klxm/fonts), then selectable here
+        if (tk.type === 'font' && cfg.fontsManage) {
+          input += `<button type="button" class="btn dfont__find" data-font-find="${esc(tk.name)}" aria-expanded="false">${et('font_find')}</button>`
+            + `<div class="dfont" data-font-panel="${esc(tk.name)}" hidden><input type="search" class="form-control" data-font-q placeholder="${et('font_find_placeholder')}" aria-label="${et('font_find')}">`
+            + `<select class="form-control" data-font-filter="category" aria-label="${et('font_category')}">`
+            + ['', 'sans-serif', 'serif', 'display', 'handwriting', 'monospace'].map((c) => `<option value="${c}">${et('font_category_' + (c || 'all').replace('-', '_'))}</option>`).join('') + '</select>'
+            + `<span class="dfont__filters"><label class="blocks-form__check"><input type="checkbox" data-font-filter="variable"> ${et('font_filter_variable')}</label>`
+            + `<label class="blocks-form__check"><input type="checkbox" data-font-filter="italic"> ${et('font_filter_italic')}</label></span>`
+            + `<input type="text" class="form-control" data-font-sample placeholder="${et('font_sample')}" aria-label="${et('font_sample')}">`
+            + `<label class="blocks-form__check"><input type="checkbox" data-font-italic> ${et('font_italic')}</label><div class="dfont__hits" data-font-hits aria-live="polite"></div></div>`;
+        }
       } else if (tk.type === 'bool') {
         return `<div class="dfield"><label class="blocks-form__check"><input type="checkbox" data-token="${esc(tk.name)}"${v ? ' checked' : ''}> ${esc(tk.label)}</label>${help}</div>`;
       }
@@ -623,6 +634,83 @@
       logos = { logo: cur.logo || '', logo_dark: cur.logo_dark || '' };
       redraw();
       preview();
+    });
+    // ---- fonts of the catalog (klxm/fonts): search, install, choose
+    let fontTimer = 0;
+    let fontSeq = 0;
+    const fontSearch = async (panel) => {
+      const my = ++fontSeq;
+      const hits = panel.querySelector('[data-font-hits]');
+      const q = panel.querySelector('[data-font-q]').value.trim();
+      hits.textContent = t('font_searching');
+      const flt = (k) => panel.querySelector(`[data-font-filter="${k}"]`);
+      try {
+        const res = await api('fonts_search', { q, category: flt('category').value, variable: flt('variable').checked ? 1 : 0, italic: flt('italic').checked ? 1 : 0 });
+        if (my !== fontSeq) return;   // a newer search is under way
+        hits.innerHTML = res.hits.length
+          ? '<ul>' + res.hits.map((f) => `<li><button type="button" class="dfont__hit" data-font-install="${esc(f.id)}" data-italic="${f.italic ? 1 : 0}">`
+            + `<span class="dfont__sample" data-font-preview="${esc(f.preview)}" data-font-id="${esc(f.id)}"></span>`
+            + `<strong>${esc(f.family)}</strong> <small>${et('font_category_' + f.category.replace('-', '_'))}${f.variable ? ' · ' + et('font_variable') : ''}${f.installed ? ' · ' + et('font_installed') : ''}</small></button></li>`).join('') + '</ul>'
+          : `<p>${et('font_none')}</p>`;
+        fontSamples(panel);
+      } catch (err) { hits.textContent = err.message; }
+    };
+    // live preview: sample file of each hit from the own server, loaded when visible (FontFace, no inline CSS)
+    const fontFaces = new Map();
+    const fontSamples = (panel) => {
+      const text = panel.querySelector('[data-font-sample]').value.trim() || t('font_sample_default');
+      const els = panel.querySelectorAll('[data-font-preview]');
+      const show = (el) => {
+        const url = el.dataset.fontPreview;
+        const family = 'fluid-font-preview-' + el.dataset.fontId;
+        if (!fontFaces.has(url)) fontFaces.set(url, new FontFace(family, `url("${url}")`).load().then((f) => { document.fonts.add(f); return true; }).catch(() => false));
+        fontFaces.get(url).then((ok) => { if (ok) el.style.fontFamily = `"${family}", system-ui, sans-serif`; });
+      };
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } }), { root: panel.querySelector('[data-font-hits]') });
+      els.forEach((el) => { el.textContent = text; io.observe(el); });
+    };
+    body.addEventListener('change', (e) => {
+      const panel = e.target.closest('[data-font-panel]');
+      if (panel && e.target.matches('[data-font-filter]')) fontSearch(panel);
+    });
+    body.addEventListener('input', (e) => {
+      const panel = e.target.closest('[data-font-panel]');
+      if (panel && e.target.matches('[data-font-sample]')) {
+        const text = e.target.value.trim() || t('font_sample_default');
+        panel.querySelectorAll('[data-font-preview]').forEach((el) => (el.textContent = text));
+        return;
+      }
+      if (!panel || !e.target.matches('[data-font-q]')) return;
+      clearTimeout(fontTimer);
+      fontTimer = setTimeout(() => fontSearch(panel), 300);
+    });
+    body.addEventListener('click', async (e) => {
+      const find = e.target.closest('[data-font-find]');
+      if (find) {
+        const panel = body.querySelector(`[data-font-panel="${CSS.escape(find.dataset.fontFind)}"]`);
+        panel.hidden = !panel.hidden;
+        find.setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden) { panel.querySelector('[data-font-q]').focus(); if (!panel.querySelector('[data-font-hits]').children.length) fontSearch(panel); }
+        return;
+      }
+      const inst = e.target.closest('[data-font-install]');
+      if (!inst) return;
+      const panel = inst.closest('[data-font-panel]');
+      const token = panel.dataset.fontPanel;
+      const italic = panel.querySelector('[data-font-italic]').checked && inst.dataset.italic === '1';
+      inst.disabled = true;
+      inst.insertAdjacentText('beforeend', ' – ' + t('font_loading'));
+      try {
+        const res = await api('fonts_install', { id: inst.dataset.fontInstall, italic: italic ? 1 : 0 });
+        D.fonts[res.key] = res.font;
+        values[token] = res.key;
+        redraw();
+        preview();
+        say(res.message);
+      } catch (err) {
+        inst.disabled = false;
+        say(err.message, true);
+      }
     });
     body.addEventListener('click', async (e) => {
       const pick = e.target.closest('[data-logo-pick]');

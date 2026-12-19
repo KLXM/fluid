@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid;
 
+use Klxm\Fonts\Fonts;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
@@ -19,7 +20,8 @@ use function Redaxo\Core\View\escape;
  *
  * Token types: color (#RRGGBB, optional dark value "name@dark"), range (number + unit), choice (options; 'values' → variable,
  * 'class' → class on <html>), bool ('class' or variable 1/0), font (key from 'fonts' → font stack).
- * Fonts with 'fontsource' => id are self-hosted under assets/fonts/{id}/font.css (OFL, see LICENSE.txt per font).
+ * Fonts with 'fontsource' => id are installed on demand and self-hosted under assets/fonts/{id}/ by klxm/fonts ({@see KitFonts});
+ * 'always' => true links a font on every page (the kit's CSS uses it without a token).
  *
  * Stored in the addon's configuration ("design.{kit}"), output as file assets/fluid-design/design-{kit}-{hash}.css.
  * A page or category can have its own values ({@see Area}) – they replace the website's values there
@@ -61,15 +63,35 @@ final class Design
         return $out;
     }
 
-    /** @return array<string, array<string, mixed>> Fonts with 'href' if available self-hosted */
+    /** @return array<string, array<string, mixed>> Fonts the kit declares (design.php → fonts), without installed extras */
+    public function kitFonts(): array
+    {
+        /** @var array<string, array<string, mixed>> */
+        return array_filter((array) ($this->def()['fonts'] ?? []), is_array(...));
+    }
+
+    /**
+     * Fonts for the font tokens: those of the kit ('href' once installed, {@see Fonts}) and further installed fonts
+     * as "installed:{id}" (unless the kit sets 'fonts_extra' => false).
+     *
+     * @return array<string, array<string, mixed>>
+     */
     public function fonts(): array
     {
-        $fonts = (array) ($this->def()['fonts'] ?? []);
+        $fonts = $this->kitFonts();
+        $ids = [];
         foreach ($fonts as $k => $f) {
             $id = (string) ($f['fontsource'] ?? '');
-            if ('' !== $id && is_file(FluidAddon::instance()->getPath('assets/fonts/' . $id . '/font.css'))) {
-                $fonts[$k]['href'] = FluidAddon::instance()->getAssetsUrl('fonts/' . $id . '/font.css');
+            if ('' === $id) {
+                continue;
             }
+            $ids[] = $id;
+            if (null !== Fonts::get($id)) {
+                $fonts[$k]['href'] = Fonts::cssUrl($id);
+            }
+        }
+        if (false !== ($this->def()['fonts_extra'] ?? true)) {
+            $fonts += Fonts::options($ids);
         }
 
         return $fonts;
@@ -248,6 +270,11 @@ final class Design
         foreach ($this->tokens() as $n => $t) {
             if ('font' === ($t['type'] ?? '') && !empty($fonts[$values[$n] ?? '']['href'])) {
                 $out[] = (string) $fonts[$values[$n]]['href'];
+            }
+        }
+        foreach ($fonts as $f) {
+            if (!empty($f['always']) && !empty($f['href'])) {
+                $out[] = (string) $f['href'];
             }
         }
 

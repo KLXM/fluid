@@ -286,6 +286,33 @@ Tokens von NativeCSS (`--ncss-…`) in `assets/css/native.css`.
 sich im gewählten. Eigene Kits erben vom Kit `native` (`parent: 'native'`) und bringen nur mit, was sie ändern –
 alle Blöcke sind also immer da, und Updates von fluid_plus kommen beim abgeleiteten Kit mit an.
 
+### Schriften der Kits
+
+Kits bringen **keine Schriftdateien** mit, sie nennen ihre Schriften in `design.php` unter `fonts`. Geladen werden sie
+von [klxm/fonts](https://github.com/KLXM/fonts), wenn sie gebraucht werden – aus der Google-Fonts-Sammlung über den
+Proxy, danach von der eigenen Domain (`assets/fonts/{id}/`):
+
+```php
+'fonts' => [
+    'inter' => ['label' => 'Inter', 'stack' => 'Inter,ui-sans-serif,system-ui,sans-serif', 'fontsource' => 'inter'],
+    'fraunces' => ['label' => 'Fraunces', 'stack' => 'Fraunces,ui-serif,Georgia,serif', 'fontsource' => 'fraunces',
+        'styles' => ['normal', 'italic'], 'axis' => 'opsz'],
+    'lato' => ['label' => 'Lato', 'stack' => 'Lato,ui-sans-serif,sans-serif', 'fontsource' => 'lato',
+        'variable' => false, 'weights' => [300, 400, 700]],
+    // Schrift, die das CSS des Kits ohne Design-Token nutzt: immer installiert und eingebunden
+    'plex-mono' => ['label' => 'IBM Plex Mono', 'stack' => '"IBM Plex Mono",ui-monospace,monospace', 'fontsource' => 'ibm-plex-mono',
+        'variable' => false, 'weights' => [400], 'always' => true],
+],
+```
+
+`Klxm\Fluid\KitFonts` (`#[AsFontUsage('fluid')]`) meldet klxm/fonts, was die Website nutzt: die gewählten Schriften
+der Website und aller Bereiche, die Standardwerte des aktiven Kits und Schriften mit `always`. Installiert wird bei
+`console migrate`, nach dem Wechsel des Kits, in der Vorschau des Style-Editors (nur Admins) und mit `fonts:sync`;
+Seitenaufrufe laden nie etwas nach (bis dahin gilt `stack`). Im Style-Editor finden Admins über „Weitere Schriften
+suchen …“ jede Schrift des Katalogs (Filter, Live-Vorschau) und laden sie mit einem Klick; sie steht dann in allen
+Schrift-Feldern als `installed:{id}`. `'fonts_extra' => false` in `design.php` blendet solche Schriften aus.
+Nicht verwendete Schriften entfernt *System › Schriften* oder `fonts:remove --unused`.
+
 ### Anlegen
 
 ```bash
@@ -1357,7 +1384,7 @@ neuen AddOns melden, Abhängigkeit in `composer.json` eintragen.
 | `src/Data/` | YForm-Anbindung: `YFormBridge`, Formular-Baukasten `BuiltForm`, Feld `FluidBlocks`, `RecordBlocks`, `Detail`, Postfach |
 | `src/Field/` | Felder: gleichnamige Unterklassen der Felder des Cores mit Ergänzungen, Felder nur von fluid (`RichText`, `Link` …), `AsFluidBlock`, `BlockSchema` (Schema für fluid aus den Attributen) |
 | `src/Kit.php`, `src/AsFluidKit.php`, `src/BareKit.php` | Kits: Anmeldung, Auswahl (`Kit::active()`, Standard `Kit::DEFAULT` = `native`), Vererbung, Assets; Betrieb ohne Kit |
-| `assets/` | Editor (`editor/`), Formulare (`form.js`), Text-Editor-Plugin für TipTap (`tiptap-fluid.js`), CSS für Karten und Rechtstexte (`css/`), Schriften, MapLibre |
+| `assets/` | Editor (`editor/`), Formulare (`form.js`), Text-Editor-Plugin für TipTap (`tiptap-fluid.js`), CSS für Karten und Rechtstexte (`css/`), MapLibre |
 
 fluid selbst hat keine Kits. Das Kit „NativeCSS“ liegt in fluid_plus unter `kits/native/`: `src/Module/` (Blockklassen mit
 Feld-Attributen), `views/` (Ausgaben), `kit.php` (Assets, Hintergründe), `design.php` (Design-Tokens, Vorlagen), `functions.php`,

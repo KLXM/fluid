@@ -2,8 +2,9 @@
 
 namespace Klxm\Fluid;
 
-use Klxm\Fluid\Http\AsFluidEndpoint;
 use Klxm\Fluid\Data\NavEntries;
+use Klxm\Fluid\Http\AsFluidEndpoint;
+use Klxm\Fonts\Fonts;
 use Klxm\Nav\ExtensionPoint\NavItemGenerated;
 use Override;
 use Redaxo\Core\Addon\Addon;
@@ -95,6 +96,8 @@ final class FluidAddon extends Addon
         DefaultChanges::run();
         // Design permissions (1.0.0-beta.10): existing roles keep everything (once)
         Perm::migrateRoles();
+        // Fonts the website uses (kits declare them, nothing is bundled) – installed by klxm/fonts
+        Fonts::syncQuietly();
     }
 
     /**

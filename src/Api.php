@@ -4,9 +4,8 @@ namespace Klxm\Fluid;
 
 use Klxm\Fluid\Extension\ApiActions;
 use Klxm\Fluid\Extension\Panels;
-use DateTimeImmutable;
-use InvalidArgumentException;
 use Klxm\Fluid\Media\ImagePlaces;
+use Klxm\Fonts\Fonts;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleCache;
 use Redaxo\Core\Content\ArticleHandler;
@@ -33,19 +32,16 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
 use Throwable;
-use Yakamara\YForm\Table\Table;
-use Yakamara\YForm\Validation\ValidationException;
 use Yakamara\YRewrite\YRewrite;
 
-use function array_key_exists;
 use function count;
 use function in_array;
 use function is_array;
 use function Redaxo\Core\View\escape;
-use function strlen;
 
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
+use const PHP_URL_PATH;
 
 /**
  * Endpoints of the editor on the website: `{page address}?rex-api-call=fluid&fluid_api={action}` (POST, CSRF token
@@ -248,6 +244,8 @@ final class Api
             })(),
             'design' => self::design($article, $user, false),
             'design_save' => self::design($article, $user, true),
+            'fonts_search' => self::fontsSearch($user),
+            'fonts_install' => self::fontsInstall($article, $user),
             'record_field' => Data\RecordInline::save($user, $article),   // Text field of a record in the detail view
             // ordinary REDAXO modules (no fluid blocks) in the sidebar; html null = core form in a frame
             'module_form' => ['html' => ModuleForm::form(self::plainSlice($article, $user))],
@@ -599,6 +597,71 @@ final class Api
         return ['message' => I18n::rawMsg('fluid_api_template_saved'), 'templates' => PageTemplates::all($article->languageId), 'id' => $id];
     }
 
+    /** Kit whose style editor applies to the article (first fluid module the template allows) */
+    private static function designKit(Article $article): Kit
+    {
+        $template = $article->templateKey ? Template::get($article->templateKey) : null;
+        foreach (BlockModule::all() as $key => $m) {
+            if ($template && Template::checkModuleAllowed($template->key, 1, $key)) {
+                return $m::kit();
+            }
+        }
+        self::fail(I18n::rawMsg('fluid_api_design_no_kit'));
+    }
+
+    /**
+     * Style editor: search the Google Fonts catalog (klxm/fonts) – admins only, the server asks the catalog.
+     *
+     * @return array{hits: list<array{id: string, family: string, category: string, italic: bool, variable: bool, installed: bool, preview: string}>}
+     */
+    private static function fontsSearch(User $user): array
+    {
+        if (!$user->admin || Editing::isGuest()) {
+            self::fail(I18n::rawMsg('fluid_api_design_perm'), 403);
+        }
+        $category = Request::post('category', 'string', '');
+        $hits = Fonts::search(mb_substr(Request::post('q', 'string', ''), 0, 60), in_array($category, Fonts::CATEGORIES, true) ? $category : '', 24,
+            ['variable' => Request::post('variable', 'bool', false), 'italic' => Request::post('italic', 'bool', false)]);
+
+        return ['hits' => array_map(static fn (array $f): array => ['id' => $f['id'], 'family' => $f['family'], 'category' => $f['category'],
+            'italic' => in_array('italic', $f['styles'], true), 'variable' => $f['variable'], 'installed' => null !== Fonts::get($f['id']),
+            // live preview: one sample file from the own server (klxm/fonts, admins only)
+            'preview' => Fonts::previewUrl($f['id'], false)], $hits)];
+    }
+
+    /**
+     * Style editor: install a font of the catalog (variable if available, with italic on request) and return it as an
+     * option of the font tokens – the kit's own entry if the kit declares this font, otherwise "installed:{id}".
+     *
+     * @return array{message: string, key: string, font: array{label: string, stack: string}}
+     */
+    private static function fontsInstall(Article $article, User $user): array
+    {
+        if (!$user->admin || Editing::isGuest()) {
+            self::fail(I18n::rawMsg('fluid_api_design_perm'), 403);
+        }
+        $id = Request::post('id', 'string', '');
+        $hit = Fonts::catalog()[$id] ?? null;
+        if (null === $hit) {
+            self::fail(I18n::rawMsg('fluid_api_font_unknown'));
+        }
+        session_write_close();
+        $r = Fonts::install($id, ['variable' => $hit['variable'], 'styles' => Request::post('italic', 'bool', false) ? ['normal', 'italic'] : ['normal']], $user->login);
+        if (!$r['ok']) {
+            self::fail($r['message']);
+        }
+        $fonts = self::designKit($article)->design()->fonts();
+        $key = Fonts::PREFIX . $id;
+        foreach ($fonts as $k => $f) {
+            if ($id === ($f['fontsource'] ?? null)) {
+                $key = (string) $k;
+                break;
+            }
+        }
+
+        return ['message' => $r['message'], 'key' => $key, 'font' => ['label' => (string) ($fonts[$key]['label'] ?? $hit['family']), 'stack' => (string) ($fonts[$key]['stack'] ?? '')]];
+    }
+
     /**
      * Style editor: preview (CSS, classes, fonts, option stylesheets for the given values) or save.
      * Administration only – for the whole website or as own style of this page or its main category ({@see Area}).
@@ -609,21 +672,15 @@ final class Api
         if (!$user->admin && ($save || !Editing::isGuest())) {
             self::fail(I18n::rawMsg('fluid_api_design_perm'), 403);
         }
-        $template = $article->templateKey ? Template::get($article->templateKey) : null;
-        $kit = null;
-        foreach (BlockModule::all() as $key => $m) {
-            if ($template && Template::checkModuleAllowed($template->key, 1, $key)) {
-                $kit = $m::kit();
-                break;
-            }
-        }
-        if (!$kit) {
-            self::fail(I18n::rawMsg('fluid_api_design_no_kit'));
-        }
+        $kit = self::designKit($article);
         Area::use($article);
         $design = $kit->design();
         $raw = json_decode(Request::post('values', 'string', ''), true);
         $values = $design->normalize(is_array($raw) ? $raw : $design->values());
+        // fonts of the kit are installed on first use (admins only, not for guests of a demo) – the preview shows them
+        if ($user->admin) {
+            KitFonts::ensureFor($design, $values);
+        }
         $message = '';
         if ($save) {
             // scope: site (whole website) · page (this page alone) · area (main category with all its pages) · remove: own style off

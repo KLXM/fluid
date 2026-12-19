@@ -80,7 +80,7 @@ Leiste oben auf der Seite:
   fluid → Adressen; Standard ist `?eintrag=ID`. **Vorläufig**, bis es eine allgemeine Lösung gibt, bevorzugt das URL-AddOn ([Bild](docs/screenshots/adressen.jpg))
 - **Bild an dieser Stelle:** je Verwendung Effekt, Darstellung und Ausschnitt mit Zoom – das Bild im Medienpool bleibt
   unverändert; mit [image_editor](https://github.com/KLXM/image_editor) auch Zuschneiden und Drehen auf der Website
-- **Design-Editor:** Farben, Schriften (selbst gehostet) und Formen mit Kontrastprüfung, live auf der Seite; auch ein
+- **Design-Editor:** Farben, Schriften (alle Google Fonts mit Suche und Live-Vorschau, bei Bedarf geladen und selbst gehostet) und Formen mit Kontrastprüfung, live auf der Seite; auch ein
   **eigener Stil je Seite oder Hauptkategorie** (mit eigenem Logo)
 - **Mehrsprachig:** Sprachwahl in der Leiste, Inhalte einer Sprache übernehmen und übersetzen, Sprachwahl für Besucher
 - **Rollen:** erlaubte Elemente über die Modulrechte von REDAXO, **gesperrte Elemente** (sichtbar und verschiebbar,
@@ -491,7 +491,7 @@ MIT – siehe [LICENSE](LICENSE).
 
 - Konzept und Teile des Codes aus [KLXM Studio](https://github.com/KLXM-Opensource/studio) (MIT)
 - [REDAXO](https://redaxo.org) und [YForm](https://github.com/yakamara/yform) von Yakamara und der REDAXO-Community
-- Symbole: [Phosphor Icons](https://phosphoricons.com) (MIT) · Schriften: SIL Open Font License (Lizenzen in `assets/fonts/`)
+- Symbole: [Phosphor Icons](https://phosphoricons.com) (MIT) · Schriften: lädt [klxm/fonts](https://github.com/KLXM/fonts) bei Bedarf (Lizenz je Schrift in `assets/fonts/{id}/LICENSE.txt`)
 - Demo-Medien: Kurzfilm, Untertitel, Kapitel und Musik (`ncss-*` in `kits/native/demo/media/` in fluid_plus) aus der Demo von
   [NativeCSS](https://github.com/skerbis/nativecss) – für NativeCSS erzeugt (gerenderte Szenen, synthetisierte Musik,
   eigene Untertitel), MIT, © Thomas Skerbis / KLXM Crossmedia; Herkunft in `demo/assets/media/README.md` von NativeCSS; Foto Wohnzimmer: Curtis Adams,

@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid;
 
+use Klxm\Fonts\Fonts;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
@@ -211,6 +212,8 @@ final class Settings
         FluidAddon::instance()->setConfig(self::CONFIG, $all);
         self::$values = $all;
         Kit::reset();
+        // another kit may need other fonts
+        Fonts::syncQuietly();
     }
 
     /** Name of the website: setting or REDAXO instance name */
