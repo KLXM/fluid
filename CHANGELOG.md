@@ -3,7 +3,7 @@
 ## 1.0.0-beta.62 – unveröffentlicht
 
 - **Schriften erst laden, wenn sie gebraucht werden:** fluid bringt keine Schriftdateien mehr mit. Kits nennen ihre Schriften in `design.php` (wie bisher mit `fontsource`), das neue Basis-AddOn **klxm/fonts** lädt sie aus der Google-Fonts-Sammlung über klxm/proxy und liefert sie von der eigenen Domain aus (`assets/fonts/{id}/`). Installiert wird bei `console migrate`, nach dem Wechsel des Kits und in der Vorschau des Style-Editors.
-- **Style-Editor:** „Weitere Schriften suchen …“ unter jedem Schrift-Feld – Suche im ganzen Katalog mit Filtern (Art, nur variable, nur mit Kursiv) und Live-Vorschau mit eigenem Probetext; ein Klick lädt die Schrift, danach ist sie in allen Schrift-Feldern wählbar (nur Admins).
+- **Style-Editor:** Lupe neben jedem Schrift-Feld öffnet die Schriftsuche als Overlay – Suche im ganzen Katalog mit Filtern (Art, variabel, mit Kursiv) und Live-Vorschau mit eigenem Probetext, die Vorschau lädt erst, wenn die Karte sichtbar ist; ein Klick lädt die Schrift, danach ist sie in allen Schrift-Feldern wählbar (nur Admins).
 - Kits können Schriften mit `'always' => true` immer einbinden (für CSS ohne Design-Token); `'fonts_extra' => false` blendet zusätzlich geladene Schriften aus.
 - Nicht verwendete Schriften lassen sich unter *System › Schriften* oder mit `fonts:remove --unused` entfernen; fluid meldet seine Schriften dafür mit `#[AsFontUsage]` (`KitFonts`).
 - **Verlangt** klxm/fonts (und damit klxm/proxy).

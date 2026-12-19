@@ -308,8 +308,8 @@ Proxy, danach von der eigenen Domain (`assets/fonts/{id}/`):
 `Klxm\Fluid\KitFonts` (`#[AsFontUsage('fluid')]`) meldet klxm/fonts, was die Website nutzt: die gewählten Schriften
 der Website und aller Bereiche, die Standardwerte des aktiven Kits und Schriften mit `always`. Installiert wird bei
 `console migrate`, nach dem Wechsel des Kits, in der Vorschau des Style-Editors (nur Admins) und mit `fonts:sync`;
-Seitenaufrufe laden nie etwas nach (bis dahin gilt `stack`). Im Style-Editor finden Admins über „Weitere Schriften
-suchen …“ jede Schrift des Katalogs (Filter, Live-Vorschau) und laden sie mit einem Klick; sie steht dann in allen
+Seitenaufrufe laden nie etwas nach (bis dahin gilt `stack`). Im Style-Editor finden Admins über die Lupe neben jedem
+Schrift-Feld (Overlay) jede Schrift des Katalogs (Filter, Live-Vorschau) und laden sie mit einem Klick; sie steht dann in allen
 Schrift-Feldern als `installed:{id}`. `'fonts_extra' => false` in `design.php` blendet solche Schriften aus.
 Nicht verwendete Schriften entfernt *System › Schriften* oder `fonts:remove --unused`.
 
