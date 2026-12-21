@@ -7,6 +7,9 @@
 - Kits können Schriften mit `'always' => true` immer einbinden (für CSS ohne Design-Token); `'fonts_extra' => false` blendet zusätzlich geladene Schriften aus.
 - Nicht verwendete Schriften lassen sich unter *System › Schriften* oder mit `fonts:remove --unused` entfernen; fluid meldet seine Schriften dafür mit `#[AsFontUsage]` (`KitFonts`).
 - **Verlangt** klxm/fonts (und damit klxm/proxy).
+- **Angepasst an den Core vom 21.12.** (Fragmente → Komponenten, #6878): „+ Block in Spalte n“ im Spaltenraster des Backends nutzt die Komponente `Dropdown` wie die Modulauswahl des Cores; das entfernte Fragment `module_select.php` wird nicht mehr gebraucht (auch der Selbsttest prüft es nicht mehr).
+- Ja/Nein-Felder als Schalter: `#[Checkbox(switch: true)]` (neu im Core, #6877) gilt auch in fluid – im Backend mit dem Schalter des Cores, auf der Website wie der Sichtbarkeits-Schalter der Seitenleiste.
+- **Verlangt** den REDAXO-Core ab Stand 21.12.2026 (6.x, `Checkbox(switch:)`).
 
 ## 1.0.0-beta.61 – 2026-12-12
 

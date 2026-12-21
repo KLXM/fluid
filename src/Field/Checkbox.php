@@ -16,6 +16,7 @@ class Checkbox extends CoreCheckbox implements FluidField
     /**
      * @param 'half'|null $width fluid: half width in the form
      * @param list<string>|null $variants fluid: only in these displays of the block
+     * @param bool $switch shows the checkbox as a switch (core), for settings that are turned on or off
      */
     public function __construct(
         string|Renderable $label,
@@ -25,8 +26,9 @@ class Checkbox extends CoreCheckbox implements FluidField
         public readonly ?string $width = null,
         /** @var list<string>|null */
         public readonly ?array $variants = null,
+        bool $switch = false,
     ) {
-        parent::__construct($label, $note, $required, $key);
+        parent::__construct($label, $note, $required, $key, switch: $switch);
     }
 
     public function fluid(): array

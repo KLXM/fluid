@@ -135,7 +135,7 @@ final class BlockSchema
             $f instanceof Core\Url => ['type' => 'url', 'max' => $f->maxLength] + $s,
             $f instanceof Core\Text => ['max' => $f->maxLength] + $s,
             $f instanceof Core\Number => ['type' => 'number', 'min' => $f->min, 'max_value' => $f->max, 'step' => $f->step] + $s,
-            $f instanceof Core\Checkbox => ['type' => 'bool'] + $s,
+            $f instanceof Core\Checkbox => ['type' => 'bool', 'switch' => $f->switch ?: null] + $s,
             $f instanceof Core\Choice => ['type' => 'select', 'options' => self::texts($f->choices()), 'multiple' => $f->multiple ?: null, 'placeholder' => null !== $f->placeholder ? Translatable::text($f->placeholder) : null] + $s,
             $f instanceof Core\DateTimePicker => ['type' => 'datetime'] + $s,
             $f instanceof Core\DatePicker => ['type' => 'date'] + $s,

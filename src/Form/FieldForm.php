@@ -13,7 +13,7 @@ use Klxm\Fluid\Hotspots;
 use Klxm\Fluid\Lock;
 use Klxm\Fluid\Perm;
 use Klxm\Fluid\RichText;
-use Klxm\Fluid\Tiptap\FluidProfile;
+use Klxm\Maps\Maps;
 use Redaxo\Core\Core;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\MediaPool\MediaCategory;
@@ -265,7 +265,12 @@ final class FieldForm
             'select' => !empty($f['multiple'])
                 ? self::select($name . '[]', (array) ($f['options'] ?? []), is_array($value) ? array_map('strval', $value) : [], ['id' => $id, 'multiple' => ''])
                 : self::select($name, (array) ($f['options'] ?? []), (string) $value, ['id' => $id], !$req || isset($f['placeholder']), (string) ($f['placeholder'] ?? '–')),
-            'bool' => '<input type="hidden" name="' . $n . '" value="0"><div class="rex-check"><label class="blocks-form__check"><input type="checkbox" id="' . $id . '" name="' . $n . '" value="1"' . ($value ? ' checked' : '') . '> ' . escape($label) . '</label></div>',
+            'bool' => empty($f['switch'])
+                ? '<input type="hidden" name="' . $n . '" value="0"><div class="rex-check"><label class="blocks-form__check"><input type="checkbox" id="' . $id . '" name="' . $n . '" value="1"' . ($value ? ' checked' : '') . '> ' . escape($label) . '</label></div>'
+                // switch: backend styled by the core (data-variant), on the website like the visibility switch of the sidebar
+                : '<input type="hidden" name="' . $n . '" value="0"><div class="rex-check" data-variant="switch"><label class="blocks-form__check' . ($backend ? '' : ' vis-switch') . '">'
+                    . '<input type="checkbox" role="switch" id="' . $id . '" name="' . $n . '" value="1"' . ($value ? ' checked' : '') . '>'
+                    . ($backend ? ' ' : '<span class="vis-switch__track" aria-hidden="true"></span>') . escape($label) . '</label></div>',
             'number' => '<input class="rex-input" type="number" id="' . $id . '" name="' . $n . '" value="' . escape((string) $value) . '"' . $req
                 . (isset($f['min']) ? ' min="' . escape((string) $f['min']) . '"' : '') . (isset($f['max_value']) ? ' max="' . escape((string) $f['max_value']) . '"' : '')
                 . (isset($f['step']) ? ' step="' . escape((string) $f['step']) . '"' : '') . '>',
@@ -428,10 +433,6 @@ final class FieldForm
     }
 
     /**
-     * @param array<array-key, mixed> $options
-     * @param array<string, string> $attrs
-     */
-    /**
      * Location „Breite, Länge“. With klxm/maps: in the backend the input becomes a picker of maps (map + search),
      * on the website (editor in a shadow root) the buttons open the picker via JS and search from the address fields.
      */
@@ -440,7 +441,7 @@ final class FieldForm
         $attrs = ['class' => 'rex-input', 'type' => 'text', 'id' => $id, 'name' => $n, 'value' => $value, 'placeholder' => '51.4512, 6.6263',
             'pattern' => '^-?\\d{1,2}(\\.\\d+)?,\\s*-?\\d{1,3}(\\.\\d+)?$', 'data-geo' => ''];
         if (Geo::maps() && $backend) {
-            $attrs += \Klxm\Maps\Maps::pickerAttributes();
+            $attrs += Maps::pickerAttributes();
         }
         $input = '<input';
         foreach ($attrs as $k => $v) {

@@ -17,11 +17,14 @@ use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
-use Redaxo\Core\View\Component\Action;
-use Redaxo\Core\View\Component\IconName;
-use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Asset;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Dropdown;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Html;
+use Redaxo\Core\View\HtmlAttributes;
 
 use function array_diff;
 use function array_filter;
@@ -273,7 +276,7 @@ final class SliceGrid
             if (!$class::nestable() || ($user && !$user->getComplexPerm('modules')->hasPerm($key))) {
                 continue;
             }
-            $items[] = ['key' => $key, 'title' => escape($class::label()), 'href' => Url::backendPage('content/edit', [
+            $items[] = ['title' => Html::raw(escape($class::label())), 'sort' => $class::label(), 'href' => Url::backendPage('content/edit', [
                 'article_id' => $layout->articleId, 'language' => $layout->languageId, 'content_section_id' => $layout->contentSectionId,
                 'slice_id' => $before, 'function' => 'add', 'module' => $key, self::PARAM => $col,
             ]) . '#fluid-add'];
@@ -281,13 +284,11 @@ final class SliceGrid
         if (!$items) {
             return '';
         }
-        usort($items, static fn (array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));
-        $fragment = new Fragment();
-        $fragment->setVar('block', true);
-        $fragment->setVar('button_label', '+ ' . I18n::rawMsg('fluid_backend_grid_add_in_column', $col));
-        $fragment->setVar('items', $items, false);
+        usort($items, static fn (array $a, array $b): int => strnatcasecmp($a['sort'], $b['sort']));
+        // like the module selection of the core's content editor (Dropdown, variant Insert)
+        $links = array_map(static fn (array $i): array => ['title' => $i['title'], 'href' => $i['href']], $items);
 
-        return '<div class="fluid-be-add">' . $fragment->parse('core/structure/content/module_select.php') . '</div>';
+        return '<div class="fluid-be-add">' . new Dropdown($links, label: '+ ' . I18n::rawMsg('fluid_backend_grid_add_in_column', $col), block: true, variant: ButtonVariant::Insert)->render() . '</div>';
     }
 
     /** First slice after the layout and its column blocks (-1 = end) – new column blocks go before it */

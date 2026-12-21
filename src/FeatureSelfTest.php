@@ -3,24 +3,25 @@
 namespace Klxm\Fluid;
 
 use Klxm\Fluid\Data\Detail;
+use Klxm\Fluid\Data\ListTemplates;
 use Klxm\Fluid\RecordUrl\RecordRef;
 use Klxm\Fluid\RecordUrl\RecordUrlCallback;
 use Klxm\Fluid\RecordUrl\RecordUrlConfig;
 use Klxm\Fluid\RecordUrl\RecordUrlParam;
 use Klxm\Fluid\RecordUrl\RecordUrlPattern;
 use Klxm\Fluid\RecordUrl\RecordUrls;
-use InvalidArgumentException;
-use Klxm\Fluid\Data\ListTemplates;
 use Redaxo\Core\Content\Article;
+use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
-use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\Security\Permission;
+use ReflectionClass;
 use Throwable;
 
 use function array_slice;
 use function count;
+use function dirname;
 use function in_array;
 
 use const JSON_UNESCAPED_UNICODE;
@@ -91,8 +92,8 @@ final class FeatureSelfTest
         $hint = ' – Backend\SliceGrid needs adapting to the new content editor';
         $fragment = 'Redaxo\Core\View\Fragment';
         $this->eq('Fragment class with addDirectory()' . $hint, class_exists($fragment) && method_exists($fragment, 'addDirectory'), true);
-        $core = dirname((string) new \ReflectionClass(\Redaxo\Core\Core::class)->getFileName(), 2);
-        foreach (['slice_list', 'module_select'] as $name) {
+        $core = dirname((string) new ReflectionClass(Core::class)->getFileName(), 2);
+        foreach (['slice_list'] as $name) {
             $this->eq('Core fragment ' . $name . '.php' . $hint, is_file($core . '/fragments/core/structure/content/' . $name . '.php'), true);
         }
         $page = (string) @file_get_contents($core . '/pages/structure/content.edit.php');
