@@ -10,6 +10,7 @@
 - **Angepasst an den Core vom 21.12.** (Fragmente → Komponenten, #6878): „+ Block in Spalte n“ im Spaltenraster des Backends nutzt die Komponente `Dropdown` wie die Modulauswahl des Cores; das entfernte Fragment `module_select.php` wird nicht mehr gebraucht (auch der Selbsttest prüft es nicht mehr).
 - Ja/Nein-Felder als Schalter: `#[Checkbox(switch: true)]` (neu im Core, #6877) gilt auch in fluid – im Backend mit dem Schalter des Cores, auf der Website wie der Sichtbarkeits-Schalter der Seitenleiste.
 - **Verlangt** den REDAXO-Core ab Stand 21.12.2026 (6.x, `Checkbox(switch:)`).
+- Spalten im Backend-Raster mit dünnem durchgehendem Rahmen statt gestrichelt.
 
 ## 1.0.0-beta.61 – 2026-12-12
 
