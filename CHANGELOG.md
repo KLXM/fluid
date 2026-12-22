@@ -11,6 +11,7 @@
 - Ja/Nein-Felder als Schalter: `#[Checkbox(switch: true)]` (neu im Core, #6877) gilt auch in fluid – im Backend mit dem Schalter des Cores, auf der Website wie der Sichtbarkeits-Schalter der Seitenleiste.
 - **Verlangt** den REDAXO-Core ab Stand 21.12.2026 (6.x, `Checkbox(switch:)`).
 - Spalten im Backend-Raster mit dünnem durchgehendem Rahmen statt gestrichelt.
+- **Angepasst an yrewrite vom 21.12.** (yrewrite #640): SEO-Felder und eigene Adresse stehen je Sprache in `rex_article_translation`. Die Seiteneinstellungen auf der Website speichern dorthin (vorher Fehler beim Speichern), `fluid:yrewrite-import` übernimmt die Werte je Sprache.
 
 ## 1.0.0-beta.61 – 2026-12-12
 

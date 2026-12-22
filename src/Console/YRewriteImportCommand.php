@@ -85,11 +85,12 @@ final class YRewriteImportCommand extends AbstractCommand
         }
         $io->writeln(sprintf('Domain %s: %s, start language %s', $host, [] === $existing ? 'created' : 'exists', $hidden ? 'without prefix' : 'with prefix'));
 
-        // ----- SEO values: yrewrite keeps them per article, so the start language wins
+        // ----- SEO values: yrewrite keeps them per language version (rex_article_translation)
         $seo = 0;
-        foreach ($sql->getArray('SELECT * FROM rex_routes_page ORDER BY language_id = ? DESC', [Language::getStartId()]) as $row) {
+        foreach ($sql->getArray('SELECT * FROM rex_routes_page') as $row) {
             $id = (int) $row['article_id'];
-            $now = $sql->getArray('SELECT yrewrite_title, yrewrite_description, yrewrite_image, yrewrite_canonical_url, yrewrite_index FROM rex_article WHERE id = ?', [$id]);
+            $lang = (int) $row['language_id'];
+            $now = $sql->getArray('SELECT yrewrite_title, yrewrite_description, yrewrite_image, yrewrite_canonical_url, yrewrite_index FROM rex_article_translation WHERE article_id = ? AND language_id = ?', [$id, $lang]);
             $values = array_filter([
                 'yrewrite_title' => (string) $row['title'], 'yrewrite_description' => (string) $row['description'], 'yrewrite_image' => (string) $row['image'],
                 'yrewrite_canonical_url' => str_starts_with((string) $row['canonical'], 'http') ? (string) $row['canonical'] : '',
@@ -98,12 +99,12 @@ final class YRewriteImportCommand extends AbstractCommand
             if ([] !== $now && [] !== $values) {
                 ++$seo;
                 if (!$dry) {
-                    $sql->setTable('rex_article')->setWhere(['id' => $id])->setValues($values)->update();
+                    $sql->setTable('rex_article_translation')->setWhere(['article_id' => $id, 'language_id' => $lang])->setValues($values)->update();
                     ArticleCache::delete($id);
                 }
             }
         }
-        $io->writeln($seo . ' pages with SEO values' . (count($languages) > 1 ? ' (yrewrite: all languages, the start language wins)' : ''));
+        $io->writeln($seo . ' pages with SEO values');
         if ($dry) {
             $io->writeln(count($sql->getArray('SELECT 1 FROM rex_routes_redirect WHERE active = 1')) . ' redirects, addresses are compared after the domain exists');
 

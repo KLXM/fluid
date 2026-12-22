@@ -109,10 +109,11 @@ final class PageSettings
             $row += ['yrewrite_url' => $slug, 'yrewrite_url_type' => '' !== $slug ? 'CUSTOM' : 'AUTO'];
         }
         $sql = Sql::factory();
-        $sql->setTable('rex_article')->setWhere(['id' => $article->id])->setValues($row)->update();
+        // yrewrite keeps URL and SEO settings per language version (rex_article_translation, yrewrite #640)
+        $sql->setTable('rex_article_translation')->setWhere(['article_id' => $article->id, 'language_id' => $article->languageId])->setValues($row)->update();
         ArticleCache::delete($article->id);
         if (array_key_exists('yrewrite_url', $row) && $row['yrewrite_url'] !== (string) $article->getValue('yrewrite_url')) {
-            YRewrite::generatePathFile(['id' => $article->id, 'parent_id' => $article->categoryId ?? 0, 'extension_point' => 'ART_UPDATED']);
+            YRewrite::generatePathFile(['id' => $article->id, 'parent_id' => $article->categoryId ?? 0, 'language' => $article->languageId, 'extension_point' => 'ART_UPDATED']);
         }
     }
 
