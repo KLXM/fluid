@@ -36,7 +36,7 @@ use const PREG_SPLIT_NO_EMPTY;
  *     'text' => [
  *         'paragraphs' => ['ncss-text-lead' => 'Einleitung'],
  *         'headings' => ['ncss-text-gradient-brand' => 'Farbverlauf'],       // any heading level
- *         'colors' => ['ncss-text-brand' => 'Markenfarbe'],
+ *         'colors' => ['ncss-text-brand' => ['label' => 'Markenfarbe', 'swatch' => 'accent']],   // circle: token or #hex
  *         'lists' => ['ncss-list--dot' => 'Punkte', 'ncss-list--steps' => ['label' => 'Schritte', 'list' => 'ol']],
  *         'links' => ['btn btn--primary' => false, 'ncss-btn ncss-btn--primary' => 'Button'],
  *     ],
@@ -71,8 +71,10 @@ final readonly class TextFormats
         public array $colors = [],
         public array $lists = [],
         public array $links = [],
-        /** @var array<string, array{label: string, group: 'font'|'color', css: string}> formats from design tokens, by class */
+        /** @var array<string, array{label: string, group: 'font'|'color', css: string, token: string}> formats from design tokens, by class */
         public array $tokens = [],
+        /** @var array<string, string> color for the circle in the editor menu, by class (colors and color tokens) */
+        public array $swatches = [],
     ) {}
 
     /** Formats of the website's kit */
@@ -97,6 +99,7 @@ final readonly class TextFormats
     {
         $text = is_array($text) ? $text : [];
         $groups = [];
+        $swatchRefs = [];
         foreach (self::GROUPS as $group) {
             $groups[$group] = [];
             foreach (is_array($text[$group] ?? null) ? $text[$group] : [] as $class => $entry) {
@@ -104,6 +107,9 @@ final readonly class TextFormats
                 $label = is_array($entry) ? ($entry['label'] ?? null) : $entry;
                 if ('' === $class || !is_string($label) || '' === trim($label)) {
                     continue;
+                }
+                if ('colors' === $group && is_array($entry) && is_string($entry['swatch'] ?? null)) {
+                    $swatchRefs[$class] = $entry['swatch'];
                 }
                 if ('lists' === $group) {
                     $list = is_array($entry) ? ($entry['list'] ?? 'both') : 'both';
@@ -125,13 +131,30 @@ final readonly class TextFormats
         /** @var array<string, string> $links */
         $links = $groups['links'];
 
-        return new self($paragraphs, $headings, $colors, $lists, $links, null === $design ? [] : self::tokenFormats($text['design'] ?? [], $design));
+        $tokens = null === $design ? [] : self::tokenFormats($text['design'] ?? [], $design);
+
+        // circles in the menu: a token name takes the current value of the design, otherwise a fixed color
+        $values = null === $design ? [] : $design->values();
+        $swatches = [];
+        foreach ($swatchRefs as $class => $ref) {
+            $color = Design::color($values[$ref] ?? null) ?? Design::color($ref);
+            if (null !== $color && isset($colors[$class])) {
+                $swatches[$class] = $color;
+            }
+        }
+        foreach ($tokens as $class => $format) {
+            if ('color' === $format['group'] && null !== $color = Design::color($values[$format['token']] ?? null)) {
+                $swatches[$class] = $color;
+            }
+        }
+
+        return new self($paragraphs, $headings, $colors, $lists, $links, $tokens, $swatches);
     }
 
     /**
      * Formats for the tokens named under `design`: name, or name => label / `false`.
      *
-     * @return array<string, array{label: string, group: 'font'|'color', css: string}>
+     * @return array<string, array{label: string, group: 'font'|'color', css: string, token: string}>
      */
     private static function tokenFormats(mixed $names, Design $design): array
     {
@@ -161,6 +184,7 @@ final readonly class TextFormats
                 'label' => $label,
                 'group' => $type,
                 'css' => ('font' === $type ? 'font-family' : 'color') . ':var(' . $var . ')',
+                'token' => $name,
             ];
         }
 
@@ -181,7 +205,7 @@ final readonly class TextFormats
     /**
      * Settings for the TipTap profile: block, text, list and link formats.
      *
-     * @return array{blockStyles: list<array{label: string, class: string, element: string}>, inlineStyles: list<array{label: string, class: string, group: string}>, listStyles: list<array{label: string, class: string, list: string}>, linkStyles: list<array{label: string, class: string}>}
+     * @return array{blockStyles: list<array{label: string, class: string, element: string}>, inlineStyles: list<array{label: string, class: string, group: string, swatch?: string}>, listStyles: list<array{label: string, class: string, list: string}>, linkStyles: list<array{label: string, class: string}>}
      */
     public function profileConfig(): array
     {
@@ -212,12 +236,14 @@ final readonly class TextFormats
                 $inline[] = ['label' => $format['label'], 'class' => $class, 'group' => I18n::msg('fluid_text_group_font')];
             }
         }
+        $color = fn (string $class, string $label): array => ['label' => $label, 'class' => $class, 'group' => I18n::msg('fluid_text_group_color')]
+            + (isset($this->swatches[$class]) ? ['swatch' => $this->swatches[$class]] : []);
         foreach ($this->colors as $class => $label) {
-            $inline[] = ['label' => $label, 'class' => (string) $class, 'group' => I18n::msg('fluid_text_group_color')];
+            $inline[] = $color((string) $class, $label);
         }
         foreach ($this->tokens as $class => $format) {
             if ('color' === $format['group']) {
-                $inline[] = ['label' => $format['label'], 'class' => $class, 'group' => I18n::msg('fluid_text_group_color')];
+                $inline[] = $color($class, $format['label']);
             }
         }
 

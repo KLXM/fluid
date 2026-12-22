@@ -3,6 +3,7 @@
 ## 1.0.0-beta.63 – unveröffentlicht
 
 - **Schriften und Farben des Designs als Textformate:** Kits nennen unter `text.design` Tokens ihres Style-Editors (Typ `font` oder `color`). Im Menü „Textformat“ stehen sie unter „Schrift“ bzw. „Farbe“; die Klasse (`fluid-text-font-head` …) zeigt auf die CSS-Variable des Tokens, der Text ändert sich also mit dem Design. Formate einer Gruppe ersetzen sich (eine Schrift, eine Farbe je Text), Farben ohne ausreichenden Kontrast fallen weg. Im Backend sieht der Editor die Schriften und Farben der Website.
+- **Farbkreise:** Im Menü „Textformat“ steht vor jeder Farbe ein gefüllter Kreis in ihrer aktuellen Farbe. Für `text.colors` gibt das Kit sie mit `['label' => …, 'swatch' => 'accent']` an (Token-Name oder `#hex`).
 - Die Farben aus `text.colors` stehen jetzt ebenfalls in der Gruppe „Farbe“ und ersetzen sich gegenseitig.
 - **Verlangt** klxm/tiptap ≥ 1.0.0-beta.21 (Gruppen und CSS für Formate).
 

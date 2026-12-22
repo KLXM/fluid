@@ -370,6 +370,8 @@ die Formate seines Eltern-Kits. Jede Angabe ist `Klasse => Bezeichnung`:
     'paragraphs' => ['t-quote' => 'Großes Zitat'],                    // Absatzformat
     'headings' => ['h-line' => 'Mit Linie'],                          // für jede Überschrift, Ebene bleibt
     'colors' => ['c-brand' => 'Markenfarbe'],                         // Textfarbe für markierten Text
+    // mit Farbkreis im Menü: Token des Style-Editors (aktueller Wert) oder feste Farbe
+    // 'colors' => ['c-brand' => ['label' => 'Markenfarbe', 'swatch' => 'accent'], 'c-ok' => ['label' => 'Grün', 'swatch' => '#1A7240']],
     'lists' => [
         'list-arrows' => 'Pfeile',                                    // für ul und ol
         'list-steps' => ['label' => 'Schritte', 'list' => 'ol'],      // nur nummerierte Listen
@@ -388,6 +390,8 @@ der Editor sie mit den Schriften dazu.
 
 - Im Menü „Textformat“ stehen Schriften unter **Schrift** und Farben (auch die aus `colors`) unter **Farbe**. Formate
   einer Gruppe ersetzen sich: Ein Text hat eine Schrift und eine Farbe.
+- Vor jeder Farbe zeigt das Menü einen gefüllten Kreis: bei Tokens der aktuelle Wert aus dem Style-Editor, bei `colors`
+  der Wert aus `swatch` (Token-Name oder `#hex`).
 - Farben, deren Kontrastprüfung (`contrast` am Token) mit den aktuellen Werten scheitert, bietet der Editor nicht an.
 - Kit „NativeCSS“: „Wie Überschriften“, „Wie Fließtext“ und „Wie Code“ (`font_head`, `font_body`, `font_mono`).
 
