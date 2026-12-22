@@ -234,6 +234,27 @@ Host auf den Ordner `public` zeigen lassen (siehe [Webserver](#webserver-schöne
    - **„Wiederherstellen“** holt einen Stand in den Entwurf. Live ändert sich erst mit „Veröffentlichen“, und der
      bisherige Entwurf bleibt als Version erhalten.
 
+### Tastenkürzel
+
+Auf der Website, im Bearbeiten-Modus. Mac mit ⌘ (Cmd), Windows und Linux mit Strg.
+
+| Aktion | Mac | Windows / Linux |
+| --- | --- | --- |
+| Speichern (Entwurf) bzw. Seitenleiste übernehmen | ⌘ S | Strg + S |
+| Seitenleiste oder Auswahl schließen, ohne zu übernehmen | Esc | Esc |
+| Zeilenumbruch ohne neuen Absatz | ⇧ Enter | Umschalt + Enter |
+| Ins Glossar mit dem markierten Text (fluid plus) | ⌥ G | Alt + G |
+| Fett, kursiv, unterstrichen | ⌘ B, I, U | Strg + B, I, U |
+| Link | ⌘ K | Strg + K |
+| Absatz, Überschrift 2–4 | ⌘ ⌥ 0, ⌘ ⌥ 2–4 | Strg + Alt + 0, Strg + Alt + 2–4 |
+| Aufzählung, nummerierte Liste, Zitat | ⌘ ⇧ 8, ⌘ ⇧ 7, ⌘ ⇧ B | Strg + Umschalt + 8, 7, B |
+| Einrücken / ausrücken (Liste), nächste Zelle (Tabelle) | Tab / ⇧ Tab | Tab / Umschalt + Tab |
+| Rückgängig, wiederholen | ⌘ Z, ⌘ ⇧ Z | Strg + Z, Strg + Y |
+| In die Werkzeugleiste des Texteditors, zurück in den Text | ⌥ F10, Esc | Alt + F10, Esc |
+
+Die Kürzel im Text kommen vom Texteditor [tiptap](https://github.com/KLXM/tiptap); dort steht die vollständige Liste
+(Durchgestrichen, Markieren, hoch-/tiefgestellt, Kontextmenü …). Ein Kürzel wirkt nur, wenn das Feld das Werkzeug hat.
+
 Im Backend findest du unter **AddOns → fluid** eine Statusseite, die prüft, ob alles richtig eingerichtet ist.
 
 ![Statusseite im Backend](docs/bilder/backend-status.jpg)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.64 – unveröffentlicht
+
+- Esc in einem Menü oder Dialog des Texteditors schließt nur diesen, nicht mehr die ganze Seitenleiste.
+- README: Tabelle der Tastenkürzel für die Redaktion (Mac und Windows).
+
 ## 1.0.0-beta.63 – 2026-12-22
 
 - **Schriften und Farben des Designs als Textformate:** Kits nennen unter `text.design` Tokens ihres Style-Editors (Typ `font` oder `color`). Im Menü „Textformat“ stehen sie unter „Schrift“ bzw. „Farbe“; die Klasse (`fluid-text-font-head` …) zeigt auf die CSS-Variable des Tokens, der Text ändert sich also mit dem Design. Formate einer Gruppe ersetzen sich (eine Schrift, eine Farbe je Text), Farben ohne ausreichenden Kontrast fallen weg. Im Backend sieht der Editor die Schriften und Farben der Website.

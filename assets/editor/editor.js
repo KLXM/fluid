@@ -2183,7 +2183,8 @@
       if (!panel.hidden) applyPanel();
       else saveAll();
     }
-    if (e.key === 'Escape') {
+    // an editor (menu, toolbar, dialog) has already handled Esc
+    if (e.key === 'Escape' && !e.defaultPrevented && !e.target.closest?.('dialog[open]')) {
       if (!picker.hidden) closePicker();
       else if (!panel.hidden) cancelPanel();
     }
