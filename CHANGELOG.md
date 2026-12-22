@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.63 – unveröffentlicht
+
+- **Schriften und Farben des Designs als Textformate:** Kits nennen unter `text.design` Tokens ihres Style-Editors (Typ `font` oder `color`). Im Menü „Textformat“ stehen sie unter „Schrift“ bzw. „Farbe“; die Klasse (`fluid-text-font-head` …) zeigt auf die CSS-Variable des Tokens, der Text ändert sich also mit dem Design. Formate einer Gruppe ersetzen sich (eine Schrift, eine Farbe je Text), Farben ohne ausreichenden Kontrast fallen weg. Im Backend sieht der Editor die Schriften und Farben der Website.
+- Die Farben aus `text.colors` stehen jetzt ebenfalls in der Gruppe „Farbe“ und ersetzen sich gegenseitig.
+- **Verlangt** klxm/tiptap ≥ 1.0.0-beta.21 (Gruppen und CSS für Formate).
+
 ## 1.0.0-beta.62 – 2026-12-22
 
 - **Schriften erst laden, wenn sie gebraucht werden:** fluid bringt keine Schriftdateien mehr mit. Kits nennen ihre Schriften in `design.php` (wie bisher mit `fontsource`), das neue Basis-AddOn **klxm/fonts** lädt sie aus der Google-Fonts-Sammlung über klxm/proxy und liefert sie von der eigenen Domain aus (`assets/fonts/{id}/`). Installiert wird bei `console migrate`, nach dem Wechsel des Kits und in der Vorschau des Style-Editors.

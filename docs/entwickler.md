@@ -375,8 +375,21 @@ die Formate seines Eltern-Kits. Jede Angabe ist `Klasse => Bezeichnung`:
         'list-steps' => ['label' => 'Schritte', 'list' => 'ol'],      // nur nummerierte Listen
     ],
     'links' => ['btn btn--primary' => false, 'button' => 'Button'],   // false nimmt ein geerbtes Format weg
+    'design' => ['font_head', 'font_body' => 'Wie Fließtext'],        // Schriften/Farben aus dem Style-Editor
 ],
 ```
+
+**Formate aus dem Design (`design`):** Statt fester Klassen nennt das Kit Tokens seines Style-Editors (Typ `font` oder
+`color`, nur der Name; mit `=> 'Bezeichnung'` eigene Beschriftung, mit `=> false` entfernt). fluid macht daraus
+Textformate mit einer Klasse, die auf die CSS-Variable des Tokens zeigt, z. B.
+`.fluid-text-font-head{font-family:var(--f-font-head)}`. Ändert jemand im Style-Editor die Schrift, ändert sich jeder so
+ausgezeichnete Text mit – gespeichert wird nur die Klasse. Die Regeln stehen in der Design-Datei des Kits, im Backend lädt
+der Editor sie mit den Schriften dazu.
+
+- Im Menü „Textformat“ stehen Schriften unter **Schrift** und Farben (auch die aus `colors`) unter **Farbe**. Formate
+  einer Gruppe ersetzen sich: Ein Text hat eine Schrift und eine Farbe.
+- Farben, deren Kontrastprüfung (`contrast` am Token) mit den aktuellen Werten scheitert, bietet der Editor nicht an.
+- Kit „NativeCSS“: „Wie Überschriften“, „Wie Fließtext“ und „Wie Code“ (`font_head`, `font_body`, `font_mono`).
 
 Der Editor bietet genau diese Formate an (Menüs „Blockformat“, „Textformat“, Listenformat und Linkformat), und die Ausgabe
 behält nur diese Klassen (`RichText::html()`, `Klxm\Fluid\TextFormats`). Wechselt die Website das Kit, fallen Klassen des

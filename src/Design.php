@@ -236,7 +236,7 @@ final class Design
             }
         }
 
-        return $out . "\n";
+        return $out . "\n" . TextFormats::of($this->kit)->css();
     }
 
     /** Classes for <html> from choice/bool values with 'class' */

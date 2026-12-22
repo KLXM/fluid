@@ -2,6 +2,8 @@
 
 namespace Klxm\Fluid;
 
+use Redaxo\Core\Translation\I18n;
+
 use function array_filter;
 use function array_keys;
 use function array_map;
@@ -12,9 +14,13 @@ use function explode;
 use function implode;
 use function in_array;
 use function is_array;
+use function is_int;
 use function is_string;
 use function preg_match;
+use function preg_replace;
 use function preg_split;
+use function str_replace;
+use function strtolower;
 use function trim;
 
 use const PREG_SPLIT_NO_EMPTY;
@@ -36,6 +42,17 @@ use const PREG_SPLIT_NO_EMPTY;
  *     ],
  *
  * Lists apply to `ul` and `ol` unless `list` says otherwise.
+ *
+ * **Formats from the design:** under `design` a kit names tokens of its style editor (type `font` or `color`). Each
+ * becomes a text format whose class points to the CSS variable of the token – changed in the style editor, the text
+ * follows. Fonts are listed under „Schrift“, colors under „Farbe“ (also the classes of `colors`); formats of one group
+ * replace each other. Colors whose contrast check fails with the current values are left out.
+ *
+ *     'text' => [
+ *         'design' => ['font_head', 'font_body', 'font_mono' => 'Code', 'accent' => false],   // own label, removed
+ *     ],
+ *
+ * The rules (`.fluid-text-font-head{font-family:var(--f-font-head)}`) are part of the design file ({@see Design::css()}).
  */
 final readonly class TextFormats
 {
@@ -54,6 +71,8 @@ final readonly class TextFormats
         public array $colors = [],
         public array $lists = [],
         public array $links = [],
+        /** @var array<string, array{label: string, group: 'font'|'color', css: string}> formats from design tokens, by class */
+        public array $tokens = [],
     ) {}
 
     /** Formats of the website's kit */
@@ -67,11 +86,14 @@ final readonly class TextFormats
         /** @var array<string, self> $cache */
         static $cache = [];
 
-        return $cache[$kit->key()] ??= self::fromArray($kit->definition()['text'] ?? []);
+        return $cache[$kit->key()] ??= self::fromArray($kit->definition()['text'] ?? [], Design::for($kit));
     }
 
-    /** From kit.php `text` (already merged with the parent kit): invalid classes and removed entries are skipped */
-    public static function fromArray(mixed $text): self
+    /**
+     * From kit.php `text` (already merged with the parent kit): invalid classes and removed entries are skipped. The
+     * formats from `design` need the design of the kit.
+     */
+    public static function fromArray(mixed $text, ?Design $design = null): self
     {
         $text = is_array($text) ? $text : [];
         $groups = [];
@@ -103,13 +125,63 @@ final readonly class TextFormats
         /** @var array<string, string> $links */
         $links = $groups['links'];
 
-        return new self($paragraphs, $headings, $colors, $lists, $links);
+        return new self($paragraphs, $headings, $colors, $lists, $links, null === $design ? [] : self::tokenFormats($text['design'] ?? [], $design));
+    }
+
+    /**
+     * Formats for the tokens named under `design`: name, or name => label / `false`.
+     *
+     * @return array<string, array{label: string, group: 'font'|'color', css: string}>
+     */
+    private static function tokenFormats(mixed $names, Design $design): array
+    {
+        $tokens = $design->tokens();
+        $failed = [];
+        foreach ($design->checks() as $check) {
+            if (!$check['ok']) {
+                $failed[$check['token']] = true;
+            }
+        }
+
+        $out = [];
+        foreach (is_array($names) ? $names : [] as $key => $value) {
+            [$name, $label] = is_int($key) ? [$value, null] : [$key, $value];
+            if (!is_string($name) || false === $label || !isset($tokens[$name]) || isset($failed[$name])) {
+                continue;
+            }
+            $token = $tokens[$name];
+            $var = (string) ($token['var'] ?? '');
+            $type = $token['type'] ?? 'color';
+            if (!preg_match('~^--[a-zA-Z0-9_-]+$~', $var) || !in_array($type, ['font', 'color'], true)) {
+                continue;
+            }
+            $label = is_string($label) && '' !== trim($label) ? trim($label) : (string) ($token['label'] ?? $name);
+            $slug = str_replace('_', '-', strtolower((string) preg_replace('~[^a-zA-Z0-9_-]~', '', $name)));
+            $out['fluid-text-' . $slug] = [
+                'label' => $label,
+                'group' => $type,
+                'css' => ('font' === $type ? 'font-family' : 'color') . ':var(' . $var . ')',
+            ];
+        }
+
+        return $out;
+    }
+
+    /** CSS rules of the formats from design tokens (part of the design file) */
+    public function css(): string
+    {
+        $out = '';
+        foreach ($this->tokens as $class => $format) {
+            $out .= '.' . $class . '{' . $format['css'] . '}';
+        }
+
+        return '' === $out ? '' : "/* text formats from the design */\n" . $out . "\n";
     }
 
     /**
      * Settings for the TipTap profile: block, text, list and link formats.
      *
-     * @return array{blockStyles: list<array{label: string, class: string, element: string}>, inlineStyles: list<array{label: string, class: string}>, listStyles: list<array{label: string, class: string, list: string}>, linkStyles: list<array{label: string, class: string}>}
+     * @return array{blockStyles: list<array{label: string, class: string, element: string}>, inlineStyles: list<array{label: string, class: string, group: string}>, listStyles: list<array{label: string, class: string, list: string}>, linkStyles: list<array{label: string, class: string}>}
      */
     public function profileConfig(): array
     {
@@ -133,7 +205,23 @@ final readonly class TextFormats
             $lists[] = ['label' => $list['label'], 'class' => $class, 'list' => $list['list']];
         }
 
-        return ['blockStyles' => $block, 'inlineStyles' => $pairs($this->colors), 'listStyles' => $lists, 'linkStyles' => $pairs($this->links)];
+        // colors of the kit and of the design replace each other (group „Farbe“), fonts too (group „Schrift“)
+        $inline = [];
+        foreach ($this->tokens as $class => $format) {
+            if ('font' === $format['group']) {
+                $inline[] = ['label' => $format['label'], 'class' => $class, 'group' => I18n::msg('fluid_text_group_font')];
+            }
+        }
+        foreach ($this->colors as $class => $label) {
+            $inline[] = ['label' => $label, 'class' => (string) $class, 'group' => I18n::msg('fluid_text_group_color')];
+        }
+        foreach ($this->tokens as $class => $format) {
+            if ('color' === $format['group']) {
+                $inline[] = ['label' => $format['label'], 'class' => $class, 'group' => I18n::msg('fluid_text_group_color')];
+            }
+        }
+
+        return ['blockStyles' => $block, 'inlineStyles' => $inline, 'listStyles' => $lists, 'linkStyles' => $pairs($this->links)];
     }
 
     /**
@@ -146,7 +234,7 @@ final readonly class TextFormats
         $classes = match ($element) {
             'p' => array_keys($this->paragraphs),
             'h2', 'h3', 'h4' => array_keys($this->headings),
-            'span' => array_keys($this->colors),
+            'span' => [...array_keys($this->colors), ...array_keys($this->tokens)],
             'ul', 'ol' => array_keys(array_filter($this->lists, static fn (array $l): bool => 'both' === $l['list'] || $element === $l['list'])),
             'a' => array_keys($this->links),
             default => [],
