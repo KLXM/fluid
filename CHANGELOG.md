@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-beta.62 – unveröffentlicht
+## 1.0.0-beta.62 – 2026-12-22
 
 - **Schriften erst laden, wenn sie gebraucht werden:** fluid bringt keine Schriftdateien mehr mit. Kits nennen ihre Schriften in `design.php` (wie bisher mit `fontsource`), das neue Basis-AddOn **klxm/fonts** lädt sie aus der Google-Fonts-Sammlung über klxm/proxy und liefert sie von der eigenen Domain aus (`assets/fonts/{id}/`). Installiert wird bei `console migrate`, nach dem Wechsel des Kits und in der Vorschau des Style-Editors.
 - **Style-Editor:** Lupe neben jedem Schrift-Feld öffnet die Schriftsuche als Overlay – Suche im ganzen Katalog mit Filtern (Art, variabel, mit Kursiv) und Live-Vorschau mit eigenem Probetext, die Vorschau lädt erst, wenn die Karte sichtbar ist; ein Klick lädt die Schrift, danach ist sie in allen Schrift-Feldern wählbar (nur Admins).
