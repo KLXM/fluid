@@ -198,6 +198,13 @@ final readonly class TextFormats
         foreach ($this->tokens as $class => $format) {
             $out .= '.' . $class . '{' . $format['css'] . '}';
         }
+        // The kit's own CSS (and so its color classes) is missing in the backend: there the editor
+        // shows the swatch color. The backend body carries .rex-is-logged-in, the website does not.
+        foreach ($this->swatches as $class => $color) {
+            if (isset($this->colors[$class])) {
+                $out .= '.rex-is-logged-in .ProseMirror .' . str_replace(' ', '.', $class) . '{color:' . $color . '}';
+            }
+        }
 
         return '' === $out ? '' : "/* text formats from the design */\n" . $out . "\n";
     }
