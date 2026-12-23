@@ -10,6 +10,7 @@ use Override;
 use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Addon\OwnedSchema;
 use Redaxo\Core\Backend\Controller;
+use Redaxo\Core\Backend\ExtensionPoint\BackendPageChecked;
 use Redaxo\Core\Backend\MainPage;
 use Redaxo\Core\Backend\Page;
 use Redaxo\Core\Content\Article;
@@ -162,7 +163,7 @@ final class FluidAddon extends Addon
         $page = Request::get('page', 'string');
         if (Core::isBackend() && (str_starts_with($page, 'yform') || 'content/edit' === $page)
             && (Request::get('fluid_frame', 'bool') || 'iframe' === Core::getRequest()->headers->get('Sec-Fetch-Dest'))) {
-            Extension::register('PAGE_CHECKED', static function (): void {
+            Extension::register(BackendPageChecked::class, static function (): void {
                 Controller::getCurrentPageObject()?->setPopup(true);
             });
             Asset::addCssFile($this->getAssetsUrl('frame.css'));
