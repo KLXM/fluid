@@ -20,6 +20,7 @@ use Redaxo\Core\Content\ExtensionPoint\ArticleContentRendering;
 use Redaxo\Core\Content\ExtensionPoint\ArticleContentUpdated;
 use Redaxo\Core\Content\ExtensionPoint\ArticleSlicesQuery;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageBeforeSlices;
+use Redaxo\Core\Content\ExtensionPoint\FrontendOutput;
 use Redaxo\Core\Content\ExtensionPoint\SliceDeleting;
 use Redaxo\Core\Content\ExtensionPoint\SliceOutput;
 use Redaxo\Core\Content\Module;
@@ -33,6 +34,7 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Http\ExtensionPoint\ResponseOutputFilter;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\MediaPool\MediaPool;
 use Redaxo\Core\Translation\I18n;
@@ -249,7 +251,7 @@ final class FluidAddon extends Addon
 
         // Reload on action (?fluid_block=…): render only the block of the published page (Live::block)
         if (Request::get(Live::BLOCK, 'int', 0) > 0 && '' === Request::get(Api::PARAM, 'string') && 1 !== Request::get(Editing::PARAM, 'int', 0)) {
-            Extension::register('FE_OUTPUT', static fn () => Live::block());
+            Extension::register(FrontendOutput::class, static fn () => Live::block());
         }
 
         // Edit mode: articles live from the database (working version, if enabled) instead of from the cache
@@ -306,10 +308,10 @@ final class FluidAddon extends Addon
         }, ExtensionLevel::Late);
 
         // KitHead::render() in a template: write the head once the page is rendered (elements and SEO values are known)
-        Extension::register('OUTPUT_FILTER', static fn (ExtensionPoint $ep): string => KitHead::replace((string) $ep->subject), ExtensionLevel::Early);
+        Extension::register(ResponseOutputFilter::class, static fn (ExtensionPoint $ep): string => KitHead::replace((string) $ep->subject), ExtensionLevel::Early);
 
         // Toolbar and editor only for logged-in editors – visitors get no extra markup
-        Extension::register('OUTPUT_FILTER', static function (ExtensionPoint $ep): string {
+        Extension::register(ResponseOutputFilter::class, static function (ExtensionPoint $ep): string {
             $html = (string) $ep->subject;
             // Editorial comments [# … #] (like KLXM Studio): invisible to visitors and in view mode, marked in edit mode (editor.js)
             if (!Editing::active() && str_contains($html, '[#')) {

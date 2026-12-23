@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid;
 
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
@@ -29,7 +30,7 @@ final class Locale
         if (!Core::isFrontend()) {
             return;
         }
-        Extension::register('PACKAGES_INCLUDED', static function (): void {
+        Extension::register(AddonsBooted::class, static function (): void {
             $user = BackendLogin::createUser();
             $locale = (string) ($user?->language ?? '');
             if ('' === $locale) {

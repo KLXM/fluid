@@ -4,6 +4,7 @@ namespace Klxm\Fluid\Data;
 
 use Klxm\Fluid\Address;
 use Klxm\Fluid\Extension\AsFluidApi;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Content\Article;
 use Klxm\Fluid\ApiError;
 use Klxm\Fluid\BlockModule;
@@ -14,7 +15,6 @@ use Klxm\Fluid\Form\Stored;
 use Klxm\Fluid\Kit;
 use Klxm\Fluid\Perm;
 use Klxm\Fluid\VideoLinks;
-use Redaxo\Core\Cache;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Column;
 use Redaxo\Core\Database\Sql;

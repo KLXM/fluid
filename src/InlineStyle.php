@@ -5,6 +5,7 @@ namespace Klxm\Fluid;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
+use Redaxo\Core\Http\ExtensionPoint\ResponseOutputFilter;
 use Redaxo\Core\Http\Response;
 
 use function implode;
@@ -92,7 +93,7 @@ final class InlineStyle
             return;
         }
         self::$booted = true;
-        Extension::register('OUTPUT_FILTER', static function (ExtensionPoint $ep): string {
+        Extension::register(ResponseOutputFilter::class, static function (ExtensionPoint $ep): string {
             $html = (string) $ep->subject;
             $tag = self::tag();
             if ('' === $tag) {

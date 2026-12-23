@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid;
 
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\Content\Article;
@@ -39,7 +40,7 @@ final class Welcome
             return;
         }
         // after the endpoints (Http\Endpoints), before yrewrite resolves the address
-        Extension::register('PACKAGES_INCLUDED', static function (): void {
+        Extension::register(AddonsBooted::class, static function (): void {
             if (self::needed() && '' === Request::get('rex-api-call', 'string', '')) {
                 self::handle();
             }

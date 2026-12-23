@@ -11,7 +11,7 @@ use Klxm\Fluid\Kit;
 use Klxm\Fluid\PageSettings;
 use Klxm\Fluid\Settings;
 use Klxm\Meta\Alt;
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleCache;

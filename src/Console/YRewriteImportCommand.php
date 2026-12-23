@@ -5,7 +5,7 @@ namespace Klxm\Fluid\Console;
 use Klxm\Fluid\Address;
 use Klxm\Fluid\Data\Detail;
 use Override;
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleCache;

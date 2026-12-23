@@ -3,7 +3,7 @@
 namespace Klxm\Fluid\Console;
 
 use Klxm\Fluid\Kit;
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.65 – unveröffentlicht
+
+- An den REDAXO-Core angepasst (#6906, typisierte Extension Points für Start, Ausgabe und Sitzung): Kopf der Seite, Leiste und Inline-Stile hängen an `ResponseOutputFilter`, das Nachladen einzelner Blöcke an `FrontendOutput`, der Start an `AddonsBooted`; `Redaxo\Core\Cache\Cache` statt `Redaxo\Core\Cache`. **Verlangt** REDAXO-Core 6.x ab #6906.
+
 ## 1.0.0-beta.64 – 2026-12-23
 
 - An den REDAXO-Core angepasst (#6892, typisierte Extension Points des Backend-Layouts): Formulare im Overlay (`BackendPageChecked`). **Verlangt** REDAXO-Core 6.x ab #6892.

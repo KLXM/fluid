@@ -4,7 +4,8 @@ namespace Klxm\Fluid\RecordUrl;
 
 use Klxm\Fluid\Data\Detail;
 use Klxm\Fluid\FluidAddon;
-use Redaxo\Core\Cache;
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Core;
@@ -61,7 +62,7 @@ final class RecordUrls
      *
      * @internal
      */
-    #[AsExtension('PACKAGES_INCLUDED', ExtensionLevel::Late)]
+    #[AsExtension(AddonsBooted::class, ExtensionLevel::Late)]
     public static function resolve(): void
     {
         if (!Core::isFrontend() || !Core::hasRequest() || Request::get(Detail::PARAM, 'int', 0) > 0

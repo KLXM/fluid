@@ -2,7 +2,7 @@
 
 namespace Klxm\Fluid;
 
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Content\ArticleSliceHistory;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\Extension;

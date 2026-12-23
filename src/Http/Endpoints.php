@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid\Http;
 
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\AsExtension;
@@ -26,7 +27,7 @@ use function trim;
 final class Endpoints
 {
     /** @internal */
-    #[AsExtension('PACKAGES_INCLUDED', ExtensionLevel::Early)]
+    #[AsExtension(AddonsBooted::class, ExtensionLevel::Early)]
     public static function run(): void
     {
         if (!Core::isFrontend() || !Core::hasRequest()) {
