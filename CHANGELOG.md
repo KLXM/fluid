@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-beta.64 – unveröffentlicht
+## 1.0.0-beta.64 – 2026-12-23
 
 - An den REDAXO-Core angepasst (#6892, typisierte Extension Points des Backend-Layouts): Formulare im Overlay (`BackendPageChecked`). **Verlangt** REDAXO-Core 6.x ab #6892.
 - Esc in einem Menü oder Dialog des Texteditors schließt nur diesen, nicht mehr die ganze Seitenleiste.
