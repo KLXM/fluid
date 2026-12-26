@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Kompaktansicht im dunklen Modus: Die zugeklappten Elemente folgen jetzt dem Farbschema der Website (`color-scheme`) und sind nicht mehr hell. Der Hinweis spricht von „Elementen“ statt „Blöcken“.
+
 ## 1.0.0-beta.66 – 2026-12-26
 
 - **Rückgängig und Wiederholen für Elemente:** ↶ ↷ in der Leiste sowie Cmd/Strg+Z und Cmd/Strg+Umschalt+Z (bzw. Strg+Y) außerhalb eines Textes nehmen Einfügen, Löschen, Verschieben, Spalten, Online/Offline und gespeicherte Inhalte zurück – gelöschte Elemente kommen vollständig zurück. Bis zu 30 Schritte je Seite und Person; hat inzwischen jemand anderes dieselben Elemente geändert, wird nichts überschrieben, sondern gemeldet. Im Text selbst bleibt Cmd/Strg+Z wie bisher das Rückgängig des Texteditors.
