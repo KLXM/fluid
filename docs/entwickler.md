@@ -220,7 +220,7 @@ Layout-Spalten und nicht für Gäste der Demo.
 ## Eigenes Template
 
 fluid braucht kein eigenes Template. **Bearbeiten auf der Website und normale Module funktionieren mit jedem Template:**
-die Leiste hängt sich per `OUTPUT_FILTER` an jede Seite, Module erscheinen in der Seitenleiste, sofern das Template sie
+die Leiste hängt sich per `ResponseOutputFilter` an jede Seite, Module erscheinen in der Seitenleiste, sofern das Template sie
 erlaubt (`isModuleAllowed()`).
 
 Für die **Elemente und das Design von fluid** (Styles des Kits, Design-Leiste, Schriften, Skripte der Elemente) und den
@@ -247,7 +247,7 @@ return static function (ArticleContent $content): void { ?>
 <?php };
 ```
 
-- `KitHead::render()` setzt nur eine Markierung. Ersetzt wird sie am Ende der Anfrage (`OUTPUT_FILTER`, früh), wenn bekannt
+- `KitHead::render()` setzt nur eine Markierung. Ersetzt wird sie am Ende der Anfrage (`ResponseOutputFilter`, früh), wenn bekannt
   ist, welche Elemente die Seite nutzt – geladen werden nur deren Styles – und welche SEO-Angaben sie setzen
   (`PageSettings::override()`). Der Kopf darf also vor dem Inhalt stehen. Kein eigenes `<title>`: das schreibt `render()`.
 - `KitHead::htmlAttributes()` – Klassen des Designs an `<html>` (Palette, Kopf, Knöpfe …) und `data-fluid-classes` für die
@@ -683,7 +683,7 @@ RecordUrls::$config = new RecordUrlConfig(tables: [
 
 Eigene Klassen implementieren `RecordUrl`; AddOns melden sie mit `#[AsFluidRecordUrl('rex_yf_project')]` an, der Eintrag
 des Projekts geht vor. `url()` liefert die Adresse (`null` = Standard), `current()` den Datensatz, den der Rewriter für die
-Anfrage gefunden hat – nach `PACKAGES_INCLUDED`. Menü, Links, Seitenkopf, Sitemap und Editor nutzen dieselbe Adresse.
+Anfrage gefunden hat – nach `AddonsBooted`. Menü, Links, Seitenkopf, Sitemap und Editor nutzen dieselbe Adresse.
 Alternativ im Backend unter **fluid → Adressen**. Dort stehen **Schemata** zur Wahl – Klassen mit `#[AsFluidUrlSchema]`, deren
 öffentliche Eigenschaften mit Formularfeldern des Cores die Einstellungen sind:
 
@@ -743,7 +743,7 @@ Ein Glossar je Website (`Klxm\Fluid\Glossary\Glossary`): Begriffe mit Schreibwei
 - **Daten:** YForm-Tabelle `rex_fluid_glossary` (`Glossary\GlossaryTable`, legt `migrate` an) über die Schnittstelle
   `Glossary\GlossaryStore` (`terms()`, `longHtml()`, `create()`, `addVariant()`, `canEdit()`, `editUrl()`). Andere Quelle:
   `Glossary::$store = new MeinStore();` in `Project::configure()`.
-- **Markieren:** `Glossary::annotate()` im `OUTPUT_FILTER` (Website → Glossar → „Begriffe automatisch markieren“, Standard aus;
+- **Markieren:** `Glossary::annotate()` im `ResponseOutputFilter` (Website → Glossar → „Begriffe automatisch markieren“, Standard aus;
   „Wie oft“: je Seite oder je Abschnitt). `Glossary\Annotator` (aus KLXM Studio) arbeitet auf dem fertigen HTML: nur in `<main>`,
   nicht in Links, Knöpfen, Beschriftungen, Code, Navigation, Kopf/Fuß außerhalb von Inhalten, h1–h3, versteckten Bereichen und
   Elementen mit `data-glossary="off"`. Markup: `<span class="gl"><button class="gl-term" popovertarget>…</button><span class="gl-pop" popover>…</span></span>`;

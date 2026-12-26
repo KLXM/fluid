@@ -404,7 +404,7 @@ REDAXO.
 **Todo**
 
 - [ ] Verträglichkeit prüfen: `yakamara/api` lokal installieren; erreichen `/api/…`-Adressen das AddOn, obwohl das
-      Routing von fluid alle Pfade der Website auflöst? (Die API greift bei `PACKAGES_INCLUDED` und `YREWRITE_PREPARE`.)
+      Routing von fluid alle Pfade der Website auflöst? (Die API greift bei `AddonsBooted` und `YREWRITE_PREPARE`.)
       Falls nötig: Präfix `RouteCollection::$preRoute` im Routing von fluid durchlassen.
 - [ ] `composer.json`: `yakamara/api` unter `suggest`; Anmeldung der Routen nur, wenn das AddOn aktiv ist.
 - [ ] Route-Paket `fluid`, zuerst lesend: Blöcke einer Seite (Typ, Felder, Abschnitts-Optionen, Status, Reihenfolge),
