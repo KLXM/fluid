@@ -137,14 +137,15 @@
       </nav>` : ''}
       <div class="actions">
         ${cfg.editing ? `
-        ${cfg.guest ? '' : `<button type="button" class="btn btn--icon" data-undo aria-disabled="true" title="${et('undo')}" aria-label="${et('undo')}">↶</button>
-        <button type="button" class="btn btn--icon" data-redo aria-disabled="true" title="${et('redo')}" aria-label="${et('redo')}">↷</button>`}
+        ${cfg.guest ? '' : `<button type="button" class="btn btn--icon" data-undo aria-disabled="true" title="${et('undo')}" aria-label="${et('undo')}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7.5 5 3.5 9l4 4M4 9h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="btn btn--icon" data-redo aria-disabled="true" title="${et('redo')}" aria-label="${et('redo')}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="m12.5 5 4 4-4 4M16 9H8.5a4.5 4.5 0 0 0 0 9H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
         <button type="button" class="btn" data-save aria-disabled="true">${et('save')}</button>
         <button type="button" class="btn btn--primary" data-publish><span class="lg">${et('publish')}</span><span class="sm" aria-hidden="true">${et('publish_short')}</span></button>` : ''}
         ${cfg.design ? `<button type="button" class="btn" data-design-open aria-expanded="false">${et('design')}</button>` : ''}
         <div class="more">
           <button type="button" class="btn btn--icon" data-more aria-haspopup="menu" aria-expanded="false" title="${et('more')}">⋯</button>
           <div class="menu" role="menu" hidden>
+            ${cfg.editing && !cfg.guest ? `<button type="button" role="menuitem" class="menu-undo" data-menu-undo="undo">${et('undo')} <span class="menu-hint" data-menu-undo-hint="undo"></span></button><button type="button" role="menuitem" class="menu-undo" data-menu-undo="redo">${et('redo')} <span class="menu-hint" data-menu-undo-hint="redo"></span></button><hr class="menu-sep menu-undo" role="separator">` : ''}
             ${cfg.editing && cfg.state.workVersion && !cfg.guest ? `<button type="button" role="menuitem" class="menu-danger" data-discard>${et('discard_draft_menu')}</button><hr class="menu-sep" role="separator">` : ''}
             ${cfg.design ? `<button type="button" role="menuitem" class="menu-sm" data-design-menu>${et('design_menu')}</button>` : ''}
             ${cfg.guest ? '' : `<button type="button" role="menuitem" data-tree-open>${et('pages_menu')}</button>`}
@@ -446,6 +447,12 @@
       const step = state.history?.[dir];
       btn.setAttribute('aria-disabled', String(!step || busy > 0));
       btn.title = step ? t(dir + '_hint', step) : t(dir + '_empty');
+      // same in menu ⋯ (narrow screens)
+      const item = $(`[data-menu-undo="${dir}"]`);
+      if (item) {
+        item.disabled = !step || busy > 0;
+        item.querySelector('[data-menu-undo-hint]').textContent = step || '';
+      }
     }
   }
 
@@ -2215,6 +2222,7 @@
   }
   $('[data-undo]')?.addEventListener('click', () => undoRedo('undo'));
   $('[data-redo]')?.addEventListener('click', () => undoRedo('redo'));
+  root.querySelectorAll('[data-menu-undo]').forEach((b) => b.addEventListener('click', () => { menu.hidden = true; undoRedo(b.dataset.menuUndo); }));
   {
     const msg = sessionStorage.getItem('fluid-say');
     if (msg) { sessionStorage.removeItem('fluid-say'); say(msg); }

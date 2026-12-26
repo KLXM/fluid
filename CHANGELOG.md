@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Leiste: Rückgängig und Wiederholen mit deutlichen Symbolen; unter 960 px Breite stehen sie im Menü ⋯. Titel und Status überlappen bei mittleren Breiten nicht mehr die Umschalter „Ansehen/Bearbeiten“, und auf kleinen Handys passt das Menü ⋯ wieder in die Leiste (die Sprachauswahl der Leiste entfällt dort, die Website hat ihre eigene).
 - Menü ⋯ in der Ansicht: „Kompaktansicht“ steht nur noch im Bearbeiten-Modus, wo sie wirkt.
 - Kompaktansicht im dunklen Modus: Die zugeklappten Elemente folgen jetzt dem Farbschema der Website (`color-scheme`) und sind nicht mehr hell. Der Hinweis spricht von „Elementen“ statt „Blöcken“.
 

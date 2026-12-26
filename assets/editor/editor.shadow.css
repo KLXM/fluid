@@ -52,7 +52,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 7px;
   background: #4b9ad9; color: #fff; font-weight: 800; text-decoration: none;
 }
-.title { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.title { flex: 1 1 auto; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 8px; }
+/* mode switches and actions keep their size – the title gives way (name first, then „Seite“, then the state chip) */
+.bar > .modes, .bar > .actions { flex: none; }
 .kind { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip {
@@ -76,6 +78,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: none; color: inherit; text-decoration: none; cursor: pointer;
 }
 .menu a:hover, .menu button:hover { background: var(--surface); }
+.menu button:disabled { opacity: .45; cursor: default; background: none; }
 .menu-sep { margin: 6px 4px; border: 0; border-top: 1px solid var(--line); }
 .menu button.menu-danger {
   color: var(--danger-ink); border: 1px solid color-mix(in srgb, var(--danger-ink) 55%, var(--line)); font-weight: 600;
@@ -84,6 +87,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .menu-hint { color: var(--muted); font-size: .9em; }
 .menu-label { display: block; padding: 4px 10px 2px; color: var(--muted); font-size: .78em; text-transform: uppercase; letter-spacing: .04em; }
 [data-publish] .sm, .menu-sm { display: none !important; }
+@media (max-width: 1100px) {
+  .kind { display: none; }
+}
+/* narrow: the state chip goes (it would be cut off), undo/redo move into menu ⋯ */
+.menu-undo { display: none !important; }
+/* small phones: the bar's language switch goes (the website has its own) – otherwise ⋯ no longer fits */
+@media (max-width: 480px) { .modes--lang { display: none; } .bar .actions { gap: 3px; } }
+@media (max-width: 960px) {
+  .chip { display: none; }
+  .bar [data-undo], .bar [data-redo] { display: none; }
+  .menu-undo { display: block !important; }
+}
 @media (max-width: 760px) {
   .kind, .chip { display: none; }
   .modes a { padding: 6px 8px; }
