@@ -152,7 +152,7 @@
             ${cfg.guest ? '' : `<button type="button" role="menuitem" data-history-open>${et('history_menu')}</button>`}
             ${cfg.glossary ? `<button type="button" role="menuitem" data-gloss-open>${et('glossary_menu')} <span class="menu-hint">Alt+G</span></button>` : ''}
             ${cfg.seo ? `<button type="button" role="menuitem" data-seo-open>${et('seo_menu')}</button>` : ''}
-            <button type="button" role="menuitem" data-compact>${et('compact')}</button>
+            ${cfg.editing ? `<button type="button" role="menuitem" data-compact>${et('compact')}</button>` : ''}
             ${may(cfg.article.menu ? 'editCategory' : 'editArticle') ? `<button type="button" role="menuitem" data-page-settings>${et('page_settings_menu')}</button>` : ''}
             ${cfg.site ? `<button type="button" role="menuitem" data-site-open>${et('site_menu')}</button>` : ''}
             ${cfg.domains ? `<hr class="menu-sep" role="separator"><span class="menu-label">${et('switch_domain')}</span>${cfg.domains.map((d) => `<a role="menuitem" href="${esc(unamp(d.url))}" title="${esc(d.host)} – ${d.loggedIn ? et('domain_logged_in') : et('domain_login')}">${esc(d.label)} <span class="menu-hint">${d.loggedIn ? '●' : '○'} ${esc(d.host)}</span></a>`).join('')}<hr class="menu-sep" role="separator">` : ''}
@@ -3052,7 +3052,7 @@
     const sec = e.target.closest?.('.fluid-collapsed');
     if (sec && !e.target.closest('.fluid-handle')) { e.preventDefault(); setFold(sec, false); place(); }
   });
-  $('[data-compact]').addEventListener('click', () => {
+  $('[data-compact]')?.addEventListener('click', () => {
     menu.hidden = true;
     const secs = [...main.querySelectorAll(FOLDABLE)].filter((s) => !s.parentElement.closest('section[data-block]'));
     const on = secs.some((s) => !s.classList.contains('fluid-collapsed'));

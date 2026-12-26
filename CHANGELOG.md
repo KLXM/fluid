@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Menü ⋯ in der Ansicht: „Kompaktansicht“ steht nur noch im Bearbeiten-Modus, wo sie wirkt.
 - Kompaktansicht im dunklen Modus: Die zugeklappten Elemente folgen jetzt dem Farbschema der Website (`color-scheme`) und sind nicht mehr hell. Der Hinweis spricht von „Elementen“ statt „Blöcken“.
 
 ## 1.0.0-beta.66 – 2026-12-26
