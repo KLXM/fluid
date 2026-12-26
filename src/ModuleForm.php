@@ -248,7 +248,8 @@ final class ModuleForm
         return $out;
     }
 
-    private static function text(mixed $v): string
+    /** Text of a label or message (translatable, string or renderable) */
+    public static function text(mixed $v): string
     {
         try {
             return match (true) {

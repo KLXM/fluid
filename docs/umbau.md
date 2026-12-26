@@ -308,8 +308,9 @@ video_editor, navigation_array, meta_extras. Neue Namen gelten nur für neue Pak
 
 ## Idee: normale Module auf der Seite bearbeiten
 
-**Vorgemerkt für fluid 1.1, auf keinen Fall in 1.0-beta.** Stand 28.11. geprüft, noch nicht gebaut. Gehört in fluid,
-denn es ist Bearbeiten.
+**Gebaut am 26.12.** (`ModuleInline`, Doku in `docs/entwickler.md` → „Gewöhnliche Module direkt auf der Seite“).
+Abweichend vom Plan: Bearbeitbare Stellen heißen `data-edit` wie bei den Elementen, gespeichert wird über `save` der
+Editor-API, und das TipTap-Feld `Editor` ist gleich dabei (Editor startet mit dem gespeicherten Wert).
 
 Module in REDAXO 6 sind Klassen: Ihre Felder sind Eigenschaften mit Feld-Attributen, `output()` liest sie
 (`Redaxo\Core\Content\Module`). Damit lassen sich **ganz normale Module ohne Anpassung** auf der Seite bearbeiten:

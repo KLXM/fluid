@@ -1849,6 +1849,7 @@
       if (fresh && old) {
         old.replaceWith(fresh);
         initModules(fresh.parentElement);
+        initEditables(fresh);
         if (modMode) fresh.classList.add('is-editing');
       }
     } catch { /* up to date on next load */ }
@@ -1861,6 +1862,8 @@
     if (!claim(panel)) return;
     if (!panel.hidden) await cancelPanel();
     const el = b.closest('[data-fluid-slice]');
+    // texts typed directly into this module are saved first, the form starts with them
+    if (dirty.has(el.dataset.fluidSlice) && !(await saveAll())) return;
     el.classList.add('is-editing');
     modId = +el.dataset.fluidSlice;
     modLoads = 0;

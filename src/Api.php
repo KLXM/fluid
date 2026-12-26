@@ -307,6 +307,18 @@ final class Api
     /** Save: whole form (`f[1]`, `f[2]`) or single fields directly on the page (`patch[path] = value`) */
     private static function save(Article $article, User $user): array
     {
+        // ordinary module: texts directly on the page (ModuleInline)
+        if (null === BlockModule::classFor(self::anySlice($article)->moduleKey)) {
+            $slice = self::plainSlice($article, $user);
+            Lock::assert($user, $slice);
+            ModuleInline::save($slice, (array) Request::post('patch', 'array', []));
+            Versions::snapshot($article->id, $article->languageId, FluidAddon::revision(), 'fluid_save');
+            $class = Module::getClass($slice->moduleKey);
+            Activity::log('save', $article->id, null !== $class ? (string) $class::name() : $slice->moduleKey);
+
+            return ['plain' => true];
+        }
+
         [$slice, $module] = self::slice($article);
         // Module permission and lock; section options only with the design permission (Perm::DESIGN …)
         Lock::assert($user, $slice);

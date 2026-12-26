@@ -194,6 +194,15 @@ Eingebaut (1.0.0-beta.9): Text + Bild `valign` = `center`, Bildergalerie `single
 und die Felder von fluid) in seinem Formular und speichert über das Formular des Cores – mit dessen Prüfungen und
 `validate()`. Nur Module mit eigenem `input()` und Mehrfachauswahlen von Medien bzw. Seiten öffnen das Formular des Cores.
 
+**Gewöhnliche Module direkt auf der Seite:** Texte gewöhnlicher Module lassen sich wie die Felder der Elemente direkt
+auf der Seite bearbeiten, ohne Änderung am Modul. Im Bearbeiten-Modus gibt fluid das Modul ein zweites Mal aus und
+markiert dabei jede nicht leere Eigenschaft mit `Text`, `Textarea` oder dem TipTap-Feld `Editor` mit unsichtbaren
+Zeichen. Erscheint der Wert unverändert im Text eines Elements, wird er bearbeitbar (`Textarea` mehrzeilig mit
+`nl2br()`, `Editor` mit dem TipTap-Profil des Felds). Steht der Wert in einem Attribut, in `<script>`, `<textarea>` …
+oder hat das Modul ihn verändert (gekürzt, umgebaut), bleibt er nur in der Seitenleiste. Gespeichert wird über das
+Formular des Cores mit dessen Prüfungen und `validate()`. Besucher und Personen ohne Recht für das Modul sehen die
+normale Ausgabe.
+
 **Gewöhnliche Module hinzufügen:** Module, deren Felder das Formular von fluid vollständig zeigt, stehen auch in der Auswahl
 auf der Website (Gruppe „REDAXO-Module“) – mit Modulrecht, erlaubt im Template (`isModuleAllowed()`) und in der Kategorie
 (`isAllowedInCategory()`). Zuerst öffnet ihr Formular (Standardwerte, `ArticleSlice::forNewSlice()`), erst „Übernehmen“

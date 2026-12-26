@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- **Gewöhnliche Module direkt auf der Seite bearbeiten:** Texte normaler REDAXO-Module (Felder `Text`, `Textarea` und das TipTap-Feld `Editor`) lassen sich jetzt wie bei den Elementen direkt auf der Seite tippen und mit Speichern bzw. Cmd/Strg+S sichern – ohne Änderung am Modul. Werte, die das Modul verändert ausgibt oder die in Attributen stehen, bleiben in der Seitenleiste. Gespeichert wird mit den Prüfungen des Core-Formulars; Besucher sehen keinen Unterschied.
+
 ## 1.0.0-beta.65 – 2026-12-23
 
 - An den REDAXO-Core angepasst (#6906, typisierte Extension Points für Start, Ausgabe und Sitzung): Kopf der Seite, Leiste und Inline-Stile hängen an `ResponseOutputFilter`, das Nachladen einzelner Blöcke an `FrontendOutput`, der Start an `AddonsBooted`; `Redaxo\Core\Cache\Cache` statt `Redaxo\Core\Cache`. **Verlangt** REDAXO-Core 6.x ab #6906.
