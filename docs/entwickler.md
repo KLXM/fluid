@@ -257,6 +257,14 @@ return static function (ArticleContent $content): void { ?>
   die Helfer `titleTags()`, `stylesheets()` und `script()` stehen bereit. Der Seitenrahmen des Kits „NativeCSS“ nutzt `KitHead` selbst.
 - Kopf, Menü und Fuß des Kits gibt es nur im Seitenrahmen des Kits; im eigenen Template baut man sie selbst (Menü z. B. mit
   nav, siehe README).
+- Seitendaten, die das Template ausgibt (Titel, Datum, Teaserbild eines Beitrags …), macht `data-fluid-page` im
+  Bearbeiten-Modus anklickbar: Ein Klick öffnet die Seiteneinstellungen mit den genannten Bereichen aufgeklappt –
+  `search`, `social`, `visibility`, `links` oder der Schlüssel eines Meta-Schemas (Klassenname mit Punkten).
+  Links darin sind im Bearbeiten-Modus aus.
+
+  ```php
+  <?php if (\Klxm\Fluid\Editing::active()): ?><div data-fluid-page="Project.Meta.EventData,social"><?php endif ?>
+  ```
 
 ## Ohne fluid plus: eigenes Design im Design-Editor
 

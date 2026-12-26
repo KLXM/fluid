@@ -419,6 +419,7 @@
   let state = cfg.state;
   let busy = 0;
   const dirty = new Map(); // Block ID → { path: value } (text directly on the page)
+  let openPage = null;   // page settings (initPage), also for [data-fluid-page] of templates
 
   function setState(s) {
     state = s;
@@ -915,7 +916,8 @@
     pform.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.matches('[data-shortlink-path], [data-shortlink-expires]')) { e.preventDefault(); pform.querySelector('[data-shortlink-add]')?.click(); }
     });
-    $('[data-page-settings]')?.addEventListener('click', async () => {
+    // page settings; panels: keys of sections to open (data-panel: search, social, visibility, links, meta schema keys)
+    openPage = async (panels = []) => {
       menu.hidden = true;
       if (!claim(ppanel)) return;
       try {
@@ -926,9 +928,13 @@
         pageSaved = snap();
         ppanel.hidden = false;
         document.documentElement.classList.add('blocks-panel-open');
-        pform.querySelector('input[name="name"]')?.focus();
+        const secs = panels.map((k) => [...pform.querySelectorAll('details[data-panel]')].find((d) => d.dataset.panel === k)).filter(Boolean);
+        secs.forEach((d) => { d.open = true; });
+        if (secs[0]) { secs[0].scrollIntoView({ block: 'start' }); secs[0].querySelector('input:not([type=hidden]), textarea, select')?.focus({ preventScroll: true }); }
+        else pform.querySelector('input[name="name"]')?.focus();
       } catch (err) { say(err.message, true); }
-    });
+    };
+    $('[data-page-settings]')?.addEventListener('click', () => openPage());
     const cancel = async () => {
       if (snap() !== pageSaved && !(await ask({ title: t('discard_changes'), ok: t('discard'), danger: true }))) return;
       close();
@@ -2763,7 +2769,8 @@
     const which = btn?.dataset.ie;
     const img = ieImg;
     const sec = img?.closest('[data-block]');
-    if (!which || !img || !sec) return;
+    // images of the template (post header …) lie outside blocks: the dialogs work there too, only „nur hier“ needs a block
+    if (!which || !img || (!sec && which === 'place')) return;
     ieBtn.hidden = true;
     ieImg = null;
     if (which === 'place') {
@@ -2775,6 +2782,12 @@
       if (!dialog) return;
       const item = await window.fluid.runDialog(dialog, btn.dataset.action, { file: img.dataset.ieFile, ratio: img.dataset.ieRatio || '', element: img });
       if (!item) return;
+      if (!sec) {
+        // no block to render again: reload the page (unless there are unsaved changes)
+        if (!dirty.size) { sessionStorage.setItem('fluid-say', t('image_saved')); location.reload(); return; }
+        say(t('image_saved'));
+        return;
+      }
       const res = await api('render', { slice: sec.dataset.block });
       apply(res, sec);
       say(t('image_saved'));
@@ -3020,6 +3033,23 @@
     if (el && e.target === el && !el.classList.contains('rex-tiptap-inline')) richMount(el);
   });
   if (main.querySelector('[data-edit-mode="rich"]')) ttLoad().catch(() => {});   // bundle ready before the first click
+
+  // page data in the template (title, date, author, image of a post …): data-fluid-page="panel,panel" opens the page
+  // settings with these sections – only where the page settings are allowed
+  if (cfg.editing && $('[data-page-settings]')) {
+    const pageTargets = () => document.querySelectorAll('[data-fluid-page]');
+    pageTargets().forEach((el) => { el.classList.add('fluid-page-target'); el.tabIndex = 0; el.title = t('page_open'); });
+    const openFrom = (el) => openPage?.((el.dataset.fluidPage || '').split(',').map((k) => k.trim()).filter(Boolean));
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest?.('[data-fluid-page]');
+      if (!el || e.target.closest?.('[data-block]')) return;
+      e.preventDefault(); e.stopPropagation();
+      openFrom(el);
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches?.('[data-fluid-page]')) { e.preventDefault(); openFrom(e.target); }
+    });
+  }
 
   // ------------------------------------------------------------------ Blocks: menu ⋯, dragging, clipboard, collapsing
 

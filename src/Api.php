@@ -523,7 +523,8 @@ final class Api
             return '';   // SEO and address fields belong to yrewrite
         }
         $user = Editing::user();
-        $group = static fn (string $title, string $body, bool $open): string => '<details class="blocks-form__sec"' . ($open ? ' open' : '') . '><summary>' . $title . '</summary>'
+        // data-panel: opened by templates with data-fluid-page="search,social,…" (editor.js openPage())
+        $group = static fn (string $title, string $body, bool $open, string $key = ''): string => '<details class="blocks-form__sec"' . ('' !== $key ? ' data-panel="' . $key . '"' : '') . ($open ? ' open' : '') . '><summary>' . $title . '</summary>'
             . '<div class="blocks-form__sec-body">' . $body . '</div></details>';
         $address = match (true) {
             Article::getSiteStartArticleId() === $article->id => $f(I18n::rawMsg('fluid_address'), '<p class="blocks-form__static"><code>/</code> – ' . I18n::msg('fluid_page_home') . '</p>'),
@@ -532,7 +533,7 @@ final class Api
                 . escape((string) parse_url(Address::canonical($article->id, $article->languageId), PHP_URL_PATH)) . '">', I18n::rawMsg('fluid_address_yrewrite_help')),
         };
         if (!self::may($user, 'yrewrite[seo]')) {
-            return '' !== $address ? $group(I18n::msg('fluid_page_group_search'), $address, true) : '';
+            return '' !== $address ? $group(I18n::msg('fluid_page_group_search'), $address, true, 'search') : '';
         }
         $languages = count(Language::getAll()) > 1 ? '<p class="help-block">' . I18n::msg('fluid_seo_all_languages') . '</p>' : '';
         $search = $languages . $address
@@ -542,10 +543,10 @@ final class Api
         $social = $f(I18n::rawMsg('fluid_page_image'), Form\Picker::media('page_image', 'image', $s['image'], true, false), I18n::rawMsg('fluid_page_image_help'));
         $visibility = '<div class="blocks-form__field"><label class="blocks-form__check"><input type="checkbox" name="noindex" value="1"' . ($s['noindex'] ? ' checked' : '') . '> ' . I18n::msg('fluid_page_noindex') . '</label></div>';
 
-        return $group(I18n::msg('fluid_page_group_search'), $search, true)
-            . $group(I18n::msg('fluid_page_group_social'), $social, '' !== $s['image'])
-            . $group(I18n::msg('fluid_page_group_visibility'), $visibility, $s['noindex'])
-            . $group(I18n::msg('fluid_page_group_links'), $f(I18n::rawMsg('fluid_page_canonical'), '<input class="form-control" type="url" name="canonical" value="' . escape($s['canonical']) . '" maxlength="500">', I18n::rawMsg('fluid_page_canonical_help')), '' !== $s['canonical']);
+        return $group(I18n::msg('fluid_page_group_search'), $search, true, 'search')
+            . $group(I18n::msg('fluid_page_group_social'), $social, '' !== $s['image'], 'social')
+            . $group(I18n::msg('fluid_page_group_visibility'), $visibility, $s['noindex'], 'visibility')
+            . $group(I18n::msg('fluid_page_group_links'), $f(I18n::rawMsg('fluid_page_canonical'), '<input class="form-control" type="url" name="canonical" value="' . escape($s['canonical']) . '" maxlength="500">', I18n::rawMsg('fluid_page_canonical_help')), '' !== $s['canonical'], 'links');
     }
 
     private static function may(?User $user, string $permission): bool

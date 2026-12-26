@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Seitendaten im Template bearbeiten: Elemente mit `data-fluid-page="…"` (z. B. der Kopf eines News-Beitrags) sind im Bearbeiten-Modus anklickbar und öffnen die Seiteneinstellungen – mit den genannten Bereichen aufgeklappt (`search`, `social`, `visibility`, `links` oder der Schlüssel eines Meta-Schemas, z. B. `Klxm.FluidPlus.News.NewsPost`). Die Bereiche der Seiteneinstellungen tragen dafür `data-panel`.
+- Bild-Leiste: „Bearbeiten“ und „Anpassen“ wirken jetzt auch an Bildern außerhalb von Elementen (z. B. Titelbild eines Beitrags aus dem Template); danach lädt die Seite neu. Bisher passierte beim Klick nichts.
 - Texteditor `tiptap.fluid`: Inline-Code (`<code>`) gehört jetzt zum Profil – Werkzeug neben Hoch-/Tiefstellung. Bisher verwarf der Editor vorhandene Code-Auszeichnungen beim Bearbeiten auf der Seite und beim Speichern.
 - Leiste: Rückgängig und Wiederholen mit deutlichen Symbolen; unter 960 px Breite stehen sie im Menü ⋯. Titel und Status überlappen bei mittleren Breiten nicht mehr die Umschalter „Ansehen/Bearbeiten“, und auf kleinen Handys passt das Menü ⋯ wieder in die Leiste (die Sprachauswahl der Leiste entfällt dort, die Website hat ihre eigene).
 - Menü ⋯ in der Ansicht: „Kompaktansicht“ steht nur noch im Bearbeiten-Modus, wo sie wirkt.

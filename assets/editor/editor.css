@@ -175,3 +175,9 @@ html:not(.blocks-editing) .fluid-band { display: none; }
 @media (prefers-reduced-motion: reduce) { html.blocks-editing .fluid-band { transition: none; } }
 @media (forced-colors: active) { html.blocks-editing .fluid-band { background: none; border-color: Highlight; } }
 
+
+/* page data in the template (data-fluid-page): click opens the page settings */
+html.blocks-editing .fluid-page-target { cursor: pointer; outline: 1px dashed transparent; outline-offset: 4px; border-radius: 4px; }
+html.blocks-editing .fluid-page-target:hover { outline-color: color-mix(in srgb, var(--blocks-accent) 55%, transparent); }
+html.blocks-editing .fluid-page-target:focus-visible { outline: 2px solid var(--blocks-accent); }
+html.blocks-editing .fluid-page-target a { pointer-events: none; }
