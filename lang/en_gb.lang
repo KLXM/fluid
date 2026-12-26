@@ -2341,3 +2341,23 @@ fluid_text_group_color = Colour
 fluid_text_font_head = Like headings
 fluid_text_font_body = Like body text
 fluid_text_font_mono = Like code
+
+# Undo and redo
+fluid_undo_none = There is nothing to undo.
+fluid_undo_none_redo = There is nothing to redo.
+fluid_undo_changed = The elements have changed meanwhile (by someone else or in the backend) – undo is no longer possible for this page.
+fluid_undo_undone = Undone: {0}
+fluid_undo_redone = Redone: {0}
+fluid_undo_action_add = Element inserted
+fluid_undo_action_delete = Element deleted
+fluid_undo_action_move = Element moved
+fluid_undo_action_status = Online/offline changed
+fluid_undo_action_save = Content saved
+fluid_undo_action_lang_copy = Content copied from another language
+fluid_undo_action_version_restore = Version restored
+fluid_js_undo = Undo
+fluid_js_redo = Redo
+fluid_js_undo_hint = Undo: {0}
+fluid_js_redo_hint = Redo: {0}
+fluid_js_undo_empty = Nothing to undo
+fluid_js_redo_empty = Nothing to redo

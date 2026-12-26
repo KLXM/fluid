@@ -203,6 +203,14 @@ oder hat das Modul ihn verändert (gekürzt, umgebaut), bleibt er nur in der Sei
 Formular des Cores mit dessen Prüfungen und `validate()`. Besucher und Personen ohne Recht für das Modul sehen die
 normale Ausgabe.
 
+**Rückgängig und Wiederholen:** ↶ ↷ in der Leiste bzw. Cmd/Strg+Z und Cmd/Strg+Umschalt+Z (außerhalb eines Textes)
+machen Einfügen, Löschen, Verschieben, Spalten, Online/Offline, gespeicherte Inhalte, „Aus Sprache übernehmen“ und
+wiederhergestellte Stände rückgängig (`Undo`). fluid merkt sich je Person und Seite in der Sitzung die Zeilen der
+geänderten Slices vor und nach jedem Schritt (bis 30 Schritte); gelöschte Elemente kommen mit ihrer ID zurück. Ein
+Schritt wird nur zurückgenommen, wenn seine Slices noch genau so aussehen wie danach – hat jemand anderes oder das
+Backend sie inzwischen geändert, verfällt der Verlauf der Seite mit einer Meldung. „Entwurf verwerfen“ beendet ihn
+ebenfalls. Aktionen anderer AddOns (`#[AsFluidApi]`) und Blöcke in YForm-Datensätzen gehören nicht dazu.
+
 **Gewöhnliche Module hinzufügen:** Module, deren Felder das Formular von fluid vollständig zeigt, stehen auch in der Auswahl
 auf der Website (Gruppe „REDAXO-Module“) – mit Modulrecht, erlaubt im Template (`isModuleAllowed()`) und in der Kategorie
 (`isAllowedInCategory()`). Zuerst öffnet ihr Formular (Standardwerte, `ArticleSlice::forNewSlice()`), erst „Übernehmen“

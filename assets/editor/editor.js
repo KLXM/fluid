@@ -39,7 +39,7 @@
   // ------------------------------------------------------------------ Server
 
   // Writing actions: „cms:before-save“ first (e.g. presence: someone else has saved in the meantime → confirm)
-  const WRITES = new Set(['save', 'module_save', 'module_add', 'add', 'move', 'reorder', 'col_move', 'paste', 'duplicate', 'status', 'delete', 'publish', 'discard', 'page_save', 'lang_copy', 'version_restore']);
+  const WRITES = new Set(['save', 'module_save', 'module_add', 'add', 'move', 'reorder', 'col_move', 'paste', 'duplicate', 'status', 'delete', 'publish', 'discard', 'page_save', 'lang_copy', 'version_restore', 'undo', 'redo']);
   async function beforeSave(action) {
     const waits = [];
     document.dispatchEvent(new CustomEvent('cms:before-save', { detail: { action, waitUntil: (p) => waits.push(p) } }));
@@ -137,6 +137,8 @@
       </nav>` : ''}
       <div class="actions">
         ${cfg.editing ? `
+        ${cfg.guest ? '' : `<button type="button" class="btn btn--icon" data-undo aria-disabled="true" title="${et('undo')}" aria-label="${et('undo')}">↶</button>
+        <button type="button" class="btn btn--icon" data-redo aria-disabled="true" title="${et('redo')}" aria-label="${et('redo')}">↷</button>`}
         <button type="button" class="btn" data-save aria-disabled="true">${et('save')}</button>
         <button type="button" class="btn btn--primary" data-publish><span class="lg">${et('publish')}</span><span class="sm" aria-hidden="true">${et('publish_short')}</span></button>` : ''}
         ${cfg.design ? `<button type="button" class="btn" data-design-open aria-expanded="false">${et('design')}</button>` : ''}
@@ -437,6 +439,14 @@
     if (save) save.setAttribute('aria-disabled', String(!dirty.size || busy > 0));
     const pub = $('[data-publish]');
     if (pub) pub.setAttribute('aria-disabled', String(!(state.draft || dirty.size) || busy > 0));
+    // Undo/redo of element actions: label of the next step from the server (state.history)
+    for (const dir of ['undo', 'redo']) {
+      const btn = $(`[data-${dir}]`);
+      if (!btn) continue;
+      const step = state.history?.[dir];
+      btn.setAttribute('aria-disabled', String(!step || busy > 0));
+      btn.title = step ? t(dir + '_hint', step) : t(dir + '_empty');
+    }
   }
 
   $('[data-chip]').addEventListener('click', () => {
@@ -2180,6 +2190,46 @@
   }
 
   $('[data-save]').addEventListener('click', () => saveAll());
+
+  // ------------------------------------------------------------------ undo / redo (element actions, Undo.php)
+  // Text typed in a field has its own undo (in the field); these buttons and Cmd/Ctrl+Z outside of fields undo
+  // whole steps: insert, delete, move, layout, online/offline, saved contents. The page is reloaded afterwards.
+  async function undoRedo(dir) {
+    if (busy || !state.history?.[dir]) return;
+    if (!panel.hidden) await cancelPanel();
+    if (dirty.size && !(await saveAll())) return;
+    busy++;
+    render();
+    try {
+      const res = await api(dir);
+      if (res.message) sessionStorage.setItem('fluid-say', res.message);
+      location.reload();
+    } catch (err) {
+      say(err.message, true);
+      // the history may have been dropped (changed meanwhile): fetch the state again
+      api('versions').catch(() => {});
+    } finally {
+      busy--;
+      render();
+    }
+  }
+  $('[data-undo]')?.addEventListener('click', () => undoRedo('undo'));
+  $('[data-redo]')?.addEventListener('click', () => undoRedo('redo'));
+  {
+    const msg = sessionStorage.getItem('fluid-say');
+    if (msg) { sessionStorage.removeItem('fluid-say'); say(msg); }
+  }
+  document.addEventListener('keydown', (e) => {
+    if (!cfg.editing || cfg.guest || !(e.metaKey || e.ctrlKey) || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key !== 'z' && !(key === 'y' && e.ctrlKey && !e.metaKey)) return;
+    // inside a field, text editor or dialog: its own undo
+    const target = e.composedPath()[0];
+    if (target?.isContentEditable || target?.closest?.('input, textarea, select, [contenteditable], dialog[open]')) return;
+    if (!picker.hidden || !panel.hidden) return;
+    e.preventDefault();
+    undoRedo(key === 'y' || e.shiftKey ? 'redo' : 'undo');
+  });
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();

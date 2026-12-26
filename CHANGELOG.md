@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- **Rückgängig und Wiederholen für Elemente:** ↶ ↷ in der Leiste sowie Cmd/Strg+Z und Cmd/Strg+Umschalt+Z (bzw. Strg+Y) außerhalb eines Textes nehmen Einfügen, Löschen, Verschieben, Spalten, Online/Offline und gespeicherte Inhalte zurück – gelöschte Elemente kommen vollständig zurück. Bis zu 30 Schritte je Seite und Person; hat inzwischen jemand anderes dieselben Elemente geändert, wird nichts überschrieben, sondern gemeldet. Im Text selbst bleibt Cmd/Strg+Z wie bisher das Rückgängig des Texteditors.
 - **Gewöhnliche Module direkt auf der Seite bearbeiten:** Texte normaler REDAXO-Module (Felder `Text`, `Textarea` und das TipTap-Feld `Editor`) lassen sich jetzt wie bei den Elementen direkt auf der Seite tippen und mit Speichern bzw. Cmd/Strg+S sichern – ohne Änderung am Modul. Werte, die das Modul verändert ausgibt oder die in Attributen stehen, bleiben in der Seitenleiste. Gespeichert wird mit den Prüfungen des Core-Formulars; Besucher sehen keinen Unterschied.
 
 ## 1.0.0-beta.65 – 2026-12-23

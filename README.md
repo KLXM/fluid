@@ -249,7 +249,8 @@ Auf der Website, im Bearbeiten-Modus. Mac mit ⌘ (Cmd), Windows und Linux mit S
 | Absatz, Überschrift 2–4 | ⌘ ⌥ 0, ⌘ ⌥ 2–4 | Strg + Alt + 0, Strg + Alt + 2–4 |
 | Aufzählung, nummerierte Liste, Zitat | ⌘ ⇧ 8, ⌘ ⇧ 7, ⌘ ⇧ B | Strg + Umschalt + 8, 7, B |
 | Einrücken / ausrücken (Liste), nächste Zelle (Tabelle) | Tab / ⇧ Tab | Tab / Umschalt + Tab |
-| Rückgängig, wiederholen | ⌘ Z, ⌘ ⇧ Z | Strg + Z, Strg + Y |
+| Rückgängig, wiederholen im Text | ⌘ Z, ⌘ ⇧ Z | Strg + Z, Strg + Y |
+| Rückgängig, wiederholen für Elemente (außerhalb eines Textes; auch ↶ ↷ in der Leiste) | ⌘ Z, ⌘ ⇧ Z | Strg + Z, Strg + Y |
 | In die Werkzeugleiste des Texteditors, zurück in den Text | ⌥ F10, Esc | Alt + F10, Esc |
 
 Die Kürzel im Text kommen vom Texteditor [tiptap](https://github.com/KLXM/tiptap); dort steht die vollständige Liste

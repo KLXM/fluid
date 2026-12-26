@@ -2341,3 +2341,23 @@ fluid_text_group_color = Farbe
 fluid_text_font_head = Wie Überschriften
 fluid_text_font_body = Wie Fließtext
 fluid_text_font_mono = Wie Code
+
+# Rückgängig und Wiederholen (Undo)
+fluid_undo_none = Es gibt nichts rückgängig zu machen.
+fluid_undo_none_redo = Es gibt nichts zu wiederholen.
+fluid_undo_changed = Die Elemente wurden inzwischen geändert (von jemand anderem oder im Backend) – Rückgängig ist für diese Seite nicht mehr möglich.
+fluid_undo_undone = Rückgängig: {0}
+fluid_undo_redone = Wiederholt: {0}
+fluid_undo_action_add = Element eingefügt
+fluid_undo_action_delete = Element gelöscht
+fluid_undo_action_move = Element verschoben
+fluid_undo_action_status = Online/Offline geändert
+fluid_undo_action_save = Inhalt gespeichert
+fluid_undo_action_lang_copy = Inhalt aus anderer Sprache übernommen
+fluid_undo_action_version_restore = Stand wiederhergestellt
+fluid_js_undo = Rückgängig
+fluid_js_redo = Wiederholen
+fluid_js_undo_hint = Rückgängig: {0}
+fluid_js_redo_hint = Wiederholen: {0}
+fluid_js_undo_empty = Nichts rückgängig zu machen
+fluid_js_redo_empty = Nichts zu wiederholen

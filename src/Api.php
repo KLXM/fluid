@@ -60,7 +60,7 @@ final class Api
 
     /** Actions that change the page – locked while someone else is editing it (EditLock) */
     private const array LOCKED = ['save', 'module_save', 'module_add', 'add', 'move', 'reorder', 'col_move', 'paste', 'duplicate', 'status', 'delete',
-        'publish', 'discard', 'page_save', 'lang_copy', 'version_restore'];
+        'publish', 'discard', 'page_save', 'lang_copy', 'version_restore', 'undo', 'redo'];
 
     public static function handle(): never
     {
@@ -154,6 +154,8 @@ final class Api
             Core::getRequest()->query->set(Data\Detail::PARAM, (string) $entry);
             $_GET[Data\Detail::PARAM] = (string) $entry;
         }
+        // undo/redo: remember what the action changes (Undo)
+        Undo::begin($article, $action);
         $result = Editing::render(static fn () => match (Request::get(self::PARAM, 'string')) {
             'form' => self::form($article),
             'preview' => self::preview($article),
@@ -186,6 +188,14 @@ final class Api
                 return ['slice' => $id] + self::render($article, $id, false);
             })(),
             'render' => self::render($article, Request::post('slice', 'int', 0), false),
+            'undo', 'redo' => (static function () use ($article): array {
+                $redo = 'redo' === Request::get(self::PARAM, 'string');
+                $step = Undo::apply($article, $redo);
+                $message = I18n::rawMsg($redo ? 'fluid_undo_redone' : 'fluid_undo_undone', Undo::label($step['action']));
+                Activity::log('save', $article->id, $message);
+
+                return ['reload' => true, 'message' => $message];
+            })(),
             'status' => self::status($article, $user),
             'delete' => self::delete($article, $user),
             'publish' => self::publish($article),
@@ -257,6 +267,7 @@ final class Api
             })(),
             default => self::fail(I18n::rawMsg('fluid_api_unknown_action'), 400),
         });
+        Undo::commit($article, $action);
         // Activity log (save, publish, discard and restore log their actions themselves)
         $log = ['add' => 'block_add', 'module_add' => 'block_add', 'delete' => 'block_delete', 'paste' => 'block_add', 'duplicate' => 'block_add', 'page_add' => 'page_add', 'page_save' => 'page_settings',
             'design_save' => 'design', 'site_save' => 'site', 'tree_move' => 'tree', 'tree_status' => 'tree',
@@ -272,9 +283,9 @@ final class Api
     public static function state(Article $article): array
     {
         if (ArticleRevision::LIVE === FluidAddon::revision()) {
-            return ['draft' => false, 'workVersion' => false];
+            return ['draft' => false, 'workVersion' => false, 'history' => Undo::state($article)];
         }
-        return ['draft' => ArticleRevision::hasChanges($article->id, $article->languageId), 'workVersion' => true];
+        return ['draft' => ArticleRevision::hasChanges($article->id, $article->languageId), 'workVersion' => true, 'history' => Undo::state($article)];
     }
 
     /** @return array{html: string, label: string} */
