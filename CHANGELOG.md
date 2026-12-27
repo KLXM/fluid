@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Backend: „Auf der Website bearbeiten“ steht jetzt als Reiter neben „Artikel anzeigen“ (auch unter „Funktionen“) statt als einzelner roter Button über den Slices.
 - Doku: Extension Points mit den Klassennamen des Cores (`ResponseOutputFilter`, `AddonsBooted`) statt der alten Namen.
 - Seitendaten im Template bearbeiten: Elemente mit `data-fluid-page="…"` (z. B. der Kopf eines News-Beitrags) sind im Bearbeiten-Modus anklickbar und öffnen die Seiteneinstellungen – mit den genannten Bereichen aufgeklappt (`search`, `social`, `visibility`, `links` oder der Schlüssel eines Meta-Schemas, z. B. `Klxm.FluidPlus.News.NewsPost`). Die Bereiche der Seiteneinstellungen tragen dafür `data-panel`.
 - Bild-Leiste: „Bearbeiten“ und „Anpassen“ wirken jetzt auch an Bildern außerhalb von Elementen (z. B. Titelbild eines Beitrags aus dem Template); danach lädt die Seite neu. Bisher passierte beim Klick nichts.

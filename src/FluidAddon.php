@@ -20,6 +20,7 @@ use Redaxo\Core\Content\ExtensionPoint\ArticleContentRendering;
 use Redaxo\Core\Content\ExtensionPoint\ArticleContentUpdated;
 use Redaxo\Core\Content\ExtensionPoint\ArticleSlicesQuery;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageBeforeSlices;
+use Redaxo\Core\Content\ExtensionPoint\ContentPageHeader;
 use Redaxo\Core\Content\ExtensionPoint\FrontendOutput;
 use Redaxo\Core\Content\ExtensionPoint\SliceDeleting;
 use Redaxo\Core\Content\ExtensionPoint\SliceOutput;
@@ -180,18 +181,28 @@ final class FluidAddon extends Addon
             Backend\SliceGrid::boot();   // Blocks of a layout side by side in their columns
             Asset::addCssFile($this->getAssetsUrl('form.css'));
             Asset::addJsFile($this->getAssetsUrl('form.js'));
-            // Link „Auf der Website bearbeiten“ above the slices – only for articles with block template
-            Extension::register(ContentPageBeforeSlices::class, static function (ContentPageBeforeSlices $ep): string {
-                $article = $ep->article;
+            // Articles with a block template: tab „Auf der Website bearbeiten“ next to „Artikel anzeigen“,
+            // link data for the pickers above the slices
+            $hasBlocks = static function (Article $article): bool {
                 $template = $article->templateKey ? Template::get($article->templateKey) : null;
-                $blocks = array_filter(array_keys(BlockModule::all()), static fn (string $key) => $template && Template::checkModuleAllowed($template->key, 1, $key));
-                if (!$blocks) {
-                    return (string) $ep->subject;
-                }
-                $url = Url::article($article->id, $article->languageId, [Editing::PARAM => 1]);
 
-                return (string) $ep->subject . Links::json($article->languageId) . '<p class="blocks-frontend-link"><a class="rex-button" data-variant="primary" href="' . $url . '" target="_blank" rel="noopener">'
-                    . '<i class="rex-icon fa-solid fa-pen-to-square" aria-hidden="true"></i> ' . I18n::msg('fluid_backend_edit_on_website') . '</a></p>';
+                return null !== $template && array_any(array_keys(BlockModule::all()), static fn (string $key) => Template::checkModuleAllowed($template->key, 1, $key));
+            };
+            Extension::register(ContentPageHeader::class, static function (ContentPageHeader $ep) use ($hasBlocks): string {
+                $article = $ep->article;
+                $content = Controller::getPageObject('content');
+                if ($content && $hasBlocks($article)) {
+                    $content->addSubpage(new Page('fluid_edit_on_website', I18n::msg('fluid_backend_edit_on_website') . ' <i class="rex-icon rex-icon-external-link" aria-hidden="true"></i>')
+                        ->setHref(Url::article($article->id, $article->languageId, [Editing::PARAM => 1]))
+                        ->setIcon('rex-icon fa-solid fa-pen-to-square')
+                        ->setLinkAttr('target', '_blank')
+                        ->setLinkAttr('rel', 'noopener'));
+                }
+
+                return (string) $ep->subject;
+            });
+            Extension::register(ContentPageBeforeSlices::class, static function (ContentPageBeforeSlices $ep) use ($hasBlocks): string {
+                return (string) $ep->subject . ($hasBlocks($ep->article) ? Links::json($ep->article->languageId) : '');
             });
         }
 

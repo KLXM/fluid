@@ -49,7 +49,6 @@
 textarea[data-blocks-rte] { display: none !important; }
 
 /* Link „Auf der Website bearbeiten“ above the slices, hints on layout columns */
-.blocks-frontend-link { margin: 0 0 12px; text-align: right; }
 .blocks-be-layout { margin: 0 0 10px; color: var(--fluid-be-orange-text); font-size: var(--rex-font-size-small); font-weight: 700; }
 /* Layout and its column blocks as a tree (backend slice list; only slices with fluid markup): layout with orange head
    and grid sketch, below it the column blocks indented on a branch with a fork per block. Colors with light-dark() like the
