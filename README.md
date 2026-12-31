@@ -113,9 +113,8 @@ Mit `klxm/fluid_plus` entsteht eine **komplette Website ohne eigene Module** –
   - **Elemente in Datensätzen:** Datensätze, deren Inhalt aus Elementen besteht, direkt auf der Website bearbeiten
   - **Wissensbereich:** Handbuch oder Satzung mit Inhaltsverzeichnis, Kapitelnavigation und Suche
 - **News** als Seiten oder als Datensätze, mit Schlagworten, RSS und „Neuer Beitrag“ direkt in der Übersicht
-- **Suche** mit Tippfehler-Toleranz ([Loupe](https://github.com/loupe-php/loupe)) und Treffern beim Tippen – findet nur,
-  was öffentlich auf der Website steht. Sie liest die Elemente von fluid und ist deshalb Teil von fluid_plus, kein
-  eigenes AddOn
+- **Suche** mit Tippfehler-Toleranz und Treffern beim Tippen – findet nur, was öffentlich auf der Website steht. Das
+  eigene AddOn [search](https://github.com/KLXM/search) liest die Elemente von fluid und die Felder normaler Module
 - **Diagramme** (ECharts) und der **MCP-Server** für KI-Werkzeuge
 - **Glossar** auf der Website mit dem AddOn [glossary](https://github.com/KLXM/glossary): Quick-Glossar im Editor
   (Alt+G), Hinweise im Text
@@ -518,6 +517,6 @@ MIT – siehe [LICENSE](LICENSE).
   [NativeCSS](https://github.com/skerbis/nativecss) – für NativeCSS erzeugt (gerenderte Szenen, synthetisierte Musik,
   eigene Untertitel), MIT, © Thomas Skerbis / KLXM Crossmedia; Herkunft in `demo/assets/media/README.md` von NativeCSS; Foto Wohnzimmer: Curtis Adams,
   [Pexels](https://www.pexels.com/photo/empty-living-room-6835103/) (Pexels-Lizenz), „Vorher“ für die Demo flau bearbeitet
-- Suche: [Loupe](https://github.com/loupe-php/loupe) (MIT)
+- Suche: AddOn [search](https://github.com/KLXM/search) mit [Loupe](https://github.com/loupe-php/loupe) (MIT)
 - Kit „NativeCSS“: [NativeCSS](https://github.com/skerbis/nativecss) von Thomas Skerbis / KLXM Crossmedia (MIT, in `kits/native/assets/ncss/` von fluid_plus, Stand in `VERSION.txt` – 1.5.0, bis auf eine lokale Änderung an `js/video-player.js` unverändert; aktualisieren mit `fluid:kit:ncss-update`; Schriften der Darstellungs-Einstellungen unter SIL Open Font License, `ncss/fonts/*/OFL.txt`)
 - Das REDAXO-Logo in der Demo gehört dem REDAXO-Projekt; es kommt aus dem Core und wird nur in der Demo verwendet.

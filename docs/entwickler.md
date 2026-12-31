@@ -584,7 +584,6 @@ Extension::register('FLUID_KIT', static fn (ExtensionPoint $ep) => 'shop.example
 | `FLUID_BLOCK_DEFINITION` | Definition (array) | `type`, `module`, `kit` | Felder ergänzen, Beschriftungen ändern |
 | `FLUID_BLOCK_VIEW` | Pfad der View | `type`, `variant`, `block` | Ausgabe eines Blocks überschreiben |
 | `FLUID_SETTINGS_SCHEMA` | Reiter der Website-Einstellungen | – | eigene Einstellungen (lesen mit `setting('name')`) |
-| `FLUID_SEARCH_DOCUMENT` | Dokument (array) oder null | `article` | Suchindex ergänzen, Seiten ausschließen |
 | `FLUID_STRUCTURED_DATA` | JSON-LD (`@graph`) | `article`, `url`, `org`, `lang` | schema.org ergänzen |
 | `FLUID_SITE_TRANSLATIONS` | Übersetzungen (array) | `code` | feste Texte des Kits für eine Sprache ergänzen/ändern |
 | `FLUID_EDITOR_CONFIG` | Einstellungen des Editors | `article`, `user` | Blöcke/Menüpunkte für Rollen ausblenden |
@@ -1199,8 +1198,9 @@ Core::getMailer()->send(new Email()->to('info@example.org')->subject('Neue Beste
 
 ## Suche
 
-`src/Search/Search.php` – Loupe (SQLite) je Sprache, aus den Blockdaten der veröffentlichten Fassung. In den Index kommt
-nur, was Besucher sehen können:
+Die Suche ist das eigene AddOn [klxm/search](https://github.com/KLXM/search) (in fluid plus enthalten): Loupe (SQLite)
+je Sprache, aus den Daten der veröffentlichten Fassung, für jedes Modul. Für fluid liest es die Elemente mit Layouts,
+Spalten und Seiteneinstellungen. In den Index kommt nur, was Besucher sehen können:
 
 - Seiten, die samt Eltern online sind, in einer Sprache, die online ist. Ohne „nicht indexieren“, ohne Seitenvorlagen,
   ohne die Fehlerseite.
@@ -1208,12 +1208,12 @@ nur, was Besucher sehen können:
 - Nur Blöcke, die online sind. Spalten eines Layouts zählen nur, wenn auch das Layout online ist.
 - Nur Felder vom Typ Text, Textarea und Rich-Text. Redaktionskommentare `[# … #]` werden entfernt.
 - Einstellungen, die nicht auf der Seite stehen, fehlen: Empfänger und Betreff von Formularen, Bestätigungstexte,
-  Platzhalter, Filterwerte, Hinweise für leere Listen (`Search::NO_FIELDS`).
+  Platzhalter, Filterwerte, Hinweise für leere Listen (`BlockData::TEXT_EXCLUDED`).
 - Eigene Blöcke: `'search' => false` am Feld (z. B. interne Kennungen) oder am ganzen Block im Kit.
 
 Der Index wird neu aufgebaut, wenn sich etwas ändert: Veröffentlichen, Struktur (online/offline, verschieben, löschen),
-Inhalte im Backend (`ART_CONTENT_UPDATED`), jede Aktion mit Eintrag in der Aktivität (Editor, MCP). Außerdem prüft
-`Search::search()` jeden Treffer vor der Ausgabe noch einmal. Ist eine Seite inzwischen nicht mehr öffentlich, fällt
+Inhalte im Backend (`ArticleContentUpdated`), jede Aktion mit Eintrag in der Aktivität (Editor, MCP). Außerdem prüft
+`Klxm\Search\Search::search()` jeden Treffer vor der Ausgabe noch einmal. Ist eine Seite inzwischen nicht mehr öffentlich, fällt
 der Treffer weg und der Index wird sofort neu aufgebaut. Das gilt auch für das MCP-Werkzeug `search`.
 
 ## Neu laden auf Aktion
@@ -1333,7 +1333,7 @@ Ohne Live-Kanal funktioniert es auch, dann mit 15 Sekunden Verzögerung.
 | `… --yform` | nur die Beispielzeilen der YForm-Tabellen schreiben |
 | `fluid:kit:create name` | eigenes Kit im Projekt anlegen (`--label`, `--parent`, `--view=hero,cards`, `--template`) |
 | `fluid:kit:ncss-update --from=…` | NativeCSS im Kit „NativeCSS“ aktualisieren – siehe [NativeCSS aktualisieren](#nativecss-aktualisieren) |
-| `fluid:search-index` | Suchindex neu aufbauen (sonst automatisch nach dem Veröffentlichen) |
+| `search:index` | Suchindex neu aufbauen (AddOn klxm/search; sonst automatisch nach Änderungen) |
 | `fluid:selftest` | Live-Aktualisierung, Präsenz, Bearbeitungssperre, Blöcke (Views ohne Code hinter `//`, Inhaltsverzeichnis, Video-Schalter …), Rechte, Listen-Vorlagen, Menü, Glossar und Wissen prüfen |
 | `fluid:upgrade:defaults` | geänderte Standardwerte in bestehende Blöcke schreiben (läuft auch bei `migrate`; `--dry-run` zählt nur) |
 | `fluid:upgrade:slices` | Blöcke älterer REDAXO-6-Datenbanken in die Spalte `data` übernehmen (`--drop-old` entfernt die alten Spalten) |
@@ -1384,7 +1384,7 @@ zum Beispiel [`fluid_demo`](https://github.com/KLXM/fluid_demo), die Demo zum Au
     (`detail.fd` ergänzen), `fluid:api-done` (`detail.json`), `fluid:notice` (Meldung zeigen),
     `window.FluidEditor.ask/discard`.
   - `window.fluidPickerOff` (Text): Statt Medienpool oder Linkmap erscheint nur dieser Hinweis.
-- Interne Felder, die Gäste nicht sehen sollen, nennt `Search::NO_FIELDS` bzw. `'search' => false` am Feld. Die Demo
+- Interne Felder, die Gäste nicht sehen sollen, nennt `BlockData::TEXT_EXCLUDED` bzw. `'search' => false` am Feld. Die Demo
   leert sie, bevor Gäste etwas zu sehen bekommen.
 
 ## Bausteine (später eigene AddOns)
@@ -1403,7 +1403,7 @@ Umbau geht, gelten feste Regeln:
 | Baustein | Ordner | Meldet an | Braucht | Stand |
 |---|---|---|---|---|
 | SEO von fluid (SEO-Felder, Bild für soziale Netzwerke, schema.org) | `src/Seo/`, `PageSettings` | `PageMetaResolved`, `YREWRITE_SEO_TAGS` | yrewrite, Einstellungen von fluid | bleibt im Kern |
-| Suche (Loupe) | `src/Search/` | Strukturänderungen | Block-Inhalte | ausgelagert (fluid_plus) |
+| Suche (Loupe) | AddOn klxm/search | Struktur- und Inhaltsänderungen | Block-Inhalte | ausgelagert (klxm/search) |
 | Standort | `src/Geo.php` | Geo in schema.org; Karten über klxm/maps | Einstellungen | Karten ausgelagert (maps) |
 | Videos und Untertitel | AddOn video_editor (optional) | – | – | ausgelagert |
 | Datenlisten, Formulare, Postfach (YForm) | `src/Data/` | Adressen der Datensätze, Sitemap-Einträge | Blöcke, YForm | bleibt vorerst im Kern |
