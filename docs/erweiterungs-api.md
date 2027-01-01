@@ -168,7 +168,7 @@ Das Skript meldet sich mit `window.fluid.registerField('hotspots', { mount(el, v
 
 **Umgesetzt seit fluid 1.0.0-beta.68.** Seiten einer Website als Paket, angelegt mit `bin/console fluid:demo --set=<key>`
 (auch „Erste Schritte“ auf der Website nutzt das einzige Set, wenn das Kit selbst keine `demo.php` mitbringt). Beispiele:
-[fluid_starter](https://github.com/KLXM/fluid_starter) (Start-Website), [fluid_website](https://github.com/KLXM/fluid_website)
+[fluid_starter](https://github.com/KLXM/fluid_starter) (fluid starter), [fluid_website](https://github.com/KLXM/fluid_website)
 (Inhalte von fluid.klxm.de).
 
 ```php

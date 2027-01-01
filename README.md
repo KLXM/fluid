@@ -43,7 +43,7 @@ fluid kennt fluid_plus nicht; fluid_plus dockt über die [Erweiterungs-API](docs
 1. [Was fluid kann](#was-fluid-kann) – [fluid allein](#fluid-allein) · [was fluid_plus dazu bringt](#was-fluid_plus-dazu-bringt)
 2. [Schnellstart: in fünf Minuten zur eigenen Website](#schnellstart)
 3. [Erste Schritte auf der Website](#erste-schritte-auf-der-website)
-4. [Was in der Start-Website steckt](#was-in-der-start-website-steckt)
+4. [Was in fluid starter steckt](#was-in-fluid-starter-steckt)
 5. [fluid in ein bestehendes REDAXO-6-Projekt einbauen](#fluid-in-ein-bestehendes-projekt-einbauen)
 6. [Webserver: schöne Adressen](#webserver-schöne-adressen)
 7. [KI-Werkzeuge anbinden (MCP)](#ki-werkzeuge-anbinden-mcp)
@@ -143,7 +143,7 @@ AddOns per `#[AsTiptapStyles]` ([Textformate im Kit](docs/entwickler.md#textform
 ## Schnellstart
 
 Mit einem Befehl entsteht eine komplette Website: REDAXO 6, YForm 6, fluid plus mit der Bildbearbeitung
-[image_editor](https://github.com/KLXM/image_editor) und – wenn du möchtest – eine kleine, übliche Start-Website
+[image_editor](https://github.com/KLXM/image_editor) und – wenn du möchtest – **fluid starter**, eine kleine, übliche Website
 ([fluid_starter](https://github.com/KLXM/fluid_starter)), die du direkt weiterbaust.
 
 ### 1. Das brauchst du
@@ -184,12 +184,12 @@ Die Datenbank legt das Skript selbst an. Nach etwa einer Minute erscheint:
 
 **Notier dir das Passwort** – es wird nirgends gespeichert. Der Server läuft dann schon; beenden mit `Strg + C`.
 
-### Mit oder ohne Start-Website
+### Mit oder ohne fluid starter
 
 | Befehl | Ergebnis |
 |---|---|
-| `bash install-dev.sh meine-seite` | **mit Start-Website:** eine erfundene Agentur mit Start, Leistungen, Über uns, Kontakt, Impressum und Datenschutz |
-| `bash install-dev.sh meine-seite --empty` | **ohne Inhalte:** die Website zeigt „Erste Schritte“ – dort legst du mit einem Klick eine leere Startseite **oder** doch die Start-Website an |
+| `bash install-dev.sh meine-seite` | **mit fluid starter:** eine erfundene Agentur mit Start, Leistungen, Über uns, Kontakt, Impressum und Datenschutz |
+| `bash install-dev.sh meine-seite --empty` | **ohne Inhalte:** die Website zeigt „Erste Schritte“ – dort legst du mit einem Klick eine leere Startseite **oder** doch fluid starter an |
 | `bash install-dev.sh meine-seite --core` | **nur fluid**, ohne fluid plus und ohne Inhalte: fluid bearbeitet die Module und Templates deines Projekts (Beispiele in `vendor/klxm/fluid/examples`) |
 | `bash install-dev.sh meine-seite --bulma` | **nur fluid mit dem Beispiel-Kit [Bulma](https://github.com/KLXM/fluid_kit_bulma):** ein eigenes Kit mit zwölf Elementen, Beispielseiten und der Anleitung „Eigenes Kit in acht Schritten“ |
 
@@ -263,7 +263,7 @@ Im Backend findest du unter **AddOns → fluid** eine Statusseite, die prüft, o
 
 ---
 
-## Was in der Start-Website steckt
+## Was in fluid starter steckt
 
 | Seite | Zeigt |
 |---|---|
@@ -311,7 +311,7 @@ composer require klxm/video_editor:^1.0@beta && php bin/console migrate
 Danach entweder auf der Website „Erste Schritte“ nutzen oder in der Konsole:
 
 ```bash
-# Start-Website (fluid plus): eine kleine übliche Website
+# fluid starter (mit fluid plus): eine kleine übliche Website
 composer require klxm/fluid_starter:1.x-dev && php bin/console migrate
 php bin/console fluid:demo --set=starter
 

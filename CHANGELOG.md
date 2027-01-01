@@ -3,7 +3,7 @@
 ## Unveröffentlicht
 
 - Inhalts-Sets anderer Pakete: `#[AsFluidDemo('key')]` an einer Klasse mit `file()`, optional `media()` und `mediaTexts()` – `fluid:demo --set=key` legt die Seiten an, übersetzt sie (`--lang`) und holt die Bilder (`--media`). Ohne `--set` nimmt der Befehl die Demo des Kits, sonst das einzige Set. Titel und Alternativtexte der Bilder von fluid.klxm.de stehen nicht mehr in fluid.
-- `install-dev.sh` legt statt der großen Demo die Start-Website [fluid_starter](https://github.com/KLXM/fluid_starter) an (eine kleine übliche Website); die Inhalte von fluid.klxm.de liegen in [fluid_website](https://github.com/KLXM/fluid_website). „Erste Schritte“ legt die Start-Website mit einem Klick an.
+- `install-dev.sh` legt statt der großen Demo **fluid starter** an ([fluid_starter](https://github.com/KLXM/fluid_starter)) (eine kleine übliche Website); die Inhalte von fluid.klxm.de liegen in [fluid_website](https://github.com/KLXM/fluid_website). „Erste Schritte“ legt fluid starter mit einem Klick an.
 - Entfernt: `fluid:import:routes` (Übernahme aus der früheren routes-Fassung).
 - `install-dev.sh --bulma`: frische Installation nur mit fluid und dem Beispiel-Kit „Bulma“ samt Beispielseiten.
 - Feldtypen anderer AddOns in Elementen: `#[AsFluidFieldType]` an einer Klasse mit `schema()`, `control()` und `normalize()` gibt einem Feld-Attribut des Cores, das fluid nicht kennt, ein eigenes Bedienelement in der Seitenleiste und im Backend (z. B. klxm/data_picker). Siehe `docs/erweiterungs-api.md`.
