@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta.67 – 2027-01-01
 
 - Neue Extension Points `FLUID_FAVICON` (das `<link rel="icon">` der Website-Einstellungen; leer = kein Favicon, z. B. wenn ein anderes AddOn Favicon und App-Icons liefert) und `FLUID_SETTINGS_SAVED` (Werte eines Reiters der Website-Einstellungen vor dem Speichern; andere AddOns können eigene Felder dort herausnehmen und selbst speichern).
 - Feldtyp `color` für Formulare (Website-Einstellungen, Elemente): Farbwahl mit `#rrggbb`.
