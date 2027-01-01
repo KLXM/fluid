@@ -190,6 +190,8 @@ Die Datenbank legt das Skript selbst an. Nach etwa einer Minute erscheint:
 |---|---|
 | `bash install-dev.sh meine-seite` | **mit Demo:** alle Beispielseiten, Blog, Presse, Projekte, Formular, Bilder, Design „REDAXO · Blau“ |
 | `bash install-dev.sh meine-seite --empty` | **ohne Inhalte:** die Website zeigt „Erste Schritte“ – dort legst du mit einem Klick eine leere Startseite **oder** doch die Beispielseiten an |
+| `bash install-dev.sh meine-seite --core` | **nur fluid**, ohne fluid plus und ohne Inhalte: fluid bearbeitet die Module und Templates deines Projekts (Beispiele in `vendor/klxm/fluid/examples`) |
+| `bash install-dev.sh meine-seite --bulma` | **nur fluid mit dem Beispiel-Kit [Bulma](https://github.com/KLXM/fluid_kit_bulma):** ein eigenes Kit mit zwölf Elementen, Beispielseiten und der Anleitung „Eigenes Kit in acht Schritten“ |
 
 Weitere Optionen: `--port 8080` (anderer Port), `--admin name` (anderer Benutzername), `--no-start` (Server nicht
 starten). Alle Optionen: `bash install-dev.sh --help`.

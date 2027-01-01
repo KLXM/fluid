@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- `install-dev.sh --bulma`: frische Installation nur mit fluid und dem Beispiel-Kit „Bulma“ samt Beispielseiten.
 - Feldtypen anderer AddOns in Elementen: `#[AsFluidFieldType]` an einer Klasse mit `schema()`, `control()` und `normalize()` gibt einem Feld-Attribut des Cores, das fluid nicht kennt, ein eigenes Bedienelement in der Seitenleiste und im Backend (z. B. klxm/data_picker). Siehe `docs/erweiterungs-api.md`.
 - `fluid:demo`: Elemente mit vollem Modulschlüssel (z. B. `fluid_demo.places_picks`) lassen sich in Demo-Sets direkt angeben.
 - Doku: Abschnitt Glossar verweist auf das AddOn klxm/glossary; der alte Umbauplan `docs/umbau.md` und ungenutzte Texte der früheren Seite „Adressen“ sind entfernt.

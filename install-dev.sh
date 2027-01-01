@@ -9,6 +9,8 @@
 #   --demo | --empty        mit Demo-Inhalten (Standard) bzw. leer
 #   --core                  nur der Kern klxm/fluid, ohne fluid_plus (Kit „NativeCSS“, Elemente, News, Suche …);
 #                           ohne Demo-Inhalte – fluid bearbeitet dann die Module und Templates des Projekts
+#   --bulma                 nur der Kern mit dem Beispiel-Kit „Bulma“ (klxm/fluid_kit_bulma) und seinen Beispielseiten:
+#                           zeigt, wie ein eigenes Kit mit eigenen Elementen aussieht
 #   --db URL                Datenbank, z. B. mysql://root:geheim@127.0.0.1:3306/fluid_demo
 #                           (Standard: mysql://root@127.0.0.1:3306/<ordner>; auch per Umgebungsvariable DATABASE_URL)
 #   --port N                Port des eingebauten PHP-Servers (Standard 8000)
@@ -20,6 +22,7 @@
 #
 # Lokale Quellen statt GitHub (für die Arbeit an fluid selbst):
 #   FLUID_SOURCE=/pfad/zu/fluid  FLUID_PLUS_SOURCE=/pfad/zu/fluid_plus  IMAGE_EDITOR_SOURCE=/pfad/zu/image_editor
+#   BULMA_SOURCE=/pfad/zu/fluid_kit_bulma
 #   YFORM_SOURCE=/pfad/zu/yform
 
 set -euo pipefail
@@ -36,11 +39,12 @@ while [ $# -gt 0 ]; do
     --demo) MODE="demo" ;;
     --empty) MODE="empty" ;;
     --core) PLUS=0; MODE="empty" ;;
+    --bulma) PLUS=0; MODE="bulma" ;;
     --db) DB_URL="$2"; shift ;;
     --port) PORT="$2"; shift ;;
     --admin) ADMIN="$2"; shift ;;
     --no-start) START=0 ;;
-    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
     -*) echo "Unbekannte Option: $1 (Hilfe: --help)"; exit 1 ;;
     *) DIR="$1" ;;
   esac
@@ -52,6 +56,7 @@ FLUID_PLUS_REPO="https://github.com/KLXM/fluid_plus"
 IMAGE_EDITOR_REPO="https://github.com/KLXM/image_editor"
 YFORM_REPO="https://github.com/yakamara/yform"
 NAV_REPO="https://github.com/KLXM/nav"
+BULMA_REPO="https://github.com/KLXM/fluid_kit_bulma"
 
 b() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 ok() { printf '  \033[32m✓\033[0m %s\n' "$*"; }
@@ -133,6 +138,11 @@ if [ "$PLUS" = 1 ]; then   # das volle Paket: bringt yrewrite, YForm, nav, route
   repo fluid_plus "${FLUID_PLUS_SOURCE:-}" "$FLUID_PLUS_REPO"
   PACKAGES="$PACKAGES yakamara/yform:6.x-dev@dev klxm/fluid_plus:*@dev"
 fi
+# Beispiel-Kit „Bulma“: ein eigenes Kit, braucht nur fluid
+if [ "$MODE" = "bulma" ]; then
+  repo fluid_kit_bulma "${BULMA_SOURCE:-}" "$BULMA_REPO"
+  PACKAGES="$PACKAGES klxm/fluid_kit_bulma:*@dev"
+fi
 # shellcheck disable=SC2086
 $COMPOSER require $PACKAGES --no-interaction --quiet
 ok "$(echo "$PACKAGES" | sed 's/:[^ ]*//g')"
@@ -176,8 +186,17 @@ if [ "$MODE" = "demo" ]; then
   fi
   grep -E '^ *(! )?\[(OK|NOTE)\]' "$DEMO_LOG" | sed -E 's/^ *(! )?\[(OK|NOTE)\] */    /' || true
   ok "Demo-Website angelegt"
-else
+elif [ "$MODE" = "bulma" ]; then
+  DEMO_LOG=$(mktemp)
+  if ! "$PHP" bin/console fluid-kit-bulma:site -n > "$DEMO_LOG" 2>&1; then
+    cat "$DEMO_LOG"
+    fail "Die Beispielseiten konnten nicht angelegt werden (siehe oben). „php bin/console fluid-kit-bulma:site“ lässt sich wiederholen."
+  fi
+  ok "Beispielseiten im Kit „Bulma“ angelegt – Anleitung auf der Seite „Eigenes Kit“, der Code in vendor/klxm/fluid_kit_bulma"
+elif [ "$PLUS" = 1 ]; then
   ok "Keine Inhalte – die Website zeigt „Erste Schritte“ (Startseite oder Demo mit einem Klick)"
+else
+  ok "Keine Inhalte – fluid bearbeitet die Module und Templates des Projekts (Beispiele: vendor/klxm/fluid/examples)"
 fi
 
 # Webserver: schöne Adressen. Apache: .htaccess, eingebauter PHP-Server: dev-router.php
