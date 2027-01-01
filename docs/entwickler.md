@@ -577,6 +577,25 @@ Standard ist ein Kit für die ganze Instanz. Per Extension Point `FLUID_KIT` lä
 Extension::register('FLUID_KIT', static fn (ExtensionPoint $ep) => 'shop.example.org' === Request::server('HTTP_HOST', 'string', '') ? 'nature' : $ep->subject);
 ```
 
+### Barrierefreiheit der Ausgabe
+
+fluid bessert jede Seite auf der Website nach (Extension Point `ArticleContentOutput`, spät; nicht beim Bearbeiten):
+Überschriften ohne Sprünge und mit genau einer `h1`, `alt=""` für Bilder in Links mit sichtbarem Text, nie leerer
+Alternativtext für Bilder als einziger Linkinhalt, versteckter Hinweis „(öffnet in neuem Tab)“ bei `target="_blank"`,
+`scope` an Tabellenköpfen. Den versteckten Text gibt das Kit mit seiner Klasse aus:
+
+```php
+// kit.php
+return [
+    'sr_only' => 'visually-hidden', // Standard: rex-sr-only
+    // …
+];
+```
+
+Gibt ein Template selbst eine `h1` vor dem Inhalt aus, meldet es das mit `Klxm\Fluid\Accessibility::h1()` –
+Überschriften erster Ordnung im Inhalt werden dann zu `h2`. `Accessibility::html($html)` bessert beliebiges HTML nach
+(etwa Inhalte aus Datensätzen).
+
 ## Extension Points
 
 | Name | Subject | Params | Zweck |
