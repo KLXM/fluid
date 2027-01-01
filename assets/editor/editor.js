@@ -292,7 +292,7 @@
       </nav>
       <div class="panel__body" data-seo-body></div>
     </aside>`);
-  // Quick glossary (Klxm\Fluid\Glossary\Glossary): search terms, create a term from selected text, „Gibt es schon?“
+  // Quick glossary (klxm/glossary, Klxm\Glossary\Glossary): search terms, create a term from selected text, „Gibt es schon?“
   const gpanel = h(`
     <aside class="panel gpanel" hidden aria-labelledby="fluid-gloss-title">
       <header class="panel__head"><h2 id="fluid-gloss-title">${et('glossary')}</h2><button type="button" class="btn btn--icon" data-gloss-close aria-label="${et('close')}">✕</button></header>

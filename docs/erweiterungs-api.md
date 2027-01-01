@@ -1,6 +1,4 @@
-# Erweiterungs-API – Entwurf
-
-Stand 28.11.2026 · Entwurf zur Freigabe (Phase 0 aus [umbau.md](umbau.md))
+# Erweiterungs-API
 
 So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne dass sie fluid brauchen.
 

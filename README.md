@@ -121,8 +121,8 @@ Mit `klxm/fluid_plus` entsteht eine **komplette Website ohne eigene Module** –
 - **Demo zum Ausprobieren** (AddOn [`fluid_demo`](https://github.com/KLXM/fluid_demo), getrennt zu installieren): Besucher
   starten per Knopf eine Demo und bearbeiten die Website – gespeichert wird nichts
 
-> Die YForm-Anbindung, Hotspots und Karten liegen technisch noch im Kern und ziehen schrittweise nach fluid_plus um
-> ([Plan](docs/umbau.md)); nutzbar sind sie über die Elemente von fluid_plus.
+> Die YForm-Anbindung, Hotspots und Karten liegen technisch noch im Kern und ziehen schrittweise nach fluid_plus um;
+> nutzbar sind sie über die Elemente von fluid_plus.
 
 **Für Besucher:** schnelle, barrierearme Seiten, Blättern, Filtern und Suchen ohne Seitenwechsel, schöne Adressen, Sitemap, strukturierte Daten, keine Cookies für Karten.
 

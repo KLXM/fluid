@@ -5,7 +5,7 @@ Blöcke als Module mit Feld-Attributen, Kit-System, Style-Editor (auch je Seite/
 YForm-Tabellen. Verlangt `redaxo/core` 6, `klxm/tiptap` und `klxm/fonts` (Schriften, lädt über `klxm/proxy`); optional `yakamara/yrewrite` 3 (Adressen, Domains, SEO-Felder), `klxm/nav`,
 `klxm/meta_extras` und YForm. Kits „NativeCSS“ mit allen Elementen, News, Suche, Diagramme und MCP-Server liegen in
 **fluid_plus** (`Klxm\FluidPlus\…`), das fluid verlangt – fluid kennt fluid_plus nicht. Ohne Kit (`BareKit`) bearbeitet
-fluid die Module und Templates des Projekts. Doku: `README.md`, `docs/entwickler.md`, `docs/erweiterungs-api.md`, `docs/umbau.md`.
+fluid die Module und Templates des Projekts. Doku: `README.md`, `docs/entwickler.md`, `docs/erweiterungs-api.md`.
 
 ## Aufbau
 

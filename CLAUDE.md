@@ -6,8 +6,7 @@
   Elements) und `src/Kit.php` (Kits, Vererbung, Views). Die Editor-API für die Website steht in `src/Api.php` und
   `src/ApiFunction/EditorApi.php`, das Skript des Editors in `assets/editor/`.
 - **Doku zuerst lesen:** `docs/entwickler.md` (Referenz: eigener Block, Kits, Extension Points, YForm, Datensätze,
-  Konsole, Rechte), `docs/erweiterungs-api.md` (wie andere AddOns andocken), `docs/umbau.md` (Aufteilung fluid /
-  fluid_plus, Stand der Phasen). Änderungen für Nutzer stehen in `CHANGELOG.md`.
+  Konsole, Rechte), `docs/erweiterungs-api.md` (wie andere AddOns andocken). Änderungen für Nutzer stehen in `CHANGELOG.md`.
 - **Kern oder fluid_plus?** Kits, Elemente (`Klxm\FluidPlus\Kit\Native\…`), News, Suche, Diagramme, Hotspots, MCP-Server
   gehören in das Repository fluid_plus. Hier bleibt, was jedes Projekt ohne Kit braucht.
 - **Beispiele** in `examples/` sind die Vorlagen für die Doku – bei Änderungen an Feldern oder Attributen mitziehen.

@@ -584,7 +584,7 @@ Extension::register('FLUID_KIT', static fn (ExtensionPoint $ep) => 'shop.example
 | `FLUID_BLOCK_DEFINITION` | Definition (array) | `type`, `module`, `kit` | Felder ergänzen, Beschriftungen ändern |
 | `FLUID_BLOCK_VIEW` | Pfad der View | `type`, `variant`, `block` | Ausgabe eines Blocks überschreiben |
 | `FLUID_SETTINGS_SCHEMA` | Reiter der Website-Einstellungen | – | eigene Einstellungen (lesen mit `setting('name')`) |
-| `FLUID_SETTINGS_SAVED` | alle Werte vor dem Speichern | `tab`, `input` | Felder eines Reiters selbst speichern und herausnehmen (fluid plus: „App & Icon“ in routes) |
+| `FLUID_SETTINGS_SAVED` | alle Werte vor dem Speichern | `tab`, `input` | Felder eines Reiters selbst speichern und herausnehmen (fluid plus: „App & Icon“ in klxm/webapp) |
 | `FLUID_FAVICON` | `<link rel="icon">` aus den Website-Einstellungen | `file` | leer = kein Favicon, wenn ein AddOn eigene Icons liefert |
 | `FLUID_STRUCTURED_DATA` | JSON-LD (`@graph`) | `article`, `url`, `org`, `lang` | schema.org ergänzen |
 | `FLUID_SITE_TRANSLATIONS` | Übersetzungen (array) | `code` | feste Texte des Kits für eine Sprache ergänzen/ändern |
@@ -739,21 +739,10 @@ Menü unverändert. Eigene Kits mit eigenem Menü rufen `MenuEntries::items($art
 
 ## Glossar
 
-Ein Glossar je Website (`Klxm\Fluid\Glossary\Glossary`): Begriffe mit Schreibweisen, Kurztext und ausführlicher Erklärung.
-
-- **Daten:** YForm-Tabelle `rex_fluid_glossary` (`Glossary\GlossaryTable`, legt `migrate` an) über die Schnittstelle
-  `Glossary\GlossaryStore` (`terms()`, `longHtml()`, `create()`, `addVariant()`, `canEdit()`, `editUrl()`). Andere Quelle:
-  `Glossary::$store = new MeinStore();` in `Project::configure()`.
-- **Markieren:** `Glossary::annotate()` im `ResponseOutputFilter` (Website → Glossar → „Begriffe automatisch markieren“, Standard aus;
-  „Wie oft“: je Seite oder je Abschnitt). `Glossary\Annotator` (aus KLXM Studio) arbeitet auf dem fertigen HTML: nur in `<main>`,
-  nicht in Links, Knöpfen, Beschriftungen, Code, Navigation, Kopf/Fuß außerhalb von Inhalten, h1–h3, versteckten Bereichen und
-  Elementen mit `data-glossary="off"`. Markup: `<span class="gl"><button class="gl-term" popovertarget>…</button><span class="gl-pop" popover>…</span></span>`;
-  Kits passen es mit `--gl-*` an oder ersetzen `css/glossary.css`.
-- **Übersicht und Detailseiten:** Block „Glossar“ (`fluid.glossary`). Die Seite mit dem Block ist die Übersicht; Begriffe haben die
-  Adresse `{seite}/{slug}` (Resolver des Routings, Sitemap, DefinedTermSet/DefinedTerm). `Glossary::current()` liefert den Begriff der
-  Detailseite.
-- **Quick-Glossar:** Text im Inhalt markieren → Knopf „Zum Glossar“ unter der Markierung (2–120 Zeichen), Menü ⋯ → Glossar bzw. Alt+G im Editor (API-Aktion `glossary`: `list`, `create`, `variant`); Recht über `canEdit()`
-  der Datenquelle (YForm: Tabelle bearbeiten).
+Das Glossar ist das AddOn [klxm/glossary](https://github.com/KLXM/glossary) (Begriffe, Markieren im Text, Übersicht und
+Detailseiten, API). fluid bringt dafür nur die Oberfläche des Quick-Glossars im Editor: Text im Inhalt markieren → Knopf
+„Zum Glossar“ (2–120 Zeichen), Menü ⋯ → Glossar bzw. Alt+G. Die API-Aktion `glossary` (`list`, `create`, `variant`; Recht
+über `canEdit()` der Datenquelle), den Block „Glossar“ und die Optik liefert fluid plus (`Klxm\FluidPlus\Glossary\GlossaryBridge`).
 
 ## Wissensbereich
 

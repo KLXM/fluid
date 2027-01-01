@@ -2,6 +2,7 @@
 
 namespace Klxm\Fluid\Field;
 
+use Klxm\Fluid\Extension\FieldTypes;
 use Klxm\Fluid\Form\Stored;
 use Redaxo\Core\Form\Field as Core;
 use Redaxo\Core\Form\Fieldset;
@@ -129,6 +130,10 @@ final class BlockSchema
             $s['help'] = self::text($f->note);
         }
         $own = $f instanceof FluidField ? $f->fluid() : [];
+        // field types of other addons (#[AsFluidFieldType], e.g. klxm/data_picker)
+        if (!isset($own['type']) && null !== ($custom = FieldTypes::schema($f))) {
+            $own = $custom + $own;
+        }
         $s = isset($own['type']) ? $s : match (true) {
             $f instanceof Core\Textarea => ['type' => 'textarea', 'rows' => $f->rows, 'max' => $f->maxLength] + $s,
             $f instanceof Core\Email => ['type' => 'email', 'max' => $f->maxLength] + $s,

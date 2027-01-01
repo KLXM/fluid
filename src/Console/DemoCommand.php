@@ -394,7 +394,7 @@ final class DemoCommand extends AbstractCommand
             return $v;
         };
         // Module for the block type: the kit's own module ({kit}.{typ}), else fluid's (the modules belong to no kit)
-        $moduleKey = static fn (string $type): ?string => array_find([$kit->key() . '.' . $type, 'fluid.' . $type], static fn (string $k) => null !== BlockModule::classFor($k));
+        $moduleKey = static fn (string $type): ?string => array_find([$type, $kit->key() . '.' . $type, 'fluid.' . $type], static fn (string $k) => null !== BlockModule::classFor($k));
         $count = 0;
         $skipped = [];
         foreach ($demo['pages'] as $def) {
@@ -516,7 +516,7 @@ final class DemoCommand extends AbstractCommand
 
             return is_string($v) && preg_match('~^/([a-z0-9-]+)(#[\w-]+)?$~', $v, $m) && isset($ids[$m[1]]) ? 'redaxo://' . $ids[$m[1]] . ($m[2] ?? '') : $v;
         };
-        $moduleKey = static fn (string $type): ?string => array_find([$kit->key() . '.' . $type, 'fluid.' . $type], static fn (string $k) => null !== BlockModule::classFor($k));
+        $moduleKey = static fn (string $type): ?string => array_find([$type, $kit->key() . '.' . $type, 'fluid.' . $type], static fn (string $k) => null !== BlockModule::classFor($k));
         $pagesDone = 0;
         $count = 0;
         foreach ($pages as $def) {

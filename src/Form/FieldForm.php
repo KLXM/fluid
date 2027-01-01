@@ -7,6 +7,7 @@ use Klxm\Fluid\BlockModule;
 use Klxm\Fluid\Data\ListTemplates;
 use Klxm\Fluid\Data\YFormBridge;
 use Klxm\Fluid\Editing;
+use Klxm\Fluid\Extension\FieldTypes;
 use Klxm\Fluid\FluidAddon;
 use Klxm\Fluid\Geo;
 use Klxm\Fluid\Hotspots;
@@ -306,7 +307,9 @@ final class FieldForm
             'listtemplate' => null !== self::$module
                 ? ListTemplates::renderInput(self::$module, $name, (string) $value, (string) (self::$data['table'] ?? ''), $label, $help, $backend)
                 : '<input type="hidden" name="' . $n . '" value="' . escape((string) $value) . '">',
-            default => '<input class="rex-input" type="text" id="' . $id . '" name="' . $n . '" value="' . escape((string) $value) . '"' . $req . $max . $ph . '>',
+            // field types of other addons (#[AsFluidFieldType]), otherwise a text field
+            default => FieldTypes::control($type, $f, $value, $name, $id, $backend)
+                ?? '<input class="rex-input" type="text" id="' . $id . '" name="' . $n . '" value="' . escape((string) $value) . '"' . $req . $max . $ph . '>',
         };
 
         if ('hidden' === $type || 'listtemplate' === $type) {
@@ -549,7 +552,7 @@ final class FieldForm
                 'article' => is_string($v) && preg_match('~^(?:redaxo://)?(\d+)$~', $v, $m) ? (int) $m[1] : ('' === $v ? null : $v),
                 'number' => is_numeric($v) ? $v + 0 : null,
                 'bool' => in_array($v, [true, 1, '1', 'on'], true),
-                default => $v,
+                default => FieldTypes::normalize((string) ($f['type'] ?? 'text'), $f, $v),
             };
         }
 
