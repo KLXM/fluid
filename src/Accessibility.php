@@ -9,11 +9,12 @@ use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 
+use function array_pop;
 use function function_exists;
 use function is_string;
 use function parse_url;
-use function preg_match;
 use function preg_replace;
+use function preg_replace_callback;
 use function str_contains;
 
 use const PHP_URL_HOST;
@@ -22,7 +23,7 @@ use const PHP_URL_HOST;
  * Accessible page content by default (WCAG 2.2, EN 301 549, BITV 2.0): fluid corrects what the markup of blocks, kits
  * and native modules states, for visitors only – while editing the page stays as stored.
  *
- *  - one h1 per page, heading levels without skips (1.3.1, 2.4.6) – the order chosen by the editors stays,
+ *  - one h1 per page (further h1 become h2); other heading levels stay as the editors chose them,
  *  - image and text in one link: the image gets alt="" (H2); image-only links keep or get a name (F89),
  *  - alt that repeats the caption becomes alt="",
  *  - links opening a new window get a visually hidden notice (G201), links to files type and size (2.4.4),
@@ -54,11 +55,33 @@ final class Accessibility
     public static function html(string $html, bool $headings = true): string
     {
         if ($headings) {
-            $html = Fix::headings($html, 2, !self::$h1Seen);
-            self::$h1Seen = self::$h1Seen || 1 === preg_match('~<h1[\s>]~i', $html);
+            $html = self::oneH1($html);
         }
 
         return Fix::fix($html, self::text('(öffnet in neuem Tab)', 'tiptap_a11y_new_window'), self::hiddenClass(), self::targetName(...));
+    }
+
+    /**
+     * At most one h1 per request: every further h1 becomes h2. Other levels stay as the editors chose them – skipped
+     * levels are no WCAG failure and changing them would change the look; the editor hints point them out instead.
+     */
+    private static function oneH1(string $html): string
+    {
+        if (!str_contains($html, '<h1') && !str_contains($html, '<H1')) {
+            return $html;
+        }
+        $open = [];
+
+        return (string) preg_replace_callback('~<(/?)h1(?=[\s>])~i', static function (array $m) use (&$open): string {
+            if ('/' === $m[1]) {
+                return '</h' . (array_pop($open) ?? 1);
+            }
+            $level = self::$h1Seen ? 2 : 1;
+            self::$h1Seen = true;
+            $open[] = $level;
+
+            return '<h' . $level;
+        }, $html);
     }
 
     /** Has the page got its h1 already (e.g. from the template before the content)? */

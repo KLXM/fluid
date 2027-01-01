@@ -580,7 +580,7 @@ Extension::register('FLUID_KIT', static fn (ExtensionPoint $ep) => 'shop.example
 ### Barrierefreiheit der Ausgabe
 
 fluid bessert jede Seite auf der Website nach (Extension Point `ArticleContentOutput`, spät; nicht beim Bearbeiten):
-Überschriften ohne Sprünge und mit genau einer `h1`, `alt=""` für Bilder in Links mit sichtbarem Text, nie leerer
+genau eine `h1` (weitere werden `h2`; die übrigen Ebenen bleiben, übersprungene Ebenen zeigen die Hinweise im Editor), `alt=""` für Bilder in Links mit sichtbarem Text, nie leerer
 Alternativtext für Bilder als einziger Linkinhalt, versteckter Hinweis „(öffnet in neuem Tab)“ bei `target="_blank"`,
 `scope` an Tabellenköpfen. Den versteckten Text gibt das Kit mit seiner Klasse aus:
 

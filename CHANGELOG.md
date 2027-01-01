@@ -2,7 +2,7 @@
 
 ## 1.0.0-beta.70 – unveröffentlicht
 
-- **Barrierefrei von selbst** (WCAG 2.2, BITV 2.0): Die Ausgabe jeder Seite wird auf der Website (nicht beim Bearbeiten) nachgebessert – Überschriften ohne Sprünge und mit genau einer `h1` je Seite, Bilder in Links mit sichtbarem Text bekommen `alt=""`, Bilder als einziger Inhalt eines Links nie leeren Alternativtext (Titel des Links bzw. Name des Ziels), Links in neuem Tab einen versteckten Hinweis „(öffnet in neuem Tab)“ und `rel="noopener"`, Tabellen `scope` an den Kopfzellen. Kits geben ihre Klasse für versteckten Text in `kit.php` unter `sr_only` an (sonst `rex-sr-only`). **Verlangt** tiptap ≥ 1.0.0-beta.25.
+- **Barrierefrei von selbst** (WCAG 2.2, BITV 2.0): Die Ausgabe jeder Seite wird auf der Website (nicht beim Bearbeiten) nachgebessert – genau eine `h1` je Seite (weitere werden `h2`, die übrigen Ebenen bleiben, wie die Redaktion sie gewählt hat), Bilder in Links mit sichtbarem Text bekommen `alt=""`, Bilder als einziger Inhalt eines Links nie leeren Alternativtext (Titel des Links bzw. Name des Ziels), Links in neuem Tab einen versteckten Hinweis „(öffnet in neuem Tab)“ und `rel="noopener"`, Tabellen `scope` an den Kopfzellen. Kits geben ihre Klasse für versteckten Text in `kit.php` unter `sr_only` an (sonst `rex-sr-only`). **Verlangt** tiptap ≥ 1.0.0-beta.25.
 - Formulare aus Datensätzen: Felder für Name, Vorname, Firma, E-Mail, Telefon, Straße, PLZ, Ort und Land bekommen `autocomplete` (WCAG 1.3.5).
 - Seitenleiste: Hinweise beim Bearbeiten, wenn ein Linktext nichtssagend ist („hier“, „mehr“ …) oder ein Bild allein verlinkt ist und kein Text den Link beschreibt.
 
