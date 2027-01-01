@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.69 – 2027-01-01
+
+- **Definitionslisten** im Texteditor: Das Profil `tiptap.fluid` hat das neue Werkzeug „Definitionsliste“ (Begriffe mit Erklärung, z. B. Glossar oder FAQ); gespeicherte Texte behalten `<dl>`, `<dt>` und `<dd>`. Bisher verwarf der Sanitizer sie, und ein Text, der mit einer Definitionsliste begann, erschien als roher HTML-Code. **Verlangt** tiptap ≥ 1.0.0-beta.24.
+
 ## 1.0.0-beta.68 – 2027-01-01
 
 - Inhalts-Sets anderer Pakete: `#[AsFluidDemo('key')]` an einer Klasse mit `file()`, optional `media()` und `mediaTexts()` – `fluid:demo --set=key` legt die Seiten an, übersetzt sie (`--lang`) und holt die Bilder (`--media`). Ohne `--set` nimmt der Befehl die Demo des Kits, sonst das einzige Set. Titel und Alternativtexte der Bilder von fluid.klxm.de stehen nicht mehr in fluid.

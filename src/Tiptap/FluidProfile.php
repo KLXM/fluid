@@ -32,7 +32,7 @@ final class FluidProfile extends ProfileDefinition
                 ['heading', 'blockStyle'],
                 ['bold', 'italic', 'highlight', 'inlineStyle'],
                 ['link', 'unlink'],
-                ['bulletList', 'orderedList', 'listStyle', 'blockquote'],
+                ['bulletList', 'orderedList', 'listStyle', 'blockquote', 'descriptionList'],
                 ['subscript', 'superscript', 'code', 'clearFormatting'],
                 ['undo', 'redo'],
                 ['source', 'fullscreen'],

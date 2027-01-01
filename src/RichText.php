@@ -38,7 +38,7 @@ final class RichText
             return '';
         }
         // Plain text from a text field → paragraphs
-        if (!preg_match('~<(p|h[2-4]|ul|ol|blockquote)\b~i', $html)) {
+        if (!preg_match('~<(p|h[2-4]|ul|ol|dl|blockquote)\b~i', $html)) {
             $html = '<p>' . preg_replace('~\R{2,}~', '</p><p>', nl2br(htmlspecialchars($html, ENT_QUOTES), false)) . '</p>';
         }
         // TipTap writes link targets into href (redaxo://12, media://file …) – store them like before as data-link,
@@ -154,6 +154,7 @@ final class RichText
             ->allowElement('mark')->allowElement('code')->allowElement('sup')->allowElement('sub')->allowElement('span', ['class'])
             ->allowElement('h2', ['id', 'class'])->allowElement('h3', ['id', 'class'])->allowElement('h4', ['id', 'class'])
             ->allowElement('ul', ['class'])->allowElement('ol', ['class', 'type', 'start'])->allowElement('li')->allowElement('blockquote')
+            ->allowElement('dl')->allowElement('dt')->allowElement('dd')
             ->allowElement('a', ['href', 'title', 'target', 'rel', 'class', 'data-link', 'data-video-lb'])
             ->allowRelativeLinks()->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])->withMaxInputLength(-1);
     }
