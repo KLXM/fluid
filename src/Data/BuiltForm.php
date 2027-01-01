@@ -152,6 +152,10 @@ final class BuiltForm extends FormDefinition
                 continue;
             }
             $field->label($label ?: $name)->required($req);
+            // purpose of personal data for the browser's autofill (WCAG 1.3.5, less typing – 3.3.7)
+            if (null !== ($auto = self::autocomplete($type, $name, $label))) {
+                $field->attributes(['autocomplete' => $auto]);
+            }
             self::bounds($field, trim((string) ($it['min'] ?? '')), trim((string) ($it['max'] ?? '')));
             if ('' !== $help) {
                 $field->notice($help);
@@ -164,6 +168,50 @@ final class BuiltForm extends FormDefinition
             }
             yield $field;
         }
+    }
+
+    /**
+     * Autocomplete token (HTML „autofill field names“) of a field from its type, name and label – only for clear cases,
+     * e.g. „E-Mail“, „Vorname“, „PLZ“, „Firma“; null if nothing fits.
+     */
+    public static function autocomplete(string $type, string $name, string $label): ?string
+    {
+        if ('email' === $type) {
+            return 'email';
+        }
+        if ('tel' === $type) {
+            return 'tel';
+        }
+        if ('url' === $type) {
+            return 'url';
+        }
+        if (!in_array($type, ['text', ''], true)) {
+            return null;
+        }
+        $key = mb_strtolower(' ' . $name . ' ' . $label . ' ');
+        $key = (string) preg_replace('~[^\p{L}\d]+~u', ' ', $key);
+        $map = [
+            'given-name' => ['vorname', 'first name', 'firstname', 'given name', 'prénom'],
+            'family-name' => ['nachname', 'familienname', 'last name', 'lastname', 'surname', 'family name'],
+            'organization' => ['firma', 'unternehmen', 'organisation', 'organization', 'company', 'verein', 'institution'],
+            'postal-code' => ['plz', 'postleitzahl', 'zip', 'postal code', 'postcode'],
+            'address-level2' => ['ort', 'stadt', 'wohnort', 'city', 'town'],
+            'street-address' => ['straße', 'strasse', 'anschrift', 'adresse', 'street', 'address'],
+            'country-name' => ['land', 'country'],
+            'email' => ['e mail', 'email', 'mail'],
+            'tel' => ['telefon', 'phone', 'mobil', 'handy', 'tel'],
+            'organization-title' => ['position', 'funktion', 'job title'],
+            'name' => ['name', 'ihr name', 'dein name', 'your name', 'full name'],
+        ];
+        foreach ($map as $token => $words) {
+            foreach ($words as $w) {
+                if (str_contains($key, ' ' . $w . ' ')) {
+                    return $token;
+                }
+            }
+        }
+
+        return null;
     }
 
     /** Steps = tabs of the layout (only if there is a „Neuer Schritt“) */
