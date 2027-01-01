@@ -816,7 +816,8 @@
         const res = await api('list_template', fd);
         const next = toEl(res.html);
         box.replaceWith(next);
-        initListTemplate(form, changed);
+        a11yHints(form);
+      initListTemplate(form, changed);
         const sel = [...next.querySelectorAll('input[type=radio]')].find((x) => x.value === res.key && (!x.closest('[data-table]') || x.closest('[data-table]').dataset.table === (form.querySelector('[data-yform-table]')?.value || '')));
         (sel || next.querySelector('.ltpl-tile:not([data-table]) input')).checked = true;
         ltplSync(form);
@@ -839,6 +840,45 @@
     ltplSync(form);
   }
 
+  // ------------------------------------------------------------------ accessibility hints (data-a11y of FieldForm)
+  // Soft hints while editing, never blocking: vague link texts („mehr“, „hier“ – WCAG 2.4.4) in label fields, and an
+  // image as the only content of a link (entry with link and image, but its text field empty – F89).
+  function a11yHint(field, key, text) {
+    let p = field.querySelector(`:scope > [data-a11y-hint="${key}"]`);
+    if (!text) { p?.remove(); return; }
+    if (!p) {
+      p = document.createElement('p');
+      p.className = 'help-block blocks-form__a11y';
+      p.dataset.a11yHint = key;
+      field.append(p);
+    }
+    if (p.textContent !== text) p.textContent = text;
+  }
+  function a11yHints(form) {
+    let cfg = null;
+    try { cfg = JSON.parse(form.dataset.a11y || 'null'); } catch { cfg = null; }
+    if (!cfg) return;
+    const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const vague = new RegExp('^(?:' + cfg.words.map(esc).join('|') + ')[\\s.!…:→»>-]*$', 'i');
+    form.querySelectorAll('[data-fname]').forEach((f) => {
+      if (!/(^|[._])(?:\w+_)?label$/.test(f.dataset.fname) || f.hidden) return;
+      const input = f.querySelector('input[type=text], input:not([type])');
+      if (!input) return;
+      const v = input.value.trim();
+      a11yHint(f, 'vague', v && vague.test(v) ? cfg.vague.replace('{0}', v) : '');
+    });
+    [form, ...form.querySelectorAll('[data-blocks-item]')].forEach((scope) => {
+      const own = (name) => [...scope.querySelectorAll(`[data-fname="${name}"]`)]
+        .find((w) => (w.closest('[data-blocks-item]') || null) === (scope === form ? null : scope));
+      const link = own('link');
+      const img = own('image') || own('logo');
+      if (!link || !img) return;
+      const texts = ['title', 'name', 'label', 'link_label'].map(own).filter(Boolean);
+      const filled = (w) => { const v = fieldValue(w); return Array.isArray(v) ? v.length > 0 : '' !== v; };
+      a11yHint(img, 'imglink', texts.length && filled(link) && filled(img) && !texts.some(filled) ? cfg.imageLink : '');
+    });
+  }
+
   function init(scope, changed = () => {}) {
     initPickers(scope, changed);
     scope.querySelectorAll('[data-blocks-form]').forEach((form) => {
@@ -851,7 +891,8 @@
           else conditions(form);
           if (e.target.matches('[data-yform-table]')) { yformFields(form); ltplTable(form); }
         });
-        form.addEventListener('input', () => conditions(form));
+        form.addEventListener('input', () => { conditions(form); a11yHints(form); });
+        form.addEventListener('change', () => a11yHints(form));
         // new and removed repeater entries
         form.addEventListener('click', (e) => { if (e.target.closest('[data-blocks-add], [data-blocks-remove]')) queueMicrotask(() => conditions(form)); });
         initTabs(form);

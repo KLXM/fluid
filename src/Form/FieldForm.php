@@ -76,7 +76,7 @@ final class FieldForm
         self::$module = $module;
         self::$data = $data;
 
-        $h = '<div class="blocks-form" data-blocks-form data-variant="' . escape($variant) . '">';
+        $h = '<div class="blocks-form" data-blocks-form data-variant="' . escape($variant) . '" data-a11y="' . escape(self::a11yHints()) . '">';
         $help = (string) ($module::definition()['help'] ?? '');
         if ('' !== $help) {
             $h .= '<p class="blocks-form__intro">' . escape($help) . '</p>';
@@ -224,6 +224,20 @@ final class FieldForm
         return '<div class="blocks-form__field' . ($half ? ' is-half' : '') . '" data-fname="' . escape($name) . '"' . $only . $if . '>'
             . self::control($f, $data[$name] ?? null, $base . '[' . ($byProp ? (string) ($f['prop'] ?? $name) : $name) . ']', $backend, $byProp)
             . '</div>';
+    }
+
+    /**
+     * Texts and words for the accessibility hints of the form (assets/form.js): vague link texts („mehr“, „hier“ –
+     * WCAG 2.4.4) and an image as the only content of a link without any text (F89). In the editor's language.
+     */
+    private static function a11yHints(): string
+    {
+        return (string) json_encode([
+            'vague' => I18n::rawMsg('fluid_a11y_vague_link'),
+            'imageLink' => I18n::rawMsg('fluid_a11y_image_link'),
+            'words' => ['hier', 'hier klicken', 'klicken sie hier', 'klick hier', 'mehr', 'mehr erfahren', 'mehr lesen', 'mehr infos', 'weiter',
+                'weiterlesen', 'details', 'link', 'info', 'infos', 'here', 'click here', 'more', 'read more', 'learn more', 'continue', 'go'],
+        ], \JSON_UNESCAPED_UNICODE);
     }
 
     /** Tabs „Inhalt | Darstellung | Abschnitt“ (ARIA tabs, assets/form.js); a single panel without tab bar */
