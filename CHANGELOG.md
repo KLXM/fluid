@@ -8,6 +8,10 @@
 - `install-dev.sh --bulma`: frische Installation nur mit fluid und dem Beispiel-Kit „Bulma“ samt Beispielseiten.
 - Feldtypen anderer AddOns in Elementen: `#[AsFluidFieldType]` an einer Klasse mit `schema()`, `control()` und `normalize()` gibt einem Feld-Attribut des Cores, das fluid nicht kennt, ein eigenes Bedienelement in der Seitenleiste und im Backend (z. B. klxm/data_picker). Siehe `docs/erweiterungs-api.md`.
 - `fluid:demo`: Elemente mit vollem Modulschlüssel (z. B. `fluid_demo.places_picks`) lassen sich in Demo-Sets direkt angeben.
+- Schöne Adressen: Fehlen in `public/.htaccess` die Rewrite-Regeln (so liefert die Vorlage von REDAXO 6 sie aus), warnt die Statusseite im Backend – mit einem Knopf, der die `.htaccess` von yrewrite setzt – und `fluid:demo` nennt die Lösung. Bisher lieferten dann alle Unterseiten still 404.
+- `install-dev.sh` setzt mit yrewrite dessen `.htaccess` (auch `sitemap.xml`, `robots.txt`, Adressen des Media Managers); `dev-router.php` für den PHP-Server kennt dieselben Adressen.
+- `window.fluid.api(action, data)` steht jetzt für AddOns bereit, wie in der Erweiterungs-API beschrieben (Aktionen mit `#[AsFluidApi]`).
+- Doku: Erweiterungs-API kennzeichnet geplante Teile (`AsFluidSettings`, `AsFluidAction`, `AsFluidProvider`) und beschreibt eigene Feldtypen mit `#[AsFluidFieldType]`; README: Webserver-Abschnitt mit der `.htaccess` von yrewrite und nginx-Regeln für Sitemap und Medien. Hilfetext zu Sprachen nennt den richtigen Knopf „Inhalt aus … übernehmen“.
 - Doku: Abschnitt Glossar verweist auf das AddOn klxm/glossary; der alte Umbauplan `docs/umbau.md` und ungenutzte Texte der früheren Seite „Adressen“ sind entfernt.
 
 ## 1.0.0-beta.67 – 2027-01-01

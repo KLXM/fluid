@@ -84,6 +84,8 @@
     if (json.state) setState(json.state);
     return json;
   }
+  // for addons: actions registered with #[AsFluidApi] (docs/erweiterungs-api.md → Editor-API)
+  (window.fluid ||= {}).api = api;
 
   // ------------------------------------------------------------------ UI (Shadow DOM)
 

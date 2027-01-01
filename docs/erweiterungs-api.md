@@ -27,12 +27,12 @@ So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne da
 | `#[AsFluidKit]` | Kit (gibt es) | wie heute |
 | `#[AsFluidDialog]` (**umgesetzt**) | Dialog an Bild, Video oder Datei | `config()`, optional `thumb()` |
 | `#[AsFluidPanel]` (optional, an einem Meta-Schema, **umgesetzt**) | Bereich in den Seiteneinstellungen | Meta-Schema des Cores (`label`, `permission`, `order`, `hidden`) |
-| `#[AsFluidSettings]` | Reiter in den Website-Einstellungen | Klasse mit Feld-Attributen des Cores, `storage()` |
-| `#[AsFluidAction]` | Eintrag in Toolbar oder Menü ⋯ | `available()`, optional `url()` |
+| `#[AsFluidSettings]` (*geplant*) | Reiter in den Website-Einstellungen | Klasse mit Feld-Attributen des Cores, `storage()` |
+| `#[AsFluidAction]` (*geplant*) | Eintrag in Toolbar oder Menü ⋯ | `available()`, optional `url()` |
 | `#[AsFluidFieldType]` (**umgesetzt**) | eigener Feldtyp mit eigenem Editor | `schema()`, `control()`, `normalize()` |
 | `#[AsFluidDemo]` (**umgesetzt**) | Inhalts-Set für `fluid:demo --set=…` | `file()`, optional `media()`, `mediaTexts()` |
 | `#[AsFluidApi]` (an einer Methode, **umgesetzt**) | Aktion der Editor-API | `(Article, User): array` |
-| `#[AsFluidProvider]` | Adressen, SEO, Domains, Anmeldung über Domains | je Art feste Methoden |
+| `#[AsFluidProvider]` (*geplant*) | Adressen, SEO, Domains, Anmeldung über Domains | je Art feste Methoden |
 
 ## Dialoge
 
@@ -108,7 +108,7 @@ Ohne `#[AsFluidPanel]` zeigt fluid ein Meta-Schema trotzdem, unter dem Namen des
 werden soll, steht `#[AsFluidPanel(hidden: true)]` daran. Hinweise unter dem Formular, etwa die SEO-Wertung, liefert
 eine statische Methode `notes(Article $article): array` (Liste aus `{level, text}`).
 
-**Einstellungen sind typisierte Klassen** mit den Feld-Attributen des Cores und `ConfigStorage`, so wie man sie auch
+**Geplant, noch nicht umgesetzt:** Einstellungen als typisierte Klassen mit den Feld-Attributen des Cores und `ConfigStorage`, so wie man sie auch
 für eine Backend-Seite schreibt. `#[AsFluidSettings]` macht daraus einen Reiter in den Website-Einstellungen:
 
 ```php
@@ -126,6 +126,8 @@ Damit gibt es dieselbe Klasse für das Backend des AddOns (`Form` des Cores) und
 
 ## Aktionen
 
+**Geplant, noch nicht umgesetzt.** Bis dahin fügen AddOns Einträge über den Extension Point `FLUID_MENU_ENTRIES` ein.
+
 ```php
 #[AsFluidAction(key: 'routes.domains', label: new Translatable('routes_switch_domain'), place: 'toolbar', icon: 'globe')]
 final class FluidDomainSwitch
@@ -141,28 +143,30 @@ final class FluidDomainSwitch
 
 ## Eigene Feldtypen
 
-Ein AddOn liefert ein Feld-Attribut wie fluid selbst, also eine Klasse, die `FluidField` erweitert, mit dem Guard
-davor. Den Editor im Browser meldet es per Skript an:
+**Umgesetzt mit `#[AsFluidFieldType]`.** Ein AddOn bringt ein Feld-Attribut des Cores mit (eine Unterklasse von
+`Redaxo\Core\Form\Field\Field`) und sagt fluid, wie es in der Seitenleiste und im Backend aussieht. Die Klasse
+dahinter braucht keine Klasse von fluid – ohne fluid wird das Attribut einfach nie gelesen, ein Guard ist nicht nötig.
 
 ```php
-// im AddOn hotspots, Datei mit Guard
-if (!class_exists(FluidField::class)) {
-    return;
-}
-
-#[Attribute(Attribute::TARGET_PROPERTY)]
-final class Markers extends FluidField
+// im AddOn data_picker: src/Fluid/FluidDataPicker.php
+#[AsFluidFieldType('data_picker', field: DataPicker::class)]
+final class FluidDataPicker
 {
-    public function type(): string { return 'hotspots'; }
-    public function script(): ?string { return 'hotspots-editor.js'; }   // aus den Assets des AddOns
-    public function normalize(mixed $value): mixed { return Hotspots::normalize($value); }
+    /** Einstellungen des Felds für control() und normalize() */
+    public static function schema(Field $field): array { … }
+
+    /** HTML des Bedienelements; $id gehört an das Element, auf das das Label zeigt */
+    public static function control(array $field, mixed $value, string $name, string $id, bool $backend): string { … }
+
+    /** gesendeter Wert → gespeicherter Wert; fluid speichert, was hier zurückkommt – also prüfen */
+    public static function normalize(array $field, mixed $value): mixed { … }
 }
 
-// im Element (Kit):
-#[Markers('Markierungen')] public array $markers = [];
+// im Element:
+#[DataPicker('Orte', source: 'meine_orte', multiple: true)] public array $places = [];
 ```
 
-Das Skript meldet sich mit `window.fluid.registerField('hotspots', { mount(el, value, ctx), value() })` an.
+Skripte für das Bedienelement kommen über `FLUID_EDITOR_CONFIG` (Schlüssel `scripts`) in den Editor.
 
 ## Inhalts-Sets
 
@@ -220,6 +224,8 @@ Demo kommen nur durch, wenn fluid_demo die Aktion über `FLUID_API_ACTION` über
 
 ## Provider
 
+**Geplant, noch nicht umgesetzt.**
+
 | Art | Methoden | Wer liefert |
 |---|---|---|
 | `seo` | entfällt: SEO-Felder sind Meta-Schemas (Panels) | – |
@@ -234,15 +240,14 @@ Bereich aus.
 
 ```js
 window.fluid = {
-  version: 1,
-  api(action, data),                  // Editor-API, CSRF und Fehlertexte inklusive
-  registerDialog(key, open),
-  registerField(type, impl),
-  notice(text, { level }),            // Hinweis in der Leiste
-  t(key, params),                     // Übersetzung in der Sprache der Redakteurin
-  reload(target),                     // Element, Seite oder Menü neu laden
+  api(action, data),                  // Editor-API (#[AsFluidApi]), CSRF und Fehlertexte inklusive
+  registerDialog(key, { run(action, ctx) }),
+  runDialog(dialog, action, ctx),
+  layer,                              // Schatten-Ebene des Editors für eigene Oberflächen
 };
 ```
+
+Geplant: `notice(text, { level })`, `t(key, params)`, `reload(target)`.
 
 Events (`fluid:rendered`, `fluid:api-request`, `fluid:api-done`, `fluid:nav-updated`, `cms:before-save` …) bleiben
 erhalten und werden mit ihrem `detail` dokumentiert. Neue Events heißen immer `fluid:…`.

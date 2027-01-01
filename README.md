@@ -299,8 +299,8 @@ php bin/console migrate
 
 **fluid** verlangt nur REDAXO 6 und TipTap, alles andere ist optional. **fluid plus** ist das volle Paket: yrewrite, YForm, nav,
 meta_extras, glossary, image_editor, video_editor und routes kommen mit. Adressen, Domains und SEO-Felder kommen von
-[yrewrite](https://github.com/yakamara/yrewrite) 3 (fluid plus bringt es mit, für fluid allein: `composer require yakamara/yrewrite:^3.0@dev`). Nach der Installation in yrewrite die Domain
-anlegen, die `.htaccess` setzen und bei Bedarf „Startsprache ausblenden“ wählen – dann entfällt z. B. `/de/`. Für fluid allein gibt es Bild- und
+[yrewrite](https://github.com/yakamara/yrewrite) 3 (fluid plus bringt es mit, für fluid allein: `composer require yakamara/yrewrite:^3.0@dev`). Nach der Installation die `.htaccess` von yrewrite übernehmen
+(`cp vendor/yakamara/yrewrite/setup/.htaccess public/.htaccess`, siehe [Webserver](#webserver-schöne-adressen)), in yrewrite die Domain anlegen und bei Bedarf „Startsprache ausblenden“ wählen – dann entfällt z. B. `/de/`. Für fluid allein gibt es Bild- und
 Videobearbeitung auf der Website als eigene AddOns (video_editor braucht für Web-Fassungen und Standbilder ffmpeg):
 
 ```bash
@@ -337,13 +337,22 @@ Assets neu. Bei Datenbanken von REDAXO 6 vor Oktober 2026 (Spalten `value1` … 
 
 ## Webserver: schöne Adressen
 
-fluid löst Adressen wie `/projekte/stadtwerke-musterstadt-1` selbst auf. Der Webserver muss deshalb alle Anfragen, zu
-denen es keine Datei gibt, an `public/index.php` geben. Die Wurzel des Webservers ist immer der Ordner **`public`**.
+Adressen wie `/leistungen/` löst yrewrite auf (ohne yrewrite fluid selbst). Der Webserver muss deshalb alle Anfragen,
+zu denen es keine Datei gibt, an `public/index.php` geben. Die Wurzel des Webservers ist immer der Ordner **`public`**.
+Ohne diese Regeln geht nur die Startseite – alle Unterseiten liefern 404.
 
 **Eingebauter PHP-Server** (Entwicklung): `php -S 127.0.0.1:8000 -t public dev-router.php` – `dev-router.php` legt das
 Installationsskript an.
 
-**Apache** (`public/.htaccess` – das Skript ergänzt die Regeln):
+**Apache mit yrewrite** (fluid plus): die `.htaccess` von yrewrite übernehmen – sie bringt auch `sitemap.xml`,
+`robots.txt` und die Adressen des Media Managers mit. Das Installationsskript macht das selbst; bei der Installation per
+Composer im Backend unter **YRewrite → Setup → „.htaccess-Datei setzen“** oder:
+
+```bash
+cp vendor/yakamara/yrewrite/setup/.htaccess public/.htaccess
+```
+
+**Apache ohne yrewrite** (nur der Kern, `public/.htaccess` – das Skript ergänzt die Regeln):
 
 ```apache
 RewriteEngine On
@@ -352,10 +361,13 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [L]
 ```
 
-**nginx:**
+**nginx** (die Zeilen für `sitemap.xml`, `robots.txt` und `/media/` nur mit yrewrite):
 
 ```nginx
 root /pfad/zum/projekt/public;
+location = /sitemap.xml { rewrite ^ /index.php?rex_yrewrite_func=sitemap last; }
+location = /robots.txt { rewrite ^ /index.php?rex_yrewrite_func=robots last; }
+location ~ ^/media/([^/]+)/(.+)$ { rewrite ^/media/([^/]+)/(.+)$ /index.php?rex_media_type=$1&rex_media_file=$2 last; }
 location / {
     try_files $uri $uri/ /index.php?$query_string;
 }

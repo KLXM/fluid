@@ -6,14 +6,15 @@ use DateTimeImmutable;
 use Klxm\Fluid\BlockModule;
 use Klxm\Fluid\Data\FluidLanguage;
 use Klxm\Fluid\Data\YFormBridge;
-use Klxm\Fluid\FluidAddon;
 use Klxm\Fluid\Extension\AsFluidDemo;
+use Klxm\Fluid\FluidAddon;
 use Klxm\Fluid\Kit;
 use Klxm\Fluid\PageSettings;
+use Klxm\Fluid\Rewrite;
 use Klxm\Fluid\Settings;
 use Klxm\Meta\Alt;
-use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Cache\Cache;
+use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleCache;
@@ -366,6 +367,10 @@ final class DemoCommand extends AbstractCommand
             $io->note(self::design($design, $designKit));
         }
         $io->success(sprintf('%d pages with %d blocks created.%s', count($ids) - count($kept), $count, $skipped ? ' Skipped (not ported yet): ' . implode(', ', array_keys($skipped)) : ''));
+        if (Rewrite::missing()) {
+            $io->warning('public/.htaccess has no rewrite rules: only the start page works, subpages return 404. '
+                . (null !== Rewrite::yrewriteHtaccess() ? 'Fix: cp vendor/yakamara/yrewrite/setup/.htaccess public/.htaccess (or YRewrite → Setup in the backend).' : 'Fix: see README → "Webserver".'));
+        }
 
         return Command::SUCCESS;
     }
@@ -702,7 +707,7 @@ final class DemoCommand extends AbstractCommand
     }
 
     /** News of fluid_plus (demo sets with posts); without fluid_plus the posts stay normal pages */
-    private static function newsMeta(\Redaxo\Core\Content\Article $art, string $date, string $author, string $tags): void
+    private static function newsMeta(Article $art, string $date, string $author, string $tags): void
     {
         $news = 'Klxm\\FluidPlus\\News\\News';
         if (class_exists($news)) {

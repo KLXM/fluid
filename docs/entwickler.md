@@ -115,7 +115,7 @@ public array $items = [];
 | `RichText` | formatierter Text | bereinigtes HTML |
 | `Link` | Seite (Linkmap), `#anker`, `https://…`, `mailto:`, `tel:` | `redaxo://12` bzw. Adresse |
 | `Icon`, `Geo` | Symbol des Kits, Ort mit Adresssuche | Name, „Breite, Länge“ |
-| `MediaCategory`, `Blog` | Kategorie des Medienpools, Blog | ID |
+| `MediaCategory` | Kategorie des Medienpools | ID |
 | `YFormTable`, `YFormForm`, `YFormField` | Tabelle, Formular-Klasse, Feld der gewählten Tabelle | Name |
 
 Auswahlen aus Code: `choices: static function (): array { return Klasse::liste(); }` (wie beim Core; Pfeilfunktionen

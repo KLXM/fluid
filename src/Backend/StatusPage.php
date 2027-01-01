@@ -4,17 +4,17 @@ namespace Klxm\Fluid\Backend;
 
 use Closure;
 use FilesystemIterator;
-use Klxm\Fluid\Kit;
-use Klxm\Fluid\Mail\Mail;
-use Klxm\Fluid\Settings;
 use Klxm\Fluid\Extension\AsFluidDialog;
 use Klxm\Fluid\Extension\Dialogs;
+use Klxm\Fluid\Kit;
+use Klxm\Fluid\Mail\Mail;
+use Klxm\Fluid\Rewrite;
+use Klxm\Fluid\Settings;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Core;
-use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Filesystem\Dir;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
@@ -27,7 +27,6 @@ use Redaxo\Core\View\Html;
 use Redaxo\Core\View\Message;
 
 use function count;
-use function extension_loaded;
 use function Redaxo\Core\View\escape;
 
 use const FILTER_VALIDATE_EMAIL;
@@ -55,7 +54,11 @@ final class StatusPage
             ['ok', I18n::rawMsg('fluid_backend_status_kit'), escape($kit->label()) . ' (' . escape($kit->key()) . ')' . (null !== ($parent = $kit->parent()) ? ' – ' . I18n::rawMsg('fluid_backend_status_kit_inherits', escape($parent->label())) : '')
                 . (count(Kit::all()) > 1 ? ' · ' . I18n::msg('fluid_backend_status_kit_available', count(Kit::all())) : '')],
             [Core::getConfig('article_work_version') ? 'ok' : 'warn', I18n::rawMsg('fluid_backend_status_work_version'), Core::getConfig('article_work_version') ? I18n::msg('fluid_backend_status_work_version_on') : I18n::msg('fluid_backend_status_work_version_off')],
-            ['ok', I18n::rawMsg('fluid_backend_status_addresses'), I18n::rawMsg('fluid_backend_status_addresses_text', '<a href="' . escape(Url::backendPage('yrewrite/domains')) . '">yrewrite</a>')],
+            Rewrite::missing()
+                ? ['warn', I18n::rawMsg('fluid_backend_status_addresses'), I18n::msg('fluid_backend_status_rewrite_missing') . ' ' . (null !== Rewrite::yrewriteHtaccess()
+                    ? '<button class="rex-button" data-size="sm" form="fluid-status-htaccess" name="fluid_do" value="htaccess">' . I18n::msg('fluid_backend_status_rewrite_button') . '</button>'
+                    : I18n::msg('fluid_backend_status_rewrite_manual'))]
+                : ['ok', I18n::rawMsg('fluid_backend_status_addresses'), I18n::rawMsg('fluid_backend_status_addresses_text', '<a href="' . escape(Url::backendPage('yrewrite/domains')) . '">yrewrite</a>')],
             ['info', I18n::rawMsg('fluid_backend_status_languages'), count(Language::getAll()) . ' (' . escape(implode(', ', array_map(static fn (Language $l) => $l->code . ($l->isOnline() ? '' : ' offline'), Language::getAll()))) . ')'],
             [$mail['configured'] && '' !== $mail['from'] ? 'ok' : 'warn', I18n::rawMsg('fluid_backend_status_mail'), '' !== $mail['error']
                 ? I18n::rawMsg('fluid_backend_status_mail_error', escape($mail['error']))
@@ -84,7 +87,7 @@ final class StatusPage
                 . '<span class="fluid-status-check__icon">' . self::icon($st) . '<span class="rex-u-visually-hidden">' . $label[$st] . ': </span></span>'
                 . '<div><h3>' . escape($name) . '</h3><p>' . $text . '</p></div></li>';
         }
-        $tiles .= '</ul>';
+        $tiles .= '</ul><form id="fluid-status-htaccess" method="post">' . CsrfToken::factory(self::CSRF)->getHiddenField() . '</form>';
         $out .= new Section(title: I18n::rawMsg('fluid_backend_status_environment'), body: Html::raw($tiles))->render();
 
         $csrf = CsrfToken::factory(self::CSRF)->getHiddenField();
@@ -129,6 +132,7 @@ final class StatusPage
 
                 return '' === $err ? Message::success(I18n::msg('fluid_backend_status_mail_resent')) : Message::error(I18n::msg('fluid_backend_status_mail_resend_failed', $err));
             })(),
+            'htaccess' => Rewrite::setYrewriteHtaccess() ? Message::success(I18n::msg('fluid_backend_status_rewrite_set')) : Message::error(I18n::msg('fluid_backend_status_rewrite_failed')),
             'proxy' => (static function () {
                 Dir::delete(Path::addonCache('fluid', 'proxy'));
 

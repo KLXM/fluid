@@ -196,6 +196,11 @@ else
 fi
 
 # Webserver: schöne Adressen. Apache: .htaccess, eingebauter PHP-Server: dev-router.php
+# Mit yrewrite dessen .htaccess (wie YRewrite → Setup → „.htaccess-Datei setzen“): sitemap.xml, robots.txt,
+# Media-Manager-Adressen und schöne Adressen. Ohne yrewrite (--core, --bulma) nur: alles ohne Datei an index.php.
+if ! grep -q "RewriteRule" public/.htaccess 2>/dev/null && [ -f vendor/yakamara/yrewrite/setup/.htaccess ]; then
+  cp vendor/yakamara/yrewrite/setup/.htaccess public/.htaccess
+fi
 if ! grep -q "RewriteRule" public/.htaccess 2>/dev/null; then
   cat >> public/.htaccess <<'EOF'
 
@@ -221,6 +226,13 @@ if ('/redaxo' === $path) {
 if ('/' !== $path && is_file($root . $path) && !str_ends_with($path, '.php')) {
     $_SERVER['SCRIPT_FILENAME'] = $root . $path;
     return false;
+}
+// wie die .htaccess von yrewrite: sitemap.xml, robots.txt und Adressen des Media Managers
+if ('/sitemap.xml' === $path || '/robots.txt' === $path) {
+    $_GET['rex_yrewrite_func'] = $_REQUEST['rex_yrewrite_func'] = '/sitemap.xml' === $path ? 'sitemap' : 'robots';
+} elseif (preg_match('~^/(?:media|mediatypes)/([^/]+)/(.+)$~', $path, $m) && !is_file($root . $path)) {
+    $_GET['rex_media_type'] = $_REQUEST['rex_media_type'] = $m[1];
+    $_GET['rex_media_file'] = $_REQUEST['rex_media_file'] = $m[2];
 }
 $backend = str_starts_with($path, '/redaxo/');
 $_SERVER['SCRIPT_NAME'] = $backend ? '/redaxo/index.php' : '/index.php';
