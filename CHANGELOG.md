@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta.68 – 2027-01-01
 
 - Inhalts-Sets anderer Pakete: `#[AsFluidDemo('key')]` an einer Klasse mit `file()`, optional `media()` und `mediaTexts()` – `fluid:demo --set=key` legt die Seiten an, übersetzt sie (`--lang`) und holt die Bilder (`--media`). Ohne `--set` nimmt der Befehl die Demo des Kits, sonst das einzige Set. Titel und Alternativtexte der Bilder von fluid.klxm.de stehen nicht mehr in fluid.
 - `install-dev.sh` legt statt der großen Demo **fluid starter** an ([fluid_starter](https://github.com/KLXM/fluid_starter)) (eine kleine übliche Website); die Inhalte von fluid.klxm.de liegen in [fluid_website](https://github.com/KLXM/fluid_website). „Erste Schritte“ legt fluid starter mit einem Klick an.
