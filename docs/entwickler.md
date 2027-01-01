@@ -584,6 +584,8 @@ Extension::register('FLUID_KIT', static fn (ExtensionPoint $ep) => 'shop.example
 | `FLUID_BLOCK_DEFINITION` | Definition (array) | `type`, `module`, `kit` | Felder ergänzen, Beschriftungen ändern |
 | `FLUID_BLOCK_VIEW` | Pfad der View | `type`, `variant`, `block` | Ausgabe eines Blocks überschreiben |
 | `FLUID_SETTINGS_SCHEMA` | Reiter der Website-Einstellungen | – | eigene Einstellungen (lesen mit `setting('name')`) |
+| `FLUID_SETTINGS_SAVED` | alle Werte vor dem Speichern | `tab`, `input` | Felder eines Reiters selbst speichern und herausnehmen (fluid plus: „App & Icon“ in routes) |
+| `FLUID_FAVICON` | `<link rel="icon">` aus den Website-Einstellungen | `file` | leer = kein Favicon, wenn ein AddOn eigene Icons liefert |
 | `FLUID_STRUCTURED_DATA` | JSON-LD (`@graph`) | `article`, `url`, `org`, `lang` | schema.org ergänzen |
 | `FLUID_SITE_TRANSLATIONS` | Übersetzungen (array) | `code` | feste Texte des Kits für eine Sprache ergänzen/ändern |
 | `FLUID_EDITOR_CONFIG` | Einstellungen des Editors | `article`, `user` | Blöcke/Menüpunkte für Rollen ausblenden |

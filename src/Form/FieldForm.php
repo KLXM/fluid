@@ -274,6 +274,7 @@ final class FieldForm
             'number' => '<input class="rex-input" type="number" id="' . $id . '" name="' . $n . '" value="' . escape((string) $value) . '"' . $req
                 . (isset($f['min']) ? ' min="' . escape((string) $f['min']) . '"' : '') . (isset($f['max_value']) ? ' max="' . escape((string) $f['max_value']) . '"' : '')
                 . (isset($f['step']) ? ' step="' . escape((string) $f['step']) . '"' : '') . '>',
+            'color' => '<input class="rex-input" type="color" id="' . $id . '" name="' . $n . '" value="' . escape(1 === preg_match('~^#[0-9a-f]{6}$~i', (string) $value) ? (string) $value : '#000000') . '"' . $req . '>',
             'email' => '<input class="rex-input" type="email" id="' . $id . '" name="' . $n . '" value="' . escape((string) $value) . '"' . $req . $max . $ph . '>',
             'datetime' => '<input class="rex-input" type="datetime-local" id="' . $id . '" name="' . $n . '" value="' . escape(str_replace(' ', 'T', substr((string) $value, 0, 16))) . '"' . $req . '>',
             // Page (core ArticlePicker): linkmap, the ID is saved

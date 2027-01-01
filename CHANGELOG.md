@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Neue Extension Points `FLUID_FAVICON` (das `<link rel="icon">` der Website-Einstellungen; leer = kein Favicon, z. B. wenn ein anderes AddOn Favicon und App-Icons liefert) und `FLUID_SETTINGS_SAVED` (Werte eines Reiters der Website-Einstellungen vor dem Speichern; andere AddOns können eigene Felder dort herausnehmen und selbst speichern).
+- Feldtyp `color` für Formulare (Website-Einstellungen, Elemente): Farbwahl mit `#rrggbb`.
 - Backend: „Auf der Website bearbeiten“ steht jetzt als Reiter neben „Artikel anzeigen“ (auch unter „Funktionen“) statt als einzelner roter Button über den Slices.
 - Doku: Extension Points mit den Klassennamen des Cores (`ResponseOutputFilter`, `AddonsBooted`) statt der alten Namen.
 - Seitendaten im Template bearbeiten: Elemente mit `data-fluid-page="…"` (z. B. der Kopf eines News-Beitrags) sind im Bearbeiten-Modus anklickbar und öffnen die Seiteneinstellungen – mit den genannten Bereichen aufgeklappt (`search`, `social`, `visibility`, `links` oder der Schlüssel eines Meta-Schemas, z. B. `Klxm.FluidPlus.News.NewsPost`). Die Bereiche der Seiteneinstellungen tragen dafür `data-panel`.

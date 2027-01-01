@@ -503,13 +503,14 @@ abstract class Kit
     /** <title>, color scheme and SEO tags (canonical, hreflang, Open Graph, JSON-LD) */
     final protected static function titleTags(Article $article): string
     {
-        // favicon from the website settings (media pool; SVG, PNG or ICO)
+        // favicon from the website settings (media pool; SVG, PNG or ICO); other addons may serve their own (empty: none)
         $icon = (string) Settings::get('favicon', '');
         $type = ['svg' => 'image/svg+xml', 'png' => 'image/png', 'ico' => 'image/x-icon'][strtolower(pathinfo($icon, PATHINFO_EXTENSION))] ?? '';
+        $favicon = (string) Extension::dispatch(new ExtensionPoint('FLUID_FAVICON', '' !== $icon && '' !== $type ? '<link rel="icon" href="' . escape(Url::media($icon)) . '" type="' . $type . '">' . "\n" : '', ['file' => $icon]));
 
         return '<title>' . escape(PageSettings::title($article)) . '</title>' . "\n"
             . '<meta name="color-scheme" content="light dark">' . "\n"
-            . ('' !== $icon && '' !== $type ? '<link rel="icon" href="' . escape(Url::media($icon)) . '" type="' . $type . '">' . "\n" : '')
+            . $favicon
             . PageSettings::head($article);
     }
 

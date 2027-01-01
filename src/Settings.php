@@ -209,6 +209,8 @@ final class Settings
                 throw new ApiError(I18n::rawMsg('fluid_settings_unknown_kit'));
             }
         }
+        // other addons keep some values themselves (e.g. fluid plus the app icon in klxm/routes) and may take them out
+        $all = (array) Extension::dispatch(new ExtensionPoint('FLUID_SETTINGS_SAVED', $all, ['tab' => $tab, 'input' => $input]));
         FluidAddon::instance()->setConfig(self::CONFIG, $all);
         self::$values = $all;
         Kit::reset();
