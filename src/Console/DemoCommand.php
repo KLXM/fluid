@@ -7,10 +7,12 @@ use Klxm\Fluid\BlockModule;
 use Klxm\Fluid\Data\FluidLanguage;
 use Klxm\Fluid\Data\YFormBridge;
 use Klxm\Fluid\FluidAddon;
+use Klxm\Fluid\Extension\AsFluidDemo;
 use Klxm\Fluid\Kit;
 use Klxm\Fluid\PageSettings;
 use Klxm\Fluid\Settings;
 use Klxm\Meta\Alt;
+use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Content\Article;
@@ -51,116 +53,27 @@ use const PATHINFO_FILENAME;
  *
  * @internal
  */
-#[AsCommand(name: 'fluid:demo', description: 'Creates demo pages of the "fluid" kit (--set=fluid|redaxo6, --replace replaces all content – test installations only)')]
+#[AsCommand(name: 'fluid:demo', description: 'Creates demo pages: the demo of the active kit (--set=fluid) or the content of another package (#[AsFluidDemo]); --replace replaces all content – test installations only')]
 final class DemoCommand extends AbstractCommand
 {
-    /** Title and alt text of the demo images (screenshots from docs/bilder) */
-    private const array MEDIA_TEXTS = [
-        'fluid-website.jpg' => ['Startseite der Demo', 'Startseite der fluid-Demo mit blauem Kopf und großer Überschrift „REDAXO im Frontend, einfach.“'],
-        'fluid-bearbeiten-datensatz.jpg' => ['Blöcke in einem Datensatz', 'Projekt-Detailseite im Bearbeiten-Modus: Block „Kennzahlen“ gewählt, rechts die Seitenleiste mit seinen Feldern'],
-        'fluid-formular-schritte.jpg' => ['Formular in Schritten', 'Anmeldeformular mit drei Schritten: Kontakt, Teilnahme, Abschluss'],
-        'fluid-blog.jpg' => ['Blog-Übersicht', 'Blog-Übersicht mit großem Aufmacher, Schlagworten und Beitragskarten'],
-        'fluid-yform-maske.jpg' => ['Eingabemaske von YForm', 'Eingabemaske eines Projekts im REDAXO-Backend (YForm) mit Bild, Kurztext und den Blöcken der Fallstudie'],
-        'fluid-backend-status.jpg' => ['Statusseite im Backend', 'Statusseite von fluid im REDAXO-Backend mit Prüfungen und Wartung'],
-        'fluid-design.jpg' => ['Design-Leiste', 'Startseite im Bearbeiten-Modus, rechts die Design-Leiste mit den Vorlagen zum Wechseln'],
-        'fluid-trailer-redaxo6.mp4' => ['Trailer: fluid für REDAXO 6', ''],
-        'fluid-trailer-redaxo6.jpg' => ['Trailer: Vorschaubild', 'Schriftzug „fluid“ auf dunkelblauem Grund, darunter „In-place editing :: REDAXO like ;-)“'],
-        'fluid-trailer-redaxo6.de.vtt' => ['Trailer: deutsche Untertitel', ''],
-        'kaetzchen.mp4' => ['Kätzchen spielt', ''],
-        'fluid-video-panel.jpg' => ['Video-Editor: Panel im Medienpool', 'Panel des Video-Editors: Vorschau des Kätzchens, Web-Tauglichkeit 100, Angaben zu Dauer, Auflösung und Codec, darunter die Knöpfe Optimieren, Schneiden und Poster wählen'],
-        'fluid-video-optimieren.jpg' => ['Video-Editor: Video optimieren', 'Dialog „Video optimieren“: Web 1080p, 720p und 480p angekreuzt, darunter „als neue Fassung speichern“ und der Hinweis „3 Aufträge, sie laufen nacheinander“'],
-        'fluid-video-schneiden.jpg' => ['Video-Editor: Schneiden', 'Schnitt-Editor mit Video, Zeitleiste aus Vorschaubildern und einem entfernten, schraffierten Abschnitt'],
-        'fluid-video-schnell.jpg' => ['Video-Editor: schneller Schnitt', 'Zeitleiste im Modus „Schnell“ mit Markierungen der Schlüsselbilder und einem gelb markierten Vorlauf'],
-        'fluid-video-untertitel.jpg' => ['Video-Editor: Untertitel', 'Untertitel-Editor: Video mit eingeblendetem Untertitel, daneben die Einträge mit Anfang, Ende und Text'],
-        'fluid-video-poster.jpg' => ['Video-Editor: Poster wählen', 'Dialog „Poster wählen“ mit dem Video und Knöpfen für eine Sekunde und ein Bild vor und zurück'],
-        'fluid-video-warteschlange.jpg' => ['Video-Editor: Warteschlange', 'Medienliste mit dem Hinweis „Video-Editor: ein Auftrag läuft (71 %)“ über den neuen Fassungen des Videos'],
-        'fluid-backend-raster.jpg' => ['Backend: Layout als Raster', 'Slice-Liste im Backend: Block „Layout (Spalten)“ mit zwei Spalten nebeneinander, links Fließtext, rechts ein Ring-Diagramm, je Spalte „+ Block in Spalte“'],
-        'fluid-backend-baum.jpg' => ['Backend: Layout als Baum', 'Slice-Liste im Backend in der Ansicht „Baum“: Layout mit Rasterskizze, darunter die Spalten-Blöcke eingerückt an einer orangen Linie'],
-        'fluid-backend-menue.jpg' => ['Backend: Menü eines Spalten-Blocks', 'Schwebende Leiste über einem Spalten-Block mit geöffnetem Menü: Verdoppeln, Kopieren, Ausschneiden, Einfügen darunter, löschen, online'],
-        'fluid-backend-overlay.jpg' => ['Backend: Spalten-Block im Overlay bearbeiten', 'Formular des Blocks „Diagramm“ aus Spalte 2 in einem Dialog über der Slice-Liste, unten Abbrechen, Block speichern, Block übernehmen'],
-        'redaxo6-backend-struktur.jpg' => ['Backend: Struktur', 'Strukturverwaltung im Backend von REDAXO 6 mit Kategorien, Artikeln, Status und Funktionen'],
-        'redaxo6-backend-inhalte.jpg' => ['Backend: Artikel bearbeiten', 'Artikel im Backend von REDAXO 6: Arbeitsversion, „Block hinzufügen“ und ein Block mit seiner Leiste, rechts die Metadaten'],
-        'redaxo6-backend-block-hell.jpg' => ['Backend: Block bearbeiten (hell)', 'Formular eines Blocks im Backend von REDAXO 6 im hellen Farbschema'],
-        'redaxo6-backend-block-dunkel.jpg' => ['Backend: Block bearbeiten (dunkel)', 'Formular eines Blocks im Backend von REDAXO 6 im dunklen Farbschema'],
-        'redaxo6-backend-medienpool.jpg' => ['Backend: Medienpool im Overlay', 'Medienpool als Overlay über dem Backend von REDAXO 6, mit Sprachumschaltung und Medienliste'],
-        'redaxo6-backend-linkmap.jpg' => ['Backend: Linkmap', 'Linkmap als Overlay mit Kategorien links und Artikeln rechts'],
-        'redaxo6-backend-mobil.jpg' => ['Backend auf dem Telefon', 'Strukturverwaltung von REDAXO 6 auf einem schmalen Bildschirm mit eingeklapptem Menü'],
-        'fluid-kit-bulma-start.jpg' => ['Bulma-Kit', 'Startseite des Bulma-Kits: „Dein Framework, dein Kit“ in Türkis, daneben das Foto eines hellen Wohnzimmers'],
-        'redaxo6-kit-nature.jpg' => ['Kit „Nature“: Handlungsaufruf', 'Handlungsaufruf im Beispiel-Kit „Nature“ mit sandfarbenem Hintergrund und Blatt über der Dachzeile'],
-        // From the demo of NativeCSS (MIT, Thomas Skerbis / KLXM) – video, subtitles, chapters, audio
-        'ncss-film.mp4' => ['Kurzfilm: Vier Stimmungen', ''],
-        'ncss-film-poster.jpg' => ['Kurzfilm: Vorschaubild', 'Gezeichnete Hügellandschaft im Morgenlicht mit Wolken und Nadelbäumen'],
-        'ncss-film.de.vtt' => ['Kurzfilm: deutsche Untertitel', ''],
-        'ncss-film.en.vtt' => ['Kurzfilm: englische Untertitel', ''],
-        'ncss-film-kapitel.de.vtt' => ['Kurzfilm: Kapitel (deutsch)', ''],
-        'ncss-film-kapitel.en.vtt' => ['Kurzfilm: Kapitel (englisch)', ''],
-        'ncss-gezeiten.m4a' => ['Gezeiten', ''],
-        'ncss-morgenrot.m4a' => ['Morgenrot', ''],
-        'ncss-gezeiten-kapitel.de.vtt' => ['Gezeiten: Kapitel', ''],
-        'ncss-gezeiten-cover.svg' => ['Gezeiten: Cover', 'Stilisierte Wellen in Blau und Türkis'],
-        // Pexels licence: Curtis Adams, https://www.pexels.com/photo/empty-living-room-6835103/ (before = the same photo, edited dull)
-        'pexels-wohnzimmer-vorher.jpg' => ['Wohnzimmer vorher (Foto: Curtis Adams, Pexels)', 'Leeres Wohnzimmer mit Deckenventilator und Holzboden, flau und gelbstichig'],
-        'pexels-wohnzimmer-nachher.jpg' => ['Wohnzimmer nachher (Foto: Curtis Adams, Pexels)', 'Dasselbe Wohnzimmer mit klaren, hellen Farben: weiße Wände, warmer Holzboden, Licht durch das Fenster'],
-        'addon-fluid-1.jpg' => ['fluid: Design-Leiste: Vorlagen direkt auf der Seite wechseln', 'Design-Leiste: Vorlagen direkt auf der Seite wechseln'],
-        'addon-fluid-2.jpg' => ['fluid: Element gewählt, rechts die Seitenleiste mit seinen Feldern', 'Element gewählt, rechts die Seitenleiste mit seinen Feldern'],
-        'addon-fluid-3.jpg' => ['fluid: Im Backend: Layout mit Spalten – echte Slices', 'Im Backend: Layout mit Spalten – echte Slices'],
-        'addon-fluid-plus-1.jpg' => ['fluid_plus: Elemente aus dem Kit NativeCSS', 'Elemente aus dem Kit NativeCSS'],
-        'addon-fluid-plus-2.jpg' => ['fluid_plus: Formular in Schritten mit YForm', 'Formular in Schritten mit YForm'],
-        'addon-fluid-plus-3.jpg' => ['fluid_plus: News: Übersicht mit Aufmacher und Schlagworten', 'News: Übersicht mit Aufmacher und Schlagworten'],
-        'addon-fluid-demo-1.jpg' => ['fluid_demo: „Demo starten“: Besucher bearbeiten, gespeichert wird nichts', '„Demo starten“: Besucher bearbeiten, gespeichert wird nichts'],
-        'addon-fluid-kit-bulma-1.jpg' => ['fluid_kit_bulma: Startseite des Bulma-Kits', 'Startseite des Bulma-Kits'],
-        'addon-tiptap-1.jpg' => ['tiptap: Der Editor mit Werkzeugleiste', 'Der Editor mit Werkzeugleiste'],
-        'addon-tiptap-2.jpg' => ['tiptap: Inline: die Seite selbst wird zum Editor', 'Inline: die Seite selbst wird zum Editor'],
-        'addon-tiptap-3.jpg' => ['tiptap: Toolbar-Builder für Profile', 'Toolbar-Builder für Profile'],
-        'addon-image-editor-1.jpg' => ['image_editor: Zuschneiden, Drehen und Anpassen – das Original bleibt', 'Zuschneiden, Drehen und Anpassen – das Original bleibt'],
-        'addon-image-editor-2.jpg' => ['image_editor: Bearbeiten direkt im Medienpool', 'Bearbeiten direkt im Medienpool'],
-        'addon-video-editor-1.jpg' => ['video_editor: Panel im Medienpool mit Bewertung der Web-Tauglichkeit', 'Panel im Medienpool mit Bewertung der Web-Tauglichkeit'],
-        'addon-video-editor-2.jpg' => ['video_editor: Schneiden auf der Zeitleiste', 'Schneiden auf der Zeitleiste'],
-        'addon-video-editor-3.jpg' => ['video_editor: Untertitel mit Live-Vorschau', 'Untertitel mit Live-Vorschau'],
-        'addon-search-1.jpg' => ['search: Treffer aus Datensätzen mit Art und Datum', 'Treffer aus Datensätzen mit Art und Datum'],
-        'addon-search-2.jpg' => ['search: Tippfehler: „elemnte“ findet „Elemente“', 'Tippfehler: „elemnte“ findet „Elemente“'],
-        'addon-routes-1.jpg' => ['routes: „SEO & KI“: Hinweise für die Redaktion', '„SEO & KI“: Hinweise für die Redaktion'],
-        'addon-routes-2.jpg' => ['routes: Weiterleitungen mit Platzhaltern', 'Weiterleitungen mit Platzhaltern'],
-        'addon-routes-3.jpg' => ['routes: Domains und Einstellungen', 'Domains und Einstellungen'],
-        'addon-nav-1.jpg' => ['nav: Menü aus nav – das Markup bleibt im Template', 'Menü aus nav – das Markup bleibt im Template'],
-        'addon-maps-1.jpg' => ['maps: Karte in den Farben der Website', 'Karte in den Farben der Website'],
-        'addon-maps-2.jpg' => ['maps: Eigene Symbole und Legende', 'Eigene Symbole und Legende'],
-        'addon-maps-3.jpg' => ['maps: Theme-Editor im Backend', 'Theme-Editor im Backend'],
-        'addon-videojs-1.jpg' => ['videojs: Video im Element von fluid plus', 'Video im Element von fluid plus'],
-        'addon-videojs-2.jpg' => ['videojs: Gestaltung mit Live-Vorschau', 'Gestaltung mit Live-Vorschau'],
-        'addon-videojs-3.jpg' => ['videojs: YouTube erst nach Einwilligung', 'YouTube erst nach Einwilligung'],
-        'addon-consent-kit-1.jpg' => ['consent_kit: Der Hinweis – „Alle ablehnen“ gleichwertig', 'Der Hinweis – „Alle ablehnen“ gleichwertig'],
-        'addon-consent-kit-2.jpg' => ['consent_kit: Einstellungen je Dienst', 'Einstellungen je Dienst'],
-        'addon-glossary-1.jpg' => ['glossary: Erklärung beim Darüberfahren', 'Erklärung beim Darüberfahren'],
-        'addon-glossary-2.jpg' => ['glossary: Übersicht A–Z', 'Übersicht A–Z'],
-        'addon-glossary-3.jpg' => ['glossary: Begriffe im Backend', 'Begriffe im Backend'],
-        'addon-meta-extras-1.jpg' => ['meta_extras: Alternativtext je Sprache und „dekorativ“ im Medienpool', 'Alternativtext je Sprache und „dekorativ“ im Medienpool'],
-        'addon-quickbar-1.jpg' => ['quickbar: Befehlspalette mit ⌘K', 'Befehlspalette mit ⌘K'],
-        'addon-quickbar-2.jpg' => ['quickbar: Strukturbaum in der Kopfleiste', 'Strukturbaum in der Kopfleiste'],
-        'addon-quickbar-3.jpg' => ['quickbar: Live-Suche im Medienpool', 'Live-Suche im Medienpool'],
-        'addon-fonts-1.jpg' => ['fonts: Schriften unter System', 'Schriften unter System'],
-        'addon-fonts-2.jpg' => ['fonts: Schriftsuche im Style-Editor von fluid', 'Schriftsuche im Style-Editor von fluid'],
-        'addon-proxy-1.jpg' => ['proxy: Quellen unter System › Proxy', 'Quellen unter System › Proxy'],
-        'addon-pdf-1.jpg' => ['pdf: Beispiel-PDF mit SVG-Karten: Anfahrt zum Dom', 'Beispiel-PDF mit SVG-Karten: Anfahrt zum Dom'],
-    ];
-
     public function __invoke(
         SymfonyStyle $io,
         #[Option(description: 'Create even if articles already exist')] bool $force = false,
         #[Option(description: 'Delete all categories, articles and slices first (test installations only!)')] bool $replace = false,
-        #[Option(description: 'Content: fluid (sample agency) or redaxo6 (site about REDAXO 6)')] string $set = 'fluid',
+        #[Option(description: 'Content: fluid (demo of the active kit) or a set of another package (#[AsFluidDemo]); default: the kit demo, else the only set')] string $set = '',
         #[Option(description: 'Reset the kit design to its defaults')] bool $resetDesign = false,
         #[Option(description: 'Only append these demo pages (slugs, comma-separated), e.g. daten or redaxo-6,projekt – existing content stays')] string $page = '',
         #[Option(description: 'Only write sample rows into the demo YForm tables (tables are classes in the project)')] bool $yform = false,
-        #[Option(description: 'Import the kit demo images into the media pool (existing ones stay)')] bool $media = false,
+        #[Option(description: 'Import the demo images of the set into the media pool (existing ones stay)')] bool $media = false,
         #[Option(name: 'media-dir', description: 'Import further files from this folder into the media pool (existing ones stay), e.g. a trailer that is not in the kit')] string $mediaDir = '',
         #[Option(description: 'Set a design preset, e.g. redaxo (with REDAXO logo from the core), kanzlei, handwerk …; on a website with pages only the preset')] string $design = '',
         #[Option(name: 'kit', description: 'Kit that --design applies to (default: the selected one), e.g. native')] string $designKit = '',
         #[Option(description: 'With --page: refill existing pages (their blocks in the start language are replaced, page and URL stay)')] bool $update = false,
-        #[Option(name: 'lang', description: 'Create a translation of the existing demo pages (language code, e.g. en; texts from demo-{set}.{code}.php)')] string $translate = '',
+        #[Option(name: 'lang', description: 'Create a translation of the existing demo pages (language code, e.g. en; texts from the translation of the set)')] string $translate = '',
     ): int {
+        $set = self::resolve($set);
         if ($media) {
-            $io->note(self::media());
+            $io->note(self::media(self::set($set)));
         }
         if ('' !== $mediaDir) {
             if (!is_dir($mediaDir)) {
@@ -168,7 +81,7 @@ final class DemoCommand extends AbstractCommand
 
                 return Command::FAILURE;
             }
-            $io->note(self::media($mediaDir));
+            $io->note(self::media(self::set($set), $mediaDir));
         }
         if ($yform) {
             $demo = require self::demoFile($set);
@@ -220,9 +133,10 @@ final class DemoCommand extends AbstractCommand
 
         $kit = Kit::active();
         $kit->definition();
-        // demo pages come with a kit (fluid_plus: kit "NativeCSS") – fluid alone has none
+        // demo pages come with a kit (fluid_plus: kit "NativeCSS") or another package (#[AsFluidDemo]) – fluid alone has none
         if (!self::available($set)) {
-            $io->error('No demo content: the active kit brings no ' . basename(self::demoFile($set)) . '. Demo pages come with a kit, e.g. "NativeCSS" from klxm/fluid_plus.');
+            $io->error('fluid' === $set ? 'No demo content: the active kit brings no demo.php. Demo pages come with a kit, e.g. "NativeCSS" from klxm/fluid_plus.'
+                : 'Unknown demo set "' . $set . '" – sets: ' . (implode(', ', [...(is_file(self::demoFile('fluid')) ? ['fluid'] : []), ...array_keys(self::sets())]) ?: 'none') . '.');
 
             return Command::FAILURE;
         }
@@ -456,7 +370,6 @@ final class DemoCommand extends AbstractCommand
         return Command::SUCCESS;
     }
 
-    /** Demo content of the chosen kit (or its parent kit): demo.php or demo-redaxo6.php */
     /**
      * Translation of the existing demo pages (--lang=en): create the language if needed, set the title per page and put
      * it online (via the core, so that addresses are created), recreate the blocks of this language – texts from
@@ -470,9 +383,10 @@ final class DemoCommand extends AbstractCommand
      */
     private static function translate(SymfonyStyle $io, string $set, string $code, array $pages, array $all, callable $existing, Kit $kit, array $yform = []): int
     {
-        $file = dirname(self::demoFile($set)) . '/demo-' . ('redaxo6' === $set ? 'redaxo6' : 'fluid') . '.' . $code . '.php';
+        $class = self::set($set);
+        $file = null !== $class ? (string) $class::file($code) : dirname(self::demoFile($set)) . '/demo-fluid.' . $code . '.php';
         if (!is_file($file)) {
-            $io->error('No translation: ' . $file);
+            $io->error('No translation for "' . $code . '" in set "' . $set . '".');
 
             return Command::FAILURE;
         }
@@ -605,22 +519,63 @@ final class DemoCommand extends AbstractCommand
         return Command::SUCCESS;
     }
 
-    /** Whether the active kit (or the default kit) brings demo content – false with fluid alone (no kit) */
-    public static function available(string $set = 'redaxo6'): bool
+    /** Whether the set exists: `fluid` = demo of the active kit (or the default kit) – false with fluid alone (no kit) */
+    public static function available(string $set = ''): bool
     {
-        return is_file(self::demoFile($set));
+        return is_file(self::demoFile(self::resolve($set)));
+    }
+
+    /** Set to use: the given one; without: the demo of the active kit, else the only set of another package */
+    private static function resolve(string $set): string
+    {
+        if ('' !== $set) {
+            return $set;
+        }
+        $sets = self::sets();
+
+        return is_file(self::demoFile('fluid')) || 1 !== count($sets) ? 'fluid' : (string) array_key_first($sets);
+    }
+
+    /**
+     * Demo sets of other packages ({@see AsFluidDemo}).
+     *
+     * @return array<string, class-string> key => class
+     */
+    public static function sets(): array
+    {
+        $sets = [];
+        foreach (ClassDiscovery::getInstance()->discoverByAttribute(AsFluidDemo::class) as $class => $attribute) {
+            if ('fluid' !== $attribute->key && method_exists($class, 'file')) {
+                $sets[$attribute->key] ??= $class;
+            }
+        }
+
+        return $sets;
+    }
+
+    /** @return class-string|null class of a set of another package, null for the kit demo */
+    private static function set(string $set): ?string
+    {
+        return 'fluid' === $set ? null : self::sets()[$set] ?? null;
     }
 
     private static function demoFile(string $set): string
     {
-        $name = 'redaxo6' === $set ? 'demo-redaxo6.php' : 'demo.php';
+        if ('fluid' !== $set) {
+            $class = self::set($set);
 
-        return Kit::active()->file($name) ?? Kit::get(Kit::DEFAULT)?->path($name) ?? $name;
+            return null !== $class ? (string) $class::file() : '';
+        }
+
+        return Kit::active()->file('demo.php') ?? Kit::get(Kit::DEFAULT)?->path('demo.php') ?? '';
     }
 
-    /** Folder with demo images: demo/media of the chosen kit or its parent kit */
-    private static function demoMediaDir(): string
+    /** Folder with demo images: of the set, else demo/media of the chosen kit or its parent kit */
+    private static function demoMediaDir(?string $class): string
     {
+        if (null !== $class) {
+            return method_exists($class, 'media') ? (string) $class::media() : '';
+        }
         foreach (Kit::active()->lineage() as $kit) {
             if (is_dir($kit->path('demo/media'))) {
                 return $kit->path('demo/media');
@@ -630,16 +585,22 @@ final class DemoCommand extends AbstractCommand
         return '';
     }
 
-    /** Demo images (demo/media of the kit or another folder) into the media pool – only missing ones */
-    private static function media(?string $dir = null): string
+    /**
+     * Demo images (of the set, demo/media of the kit or another folder) into the media pool – only missing ones.
+     *
+     * @param class-string|null $class set of another package
+     */
+    private static function media(?string $class, ?string $dir = null): string
     {
-        $dir ??= self::demoMediaDir();
+        $dir ??= self::demoMediaDir($class);
+        /** @var array<string, array{0: string, 1: string}> $texts */
+        $texts = null !== $class && method_exists($class, 'mediaTexts') ? (array) $class::mediaTexts() : [];
         $added = [];
         foreach (glob($dir . '/*') ?: [] as $file) {
             $name = basename($file);
             if ($existing = Media::get($name)) {
                 // existing demo images: add missing alt text (meta_extras)
-                $alt = self::MEDIA_TEXTS[$name][1] ?? '';
+                $alt = $texts[$name][1] ?? '';
                 if ('' !== $alt && class_exists(Alt::class)) {
                     foreach (Language::getAllIds() as $languageId) {
                         if (null === Alt::of($name, $languageId) && !Alt::isDecorative($existing)) {
@@ -651,7 +612,7 @@ final class DemoCommand extends AbstractCommand
             }
             $tmp = self::tmpFile($name);
             copy($file, $tmp);
-            [$title, $alt] = self::MEDIA_TEXTS[$name] ?? [pathinfo($name, PATHINFO_FILENAME), ''];
+            [$title, $alt] = $texts[$name] ?? [pathinfo($name, PATHINFO_FILENAME), ''];
             // Alt text (meta_extras, per language – all languages get the text) for screen readers and img()/picture()
             $res = MediaHandler::add(['category_id' => null, 'title' => $title, 'file' => new File($tmp)], '' !== $alt && class_exists(Alt::class) ? ['alt' => $alt] : [], subindexing: false);
             @unlink($tmp);

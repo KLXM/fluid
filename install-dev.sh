@@ -2,11 +2,11 @@
 #
 # fluid für REDAXO 6 – Entwicklungs-Installation mit einem Befehl
 #
-#   bash install-dev.sh                       Ordner „fluid-demo“, komplette Demo-Website
-#   bash install-dev.sh meine-seite --empty   ohne Demo-Inhalte (die Website zeigt „Erste Schritte“)
+#   bash install-dev.sh                       Ordner „fluid-demo“, fluid plus mit der Start-Website (klxm/fluid_starter)
+#   bash install-dev.sh meine-seite --empty   ohne Inhalte (die Website zeigt „Erste Schritte“)
 #
 # Optionen:
-#   --demo | --empty        mit Demo-Inhalten (Standard) bzw. leer
+#   --demo | --empty        mit der Start-Website (Standard: eine kleine übliche Website, klxm/fluid_starter) bzw. leer
 #   --core                  nur der Kern klxm/fluid, ohne fluid_plus (Kit „NativeCSS“, Elemente, News, Suche …);
 #                           ohne Demo-Inhalte – fluid bearbeitet dann die Module und Templates des Projekts
 #   --bulma                 nur der Kern mit dem Beispiel-Kit „Bulma“ (klxm/fluid_kit_bulma) und seinen Beispielseiten:
@@ -22,7 +22,7 @@
 #
 # Lokale Quellen statt GitHub (für die Arbeit an fluid selbst):
 #   FLUID_SOURCE=/pfad/zu/fluid  FLUID_PLUS_SOURCE=/pfad/zu/fluid_plus  IMAGE_EDITOR_SOURCE=/pfad/zu/image_editor
-#   BULMA_SOURCE=/pfad/zu/fluid_kit_bulma
+#   BULMA_SOURCE=/pfad/zu/fluid_kit_bulma  STARTER_SOURCE=/pfad/zu/fluid_starter
 #   YFORM_SOURCE=/pfad/zu/yform
 
 set -euo pipefail
@@ -56,6 +56,7 @@ FLUID_PLUS_REPO="https://github.com/KLXM/fluid_plus"
 IMAGE_EDITOR_REPO="https://github.com/KLXM/image_editor"
 YFORM_REPO="https://github.com/yakamara/yform"
 NAV_REPO="https://github.com/KLXM/nav"
+STARTER_REPO="https://github.com/KLXM/fluid_starter"
 BULMA_REPO="https://github.com/KLXM/fluid_kit_bulma"
 
 b() { printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -130,13 +131,15 @@ repo() {   # Name, lokale Quelle (optional), GitHub-Adresse
 }
 repo fluid "${FLUID_SOURCE:-}" "$FLUID_REPO"
 PACKAGES="klxm/fluid:*@dev"
-# fluid_plus: Kit „NativeCSS“ mit den Elementen und den Demo-Inhalten (fluid:demo liest sie aus dem Kit)
+# fluid_plus: Kit „NativeCSS“ mit den Elementen; die Start-Website kommt aus klxm/fluid_starter
 if [ "$PLUS" = 1 ]; then   # das volle Paket: bringt yrewrite, YForm, nav, routes, image_editor, video_editor … mit
   repo yform "${YFORM_SOURCE:-}" "$YFORM_REPO"
   [ -z "${NAV_SOURCE:-}" ] || repo nav "$NAV_SOURCE" "$NAV_REPO"
   [ -z "${IMAGE_EDITOR_SOURCE:-}" ] || repo image_editor "$IMAGE_EDITOR_SOURCE" "$IMAGE_EDITOR_REPO"
   repo fluid_plus "${FLUID_PLUS_SOURCE:-}" "$FLUID_PLUS_REPO"
-  PACKAGES="$PACKAGES yakamara/yform:6.x-dev@dev klxm/fluid_plus:*@dev"
+  # Start-Website: auch bei --empty dabei, „Erste Schritte“ legt sie dann mit einem Klick an
+  repo fluid_starter "${STARTER_SOURCE:-}" "$STARTER_REPO"
+  PACKAGES="$PACKAGES yakamara/yform:6.x-dev@dev klxm/fluid_plus:*@dev klxm/fluid_starter:*@dev"
 fi
 # Beispiel-Kit „Bulma“: ein eigenes Kit, braucht nur fluid
 if [ "$MODE" = "bulma" ]; then
@@ -165,13 +168,6 @@ b "5/7 REDAXO einrichten"
 PASSWORD=$("$PHP" -r 'echo rtrim(strtr(base64_encode(random_bytes(12)), "+/", "-_"), "=");')
 "$PHP" bin/console setup -n --lang=de_de --db-createdb=no --admin-username="$ADMIN" --admin-password="$PASSWORD" >/dev/null
 ok "Admin „${ADMIN}“ angelegt"
-if [ "$MODE" = "demo" ]; then
-  # Beispiel-Tabellen der Demo (YForm-Klassen im Projekt)
-  mkdir -p src/YForm
-  for f in vendor/klxm/fluid/examples/yform/*.php; do cp "$f" src/YForm/; done
-  $COMPOSER dump-autoload --quiet
-  ok "YForm-Beispieltabellen nach src/YForm kopiert"
-fi
 "$PHP" bin/console migrate -n >/dev/null
 ok "AddOns installiert, Tabellen angelegt (console migrate)"
 
@@ -180,12 +176,12 @@ ok "AddOns installiert, Tabellen angelegt (console migrate)"
 b "6/7 Inhalte"
 if [ "$MODE" = "demo" ]; then
   DEMO_LOG=$(mktemp)
-  if ! "$PHP" bin/console fluid:demo --set=redaxo6 --media --design=redaxo -n > "$DEMO_LOG" 2>&1; then
+  if ! "$PHP" bin/console fluid:demo --set=starter -n > "$DEMO_LOG" 2>&1; then
     cat "$DEMO_LOG"
-    fail "Die Demo-Inhalte konnten nicht angelegt werden (siehe oben). REDAXO und fluid sind installiert – „php bin/console fluid:demo --set=redaxo6 --media --design=redaxo“ lässt sich wiederholen."
+    fail "Die Start-Website konnte nicht angelegt werden (siehe oben). REDAXO und fluid sind installiert – „php bin/console fluid:demo --set=starter“ lässt sich wiederholen."
   fi
   grep -E '^ *(! )?\[(OK|NOTE)\]' "$DEMO_LOG" | sed -E 's/^ *(! )?\[(OK|NOTE)\] */    /' || true
-  ok "Demo-Website angelegt"
+  ok "Start-Website angelegt (klxm/fluid_starter)"
 elif [ "$MODE" = "bulma" ]; then
   DEMO_LOG=$(mktemp)
   if ! "$PHP" bin/console fluid-kit-bulma:site -n > "$DEMO_LOG" 2>&1; then
@@ -194,7 +190,7 @@ elif [ "$MODE" = "bulma" ]; then
   fi
   ok "Beispielseiten im Kit „Bulma“ angelegt – Anleitung auf der Seite „Eigenes Kit“, der Code in vendor/klxm/fluid_kit_bulma"
 elif [ "$PLUS" = 1 ]; then
-  ok "Keine Inhalte – die Website zeigt „Erste Schritte“ (Startseite oder Demo mit einem Klick)"
+  ok "Keine Inhalte – die Website zeigt „Erste Schritte“ (leere Startseite oder Start-Website mit einem Klick)"
 else
   ok "Keine Inhalte – fluid bearbeitet die Module und Templates des Projekts (Beispiele: vendor/klxm/fluid/examples)"
 fi

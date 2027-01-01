@@ -29,7 +29,8 @@ So docken andere AddOns an fluid an, ohne dass fluid sie kennen muss und ohne da
 | `#[AsFluidPanel]` (optional, an einem Meta-Schema, **umgesetzt**) | Bereich in den Seiteneinstellungen | Meta-Schema des Cores (`label`, `permission`, `order`, `hidden`) |
 | `#[AsFluidSettings]` | Reiter in den Website-Einstellungen | Klasse mit Feld-Attributen des Cores, `storage()` |
 | `#[AsFluidAction]` | Eintrag in Toolbar oder Menü ⋯ | `available()`, optional `url()` |
-| `#[AsFluidFieldType]` | eigener Feldtyp mit eigenem Editor | `normalize()`, Skript |
+| `#[AsFluidFieldType]` (**umgesetzt**) | eigener Feldtyp mit eigenem Editor | `schema()`, `control()`, `normalize()` |
+| `#[AsFluidDemo]` (**umgesetzt**) | Inhalts-Set für `fluid:demo --set=…` | `file()`, optional `media()`, `mediaTexts()` |
 | `#[AsFluidApi]` (an einer Methode, **umgesetzt**) | Aktion der Editor-API | `(Article, User): array` |
 | `#[AsFluidProvider]` | Adressen, SEO, Domains, Anmeldung über Domains | je Art feste Methoden |
 
@@ -162,6 +163,37 @@ final class Markers extends FluidField
 ```
 
 Das Skript meldet sich mit `window.fluid.registerField('hotspots', { mount(el, value, ctx), value() })` an.
+
+## Inhalts-Sets
+
+**Umgesetzt seit fluid 1.0.0-beta.68.** Seiten einer Website als Paket, angelegt mit `bin/console fluid:demo --set=<key>`
+(auch „Erste Schritte“ auf der Website nutzt das einzige Set, wenn das Kit selbst keine `demo.php` mitbringt). Beispiele:
+[fluid_starter](https://github.com/KLXM/fluid_starter) (Start-Website), [fluid_website](https://github.com/KLXM/fluid_website)
+(Inhalte von fluid.klxm.de).
+
+```php
+use Klxm\Fluid\Extension\AsFluidDemo;   // nur das Attribut – ohne fluid nie gelesen
+
+#[AsFluidDemo('starter')]
+final class StarterDemo
+{
+    /** Seiten (null) oder Übersetzung einer Sprache ('en': deutsche Texte → englische) */
+    public static function file(?string $language = null): ?string
+    {
+        $file = dirname(__DIR__) . '/demo/pages' . (null !== $language ? '.' . $language : '') . '.php';
+
+        return is_file($file) ? $file : null;
+    }
+
+    public static function media(): string { return dirname(__DIR__) . '/demo/media'; }   // optional, für --media
+
+    /** @return array<string, array{0: string, 1: string}> Datei => [Titel, Alternativtext], optional */
+    public static function mediaTexts(): array { return []; }
+}
+```
+
+Die Seiten-Datei gibt `['pages' => [...], 'yform' => [...]]` zurück wie die `demo.php` eines Kits. `fluid` ist reserviert
+(die `demo.php` des aktiven Kits).
 
 ## Editor-API
 

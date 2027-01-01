@@ -30,7 +30,7 @@ fluid kennt fluid_plus nicht; fluid_plus dockt über die [Erweiterungs-API](docs
 | [glossary](https://github.com/KLXM/glossary) | Fachbegriffe erklären, Übersicht A–Z | optional, Anbindung in fluid_plus |
 | [consent_kit](https://github.com/KLXM/consent_kit) | Cookie-Einwilligung, 2-Klick-Platzhalter | optional |
 
-![Die Demo-Website mit fluid](docs/bilder/website.jpg)
+![fluid.klxm.de, gebaut mit fluid](docs/bilder/website.jpg)
 
 > **Status: Prototyp.** fluid baut auf REDAXO 6 auf, das noch in Entwicklung ist (`redaxo/core` Branch 6.x). Zum
 > Ausprobieren, Mitmachen und für eigene Experimente – noch nicht für Kundenseiten.
@@ -41,9 +41,9 @@ fluid kennt fluid_plus nicht; fluid_plus dockt über die [Erweiterungs-API](docs
 ## Inhalt
 
 1. [Was fluid kann](#was-fluid-kann) – [fluid allein](#fluid-allein) · [was fluid_plus dazu bringt](#was-fluid_plus-dazu-bringt)
-2. [Schnellstart: in fünf Minuten zur eigenen Demo-Website](#schnellstart)
+2. [Schnellstart: in fünf Minuten zur eigenen Website](#schnellstart)
 3. [Erste Schritte auf der Website](#erste-schritte-auf-der-website)
-4. [Was in der Demo steckt](#was-in-der-demo-steckt)
+4. [Was in der Start-Website steckt](#was-in-der-start-website-steckt)
 5. [fluid in ein bestehendes REDAXO-6-Projekt einbauen](#fluid-in-ein-bestehendes-projekt-einbauen)
 6. [Webserver: schöne Adressen](#webserver-schöne-adressen)
 7. [KI-Werkzeuge anbinden (MCP)](#ki-werkzeuge-anbinden-mcp)
@@ -142,9 +142,9 @@ AddOns per `#[AsTiptapStyles]` ([Textformate im Kit](docs/entwickler.md#textform
 
 ## Schnellstart
 
-Mit einem Befehl entsteht eine komplette Website: REDAXO 6, YForm 6, fluid, die Bildbearbeitung
-[image_editor](https://github.com/KLXM/image_editor) und – wenn du möchtest – die Demo mit
-allen Seiten, Beispieldaten, Bildern und dem Design „REDAXO · Blau“.
+Mit einem Befehl entsteht eine komplette Website: REDAXO 6, YForm 6, fluid plus mit der Bildbearbeitung
+[image_editor](https://github.com/KLXM/image_editor) und – wenn du möchtest – eine kleine, übliche Start-Website
+([fluid_starter](https://github.com/KLXM/fluid_starter)), die du direkt weiterbaust.
 
 ### 1. Das brauchst du
 
@@ -184,12 +184,12 @@ Die Datenbank legt das Skript selbst an. Nach etwa einer Minute erscheint:
 
 **Notier dir das Passwort** – es wird nirgends gespeichert. Der Server läuft dann schon; beenden mit `Strg + C`.
 
-### Mit oder ohne Demo-Inhalte
+### Mit oder ohne Start-Website
 
 | Befehl | Ergebnis |
 |---|---|
-| `bash install-dev.sh meine-seite` | **mit Demo:** alle Beispielseiten, Blog, Presse, Projekte, Formular, Bilder, Design „REDAXO · Blau“ |
-| `bash install-dev.sh meine-seite --empty` | **ohne Inhalte:** die Website zeigt „Erste Schritte“ – dort legst du mit einem Klick eine leere Startseite **oder** doch die Beispielseiten an |
+| `bash install-dev.sh meine-seite` | **mit Start-Website:** eine erfundene Agentur mit Start, Leistungen, Über uns, Kontakt, Impressum und Datenschutz |
+| `bash install-dev.sh meine-seite --empty` | **ohne Inhalte:** die Website zeigt „Erste Schritte“ – dort legst du mit einem Klick eine leere Startseite **oder** doch die Start-Website an |
 | `bash install-dev.sh meine-seite --core` | **nur fluid**, ohne fluid plus und ohne Inhalte: fluid bearbeitet die Module und Templates deines Projekts (Beispiele in `vendor/klxm/fluid/examples`) |
 | `bash install-dev.sh meine-seite --bulma` | **nur fluid mit dem Beispiel-Kit [Bulma](https://github.com/KLXM/fluid_kit_bulma):** ein eigenes Kit mit zwölf Elementen, Beispielseiten und der Anleitung „Eigenes Kit in acht Schritten“ |
 
@@ -263,26 +263,22 @@ Im Backend findest du unter **AddOns → fluid** eine Statusseite, die prüft, o
 
 ---
 
-## Was in der Demo steckt
+## Was in der Start-Website steckt
 
 | Seite | Zeigt |
 |---|---|
-| **Start** | Einstieg, Merkmale, Zahlen, Layout mit Text und Zitat in Spalten, Handlungsaufruf |
-| **Technik**, **Was sich ändert**, **Bearbeiten** | Schritte, Fließtext, Fragen & Antworten, Merkmale, Zitat, Spalten |
-| **Elemente** | weitere Elemente des Kits: Logos, Bento, Reiter, Preise, Vorher/Nachher (mit Einblend-Effekt im Kit NativeCSS) |
-| **Video** | eigenes Video mit Kapiteln und Untertiteln, Audio mit Playlist und Transkript |
-| **Daten** | YForm: Termine als Datenliste, Kontaktformular mit Postfach |
-| **Presse** | Kurzmeldungen aus YForm – nach Datum, mit Blättern und eigener Adresse je Meldung |
-| **Projekte** | Fallstudien: YForm-Einträge, deren Inhalt aus Blöcken besteht – direkt auf der Website bearbeitbar |
-| **Neuigkeiten** | Blog mit Beiträgen, Schlagworten und RSS |
-| **Anmeldung** | Formular mit drei Schritten (nicht im Menü: `/anmeldung`) |
-| **Suche** | Suche über alle Seiten |
+| **Start** | Einstieg, Logos, Merkmale, Bento, Zahlen, Schritte, Stimmen, Fragen & Antworten, Handlungsaufruf |
+| **Leistungen** | Merkmale als Liste, Preise |
+| **Über uns** | Text & Bild, Zitat |
+| **Kontakt** | Kontakt-Element mit Öffnungszeiten |
+| **Impressum**, **Datenschutz** | Fließtext mit Platzhaltern zum Ersetzen |
 
-Die Beispiel-Tabellen (Termine, Anfragen, Meldungen, Projekte) liegen als YForm-Klassen in `src/YForm/` deines Projekts –
-du kannst sie ändern oder löschen. Im Backend stehen sie unter „Daten“.
+Alle Inhalte sind erfunden und als Beispiel gekennzeichnet – ersetz sie durch deine eigenen. Wie eine große Website
+mit Blog, Datenlisten, Formularen, Video und mehreren Sprachen aussieht, zeigt [fluid.klxm.de](https://fluid.klxm.de);
+deren Inhalte liegen zum Nachsehen in [fluid_website](https://github.com/KLXM/fluid_website).
 
-**Neu anfangen:** Willst du die Demo-Inhalte wieder loswerden, lösch die Seiten im Seitenbaum – oder setz die ganze
-Installation neu auf (Ordner und Datenbank löschen, Skript erneut starten).
+**Neu anfangen:** Lösch die Seiten im Seitenbaum – oder setz die ganze Installation neu auf (Ordner und Datenbank
+löschen, Skript erneut starten).
 
 ---
 
@@ -304,9 +300,7 @@ php bin/console migrate
 **fluid** verlangt nur REDAXO 6 und TipTap, alles andere ist optional. **fluid plus** ist das volle Paket: yrewrite, YForm, nav,
 meta_extras, glossary, image_editor, video_editor und routes kommen mit. Adressen, Domains und SEO-Felder kommen von
 [yrewrite](https://github.com/yakamara/yrewrite) 3 (fluid plus bringt es mit, für fluid allein: `composer require yakamara/yrewrite:^3.0@dev`). Nach der Installation in yrewrite die Domain
-anlegen, die `.htaccess` setzen und bei Bedarf „Startsprache ausblenden“ wählen – dann entfällt z. B. `/de/`. Projekte mit
-klxm/routes übernehmen ihre Daten mit `php bin/console fluid:import:routes` (Domain, SEO-Angaben, Weiterleitungen, alte
-Adressen; `--dry-run` zeigt es vorher, die Tabellen von routes bleiben). Für fluid allein gibt es Bild- und
+anlegen, die `.htaccess` setzen und bei Bedarf „Startsprache ausblenden“ wählen – dann entfällt z. B. `/de/`. Für fluid allein gibt es Bild- und
 Videobearbeitung auf der Website als eigene AddOns (video_editor braucht für Web-Fassungen und Standbilder ffmpeg):
 
 ```bash
@@ -317,20 +311,20 @@ composer require klxm/video_editor:^1.0@beta && php bin/console migrate
 Danach entweder auf der Website „Erste Schritte“ nutzen oder in der Konsole:
 
 ```bash
-# Beispiel-Tabellen der Demo (optional, für Daten/Presse/Projekte)
+# Start-Website (fluid plus): eine kleine übliche Website
+composer require klxm/fluid_starter:1.x-dev && php bin/console migrate
+php bin/console fluid:demo --set=starter
+
+# Beispiel-Tabellen als YForm-Klassen (optional)
 mkdir -p src/YForm && cp vendor/klxm/fluid/examples/yform/*.php src/YForm/ && php bin/console migrate
 
-# Beispiel-Module ohne fluid-Felder, derselbe Hinweis als Block (Seite „Native Module“) und ein Markdown-Block (Seite „fluid-Projekt“), optional
+# Beispiel-Module ohne fluid-Felder und Beispiel-Blöcke (optional)
 mkdir -p src/Module src/Block && cp vendor/klxm/fluid/examples/module/*.php src/Module/ \
   && cp vendor/klxm/fluid/examples/block/{Hinweis,Markdown}.php src/Block/
-
-# komplette Demo mit Bildern und Design „REDAXO · Blau“
-php bin/console fluid:demo --set=redaxo6 --media --design=redaxo
 ```
 
-`fluid:demo` legt Inhalte nur in einer **leeren** Installation an. In der Konsole kannst du mit `--page=projekte`
-einzelne Demo-Seiten anhängen, auch mehrere auf einmal (`--page=redaxo-6,backend,projekt`); Unterseiten finden ihre
-Elternseite auch, wenn sie schon existiert.
+`fluid:demo` legt Inhalte nur in einer **leeren** Installation an; mit `--page=slug` hängst du einzelne Seiten an.
+Eigene Inhalts-Sets meldet ein Paket mit `#[AsFluidDemo]` an ([Erweiterungs-API](docs/erweiterungs-api.md)).
 
 **Mail:** Formulare und Benachrichtigungen nutzen den Mailer des Cores – `MAILER_DSN` und `REX_MAILER_FROM` in
 `.env.local` (das Installationsskript setzt `null://null`: Mails werden dann nicht verschickt).
@@ -515,10 +509,5 @@ MIT – siehe [LICENSE](LICENSE).
 - Konzept und Teile des Codes aus [KLXM Studio](https://github.com/KLXM-Opensource/studio) (MIT)
 - [REDAXO](https://redaxo.org) und [YForm](https://github.com/yakamara/yform) von Yakamara und der REDAXO-Community
 - Symbole: [Phosphor Icons](https://phosphoricons.com) (MIT) · Schriften: lädt [klxm/fonts](https://github.com/KLXM/fonts) bei Bedarf (Lizenz je Schrift in `assets/fonts/{id}/LICENSE.txt`)
-- Demo-Medien: Kurzfilm, Untertitel, Kapitel und Musik (`ncss-*` in `kits/native/demo/media/` in fluid_plus) aus der Demo von
-  [NativeCSS](https://github.com/skerbis/nativecss) – für NativeCSS erzeugt (gerenderte Szenen, synthetisierte Musik,
-  eigene Untertitel), MIT, © Thomas Skerbis / KLXM Crossmedia; Herkunft in `demo/assets/media/README.md` von NativeCSS; Foto Wohnzimmer: Curtis Adams,
-  [Pexels](https://www.pexels.com/photo/empty-living-room-6835103/) (Pexels-Lizenz), „Vorher“ für die Demo flau bearbeitet
 - Suche: AddOn [search](https://github.com/KLXM/search) mit [Loupe](https://github.com/loupe-php/loupe) (MIT)
 - Kit „NativeCSS“: [NativeCSS](https://github.com/skerbis/nativecss) von Thomas Skerbis / KLXM Crossmedia (MIT, in `kits/native/assets/ncss/` von fluid_plus, Stand in `VERSION.txt` – 1.5.0, bis auf eine lokale Änderung an `js/video-player.js` unverändert; aktualisieren mit `fluid:kit:ncss-update`; Schriften der Darstellungs-Einstellungen unter SIL Open Font License, `ncss/fonts/*/OFL.txt`)
-- Das REDAXO-Logo in der Demo gehört dem REDAXO-Projekt; es kommt aus dem Core und wird nur in der Demo verwendet.

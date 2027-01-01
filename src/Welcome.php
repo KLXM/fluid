@@ -127,7 +127,7 @@ final class Welcome
     {
         $out = new BufferedOutput();
         $cmd = new Console\DemoCommand();
-        $code = $cmd->run(new ArrayInput(['--set' => 'redaxo6']), $out);
+        $code = $cmd->run(new ArrayInput([]), $out);
         if (0 !== $code) {
             throw new RuntimeException(trim(strip_tags($out->fetch())) ?: I18n::rawMsg('fluid_welcome_demo_failed'));
         }

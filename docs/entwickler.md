@@ -854,7 +854,6 @@ gelten die Adressen des Cores, SEO-Felder und Sitemap fehlen.
 - **Dienste** mit eigener Adresse (Live, Kartenproxy, MCP …): `#[AsFluidEndpoint('/mein-dienst')]` an einer statischen Methode
   `fn (string $rest): void`, Präfix mit `/*`, auch als Parameter (`param: 'mcp'`). Sie antworten vor yrewrite; Antwort mit
   `Endpoints::respond()`.
-- **Umstieg von klxm/routes:** `console fluid:import:routes` (`--domain`, `--dry-run`, `--show-start-language`).
 - Der Editor schickt die ID der Seite mit: Hat sich die Adresse inzwischen geändert, speichert er nicht (404).
 - Erstes Bild im ersten Block der Seite: ohne Angabe im Kit sofort und mit `fetchpriority="high"` (Einstieg, LCP);
   `img(…, ['eager' => false])` im Kit hat Vorrang.
