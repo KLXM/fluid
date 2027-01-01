@@ -453,7 +453,7 @@ final class Hotspots
         if ('' !== $h['link'] && '#' !== ($href = link_href($h['link']))) {
             $ext = (bool) preg_match('~^https?://~i', $href);
             $body .= '<p class="cms-hs__more"><a href="' . escape($href) . '"' . ($ext ? ' target="_blank" rel="noopener"' : '') . '>' . escape('' !== $h['link_label'] ? $h['link_label'] : lt('Mehr erfahren'))
-                . ($ext ? '<span class="sr-only"> ' . escape(lt('(öffnet in neuem Tab)')) . '</span>' : '') . ' <span aria-hidden="true">→</span></a></p>';
+                . ($ext ? '<span class="sr-only"> ' . escape(Accessibility::newWindow()) . '</span>' : '') . ' <span aria-hidden="true">→</span></a></p>';
         }
 
         return ['title' => $title, 'body' => $body];

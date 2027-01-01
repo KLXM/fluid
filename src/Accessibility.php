@@ -3,11 +3,11 @@
 namespace Klxm\Fluid;
 
 use Klxm\Tiptap\Accessibility as Fix;
-use Klxm\Tiptap\Output;
 use Redaxo\Core\Content\ExtensionPoint\ArticleContentOutput;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
+use Redaxo\Core\Language\Language;
 
 use function array_pop;
 use function function_exists;
@@ -16,6 +16,8 @@ use function parse_url;
 use function preg_replace;
 use function preg_replace_callback;
 use function str_contains;
+use function strtolower;
+use function substr;
 
 use const PHP_URL_HOST;
 
@@ -29,7 +31,7 @@ use const PHP_URL_HOST;
  *  - links opening a new window get a visually hidden notice (G201), links to files type and size (2.4.4),
  *  - header cells of tables get scope (H63).
  *
- * The fixes come from klxm/tiptap ({@see Fix}); texts in the language of the page (the kit's `lt()` if present). Kits
+ * The fixes come from klxm/tiptap ({@see Fix}); texts in the language of the page ({@see self::newWindow()}). Kits
  * name their class for visually hidden text with `'sr_only' => 'sr-only'` in kit.php.
  */
 final class Accessibility
@@ -58,7 +60,7 @@ final class Accessibility
             $html = self::oneH1($html);
         }
 
-        return Fix::fix($html, self::text('(öffnet in neuem Tab)', 'tiptap_a11y_new_window'), self::hiddenClass(), self::targetName(...));
+        return Fix::fix($html, self::newWindow(), self::hiddenClass(), self::targetName(...));
     }
 
     /**
@@ -102,10 +104,30 @@ final class Accessibility
         return is_string($class) && '' !== $class ? $class : 'rex-sr-only';
     }
 
-    /** Website text: the kit's translation (lt(), project overrides) – otherwise klxm/tiptap's in the page language */
-    private static function text(string $german, string $key): string
+    /**
+     * Notice „(öffnet in neuem Tab)“ in the language of the page: the kit's translation (lt(), projects via
+     * FLUID_SITE_TRANSLATIONS) if it has one, otherwise the one of klxm/tiptap (many languages, English as fallback).
+     */
+    public static function newWindow(): string
     {
-        return function_exists('lt') ? (string) lt($german) : Output::text($key);
+        $german = '(öffnet in neuem Tab)';
+        if (function_exists('lt')) {
+            $text = (string) lt($german);
+            if ($text !== $german || 'de' === self::language()) {
+                return $text;
+            }
+        }
+
+        return Fix::siteText('new_window');
+    }
+
+    private static function language(): string
+    {
+        try {
+            return substr(strtolower(Language::getCurrent()->code), 0, 2);
+        } catch (\Throwable) {
+            return 'de';
+        }
     }
 
     /** Name for an image-only link without alt text: host of an external address */

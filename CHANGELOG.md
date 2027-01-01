@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.71 – 2027-01-01
+
+- Der versteckte Hinweis „(öffnet in neuem Tab)“ passt jetzt in allen Sprachen der Website: zuerst die Übersetzung des Kits (`lt()`, im Projekt über `FLUID_SITE_TRANSLATIONS`), sonst die von tiptap (gut 25 Sprachen, sonst Englisch). Für Kits: `Klxm\Fluid\Accessibility::newWindow()`. **Verlangt** tiptap ≥ 1.0.0-beta.26.
+
 ## 1.0.0-beta.70 – 2027-01-01
 
 - **Barrierefrei von selbst** (WCAG 2.2, BITV 2.0): Die Ausgabe jeder Seite wird auf der Website (nicht beim Bearbeiten) nachgebessert – genau eine `h1` je Seite (weitere werden `h2`, die übrigen Ebenen bleiben, wie die Redaktion sie gewählt hat), Bilder in Links mit sichtbarem Text bekommen `alt=""`, Bilder als einziger Inhalt eines Links nie leeren Alternativtext (Titel des Links bzw. Name des Ziels), Links in neuem Tab einen versteckten Hinweis „(öffnet in neuem Tab)“ und `rel="noopener"`, Tabellen `scope` an den Kopfzellen. Kits geben ihre Klasse für versteckten Text in `kit.php` unter `sr_only` an (sonst `rex-sr-only`). **Verlangt** tiptap ≥ 1.0.0-beta.25.
